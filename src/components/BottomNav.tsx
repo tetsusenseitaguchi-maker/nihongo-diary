@@ -6,6 +6,7 @@ import { renderIcon } from "@/components/icons";
 import { mobileNavItems } from "@/lib/mock-data";
 import { tourAnchor } from "@/lib/tour/steps";
 import { useT } from "@/contexts/locale";
+import { useTabTransition } from "@/lib/useTabTransition";
 
 /** Map English mobile nav labels to i18n keys. */
 const MOB_KEYS: Record<string, string> = {
@@ -19,9 +20,10 @@ const MOB_KEYS: Record<string, string> = {
 export function BottomNav() {
   const pathname = usePathname();
   const t = useT();
+  const onTabClick = useTabTransition();
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 backdrop-blur lg:hidden">
+    <nav className="vt-bottom-nav fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 backdrop-blur lg:hidden">
       <ul className="mx-auto flex max-w-md items-stretch justify-around px-2 pb-[env(safe-area-inset-bottom)]">
         {mobileNavItems.map((item) => {
           const active =
@@ -34,6 +36,7 @@ export function BottomNav() {
               <li key={item.label} className="flex items-end pb-2">
                 <Link
                   href={item.href}
+                  onClick={(e) => onTabClick(e, item.href)}
                   data-tour={tourAnchor(item.href)}
                   aria-label={label}
                   className="grid h-12 w-12 -translate-y-2 place-items-center rounded-2xl bg-pine text-cream shadow-lift"
@@ -47,6 +50,7 @@ export function BottomNav() {
             <li key={item.label} className="flex-1">
               <Link
                 href={item.href}
+                onClick={(e) => onTabClick(e, item.href)}
                 data-tour={tourAnchor(item.href)}
                 className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
                   active ? "text-pine" : "text-muted"

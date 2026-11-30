@@ -816,3 +816,69 @@ ruby rt {
   background: var(--color-pine);
   border-radius: 2px;
 }
+
+/* ── Bottom-nav tab slide — see src/lib/useTabTransition.ts ──────────────────
+   The new screen comes in from the right; the old one backs off 26% to the
+   left and dims to 0.6 rather than vanishing, so it still reads as "the place
+   you came from". Scoped to html[data-vt="tab"], which only the bottom nav
+   sets, so every other navigation is untouched.
+
+   The header and the nav are given names of their own so they stand still
+   while the content moves, and switch to their new state at once (the nav's
+   active tab) instead of crossfading. The names exist only during the
+   transition: outside one there is nothing for them to do. */
+@keyframes vt-tab-out {
+  to {
+    transform: translateX(-26%);
+    opacity: 0.6;
+  }
+}
+
+@keyframes vt-tab-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+html[data-vt="tab"]::view-transition-old(root) {
+  animation: vt-tab-out 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+html[data-vt="tab"]::view-transition-new(root) {
+  animation: vt-tab-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+html[data-vt="tab"] .vt-app-header {
+  view-transition-name: app-header;
+}
+
+html[data-vt="tab"] .vt-bottom-nav {
+  view-transition-name: bottom-nav;
+}
+
+html[data-vt="tab"]::view-transition-group(app-header),
+html[data-vt="tab"]::view-transition-group(bottom-nav),
+html[data-vt="tab"]::view-transition-new(app-header),
+html[data-vt="tab"]::view-transition-new(bottom-nav) {
+  animation: none;
+}
+
+html[data-vt="tab"]::view-transition-old(app-header),
+html[data-vt="tab"]::view-transition-old(bottom-nav) {
+  animation: none;
+  opacity: 0;
+}
+
+/* ⚠️ The global reduced-motion guard does NOT cover this. It targets
+   `*, *::before, *::after`, and ::view-transition-* are pseudo-elements of
+   html that `*` never matches — so without this rule the slide would run at
+   full speed for a reader who asked for less motion. useTabTransition already
+   skips the transition in that case; this is the second lock. With every
+   animation removed the new snapshot simply sits on top of the old one. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
