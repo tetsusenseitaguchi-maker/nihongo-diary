@@ -7,14 +7,13 @@ import { useTour } from "@/contexts/tour";
 /**
  * Bottom-nav slide between tabs, via the View Transitions API.
  *
- * ── Stage 1: /history only ─────────────────────────────────────────────────
- * The question this stage exists to answer is not "does it work" but whether
- * the slide is acceptable when what slides in is (app)/loading.tsx's spinner
- * rather than the page — every tab is dynamic, so the spinner is usually the
- * first thing committed. If it is not acceptable the feature is withdrawn, so
- * widen this list only after that has been looked at on a phone.
+ * All five tabs. Usually what slides in is (app)/loading.tsx's spinner rather
+ * than the page — every tab is dynamic, so the spinner is the first thing
+ * committed. That was the open question when this started on /history alone;
+ * to withdraw the feature, empty this set and every tab is a plain <Link>
+ * again.
  */
-const ANIMATED_TABS = new Set(["/history"]);
+const ANIMATED_TABS = new Set(["/dashboard", "/feed", "/write", "/history", "/support"]);
 
 /** Longest the screen may stay frozen waiting for the new page to commit. */
 const COMMIT_TIMEOUT_MS = 1000;
