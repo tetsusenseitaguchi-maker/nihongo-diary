@@ -848,6 +848,30 @@ html[data-vt="tab"]::view-transition-new(root) {
   animation: vt-tab-in 220ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
+/* A tab to the LEFT of the current one: the same slide, mirrored. The new
+   screen comes in from the left and the old one backs off to the right.
+   data-vt-dir is set by useTabTransition from the tabs' order in the nav. */
+@keyframes vt-tab-out-back {
+  to {
+    transform: translateX(26%);
+    opacity: 0.6;
+  }
+}
+
+@keyframes vt-tab-in-back {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+html[data-vt="tab"][data-vt-dir="back"]::view-transition-old(root) {
+  animation-name: vt-tab-out-back;
+}
+
+html[data-vt="tab"][data-vt-dir="back"]::view-transition-new(root) {
+  animation-name: vt-tab-in-back;
+}
+
 html[data-vt="tab"] .vt-app-header {
   view-transition-name: app-header;
 }

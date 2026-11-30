@@ -3,6 +3,7 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTour } from "@/contexts/tour";
+import { mobileNavItems } from "@/lib/mock-data";
 
 /**
  * Bottom-nav slide between tabs, via the View Transitions API.
@@ -14,6 +15,33 @@ import { useTour } from "@/contexts/tour";
  * again.
  */
 const ANIMATED_TABS = new Set(["/dashboard", "/feed", "/write", "/history", "/support"]);
+
+/**
+ * Which way the slide goes: from the tab's position in the nav, so the motion
+ * matches where the tab sits under the thumb. A tab to the right comes in from
+ * the right; a tab to the left comes in from the left.
+ *
+ * The current tab is found with BottomNav's own "active" rule, so a page under
+ * a tab (/history/…) counts as that tab. A page under none of them (/diary/…,
+ * /profile) has no position, and goes forward — the slide as it always was.
+ */
+function slideDirection(pathname: string, href: string): "forward" | "back" {
+  const position = (match: (tab: string) => boolean) =>
+    mobileNavItems.findIndex((item) => match(item.href));
+  const from = position(
+    (tab) => pathname === tab || (tab !== "/dashboard" && pathname.startsWith(tab)),
+  );
+  const to = position((tab) => tab === href);
+  return from !== -1 && to !== -1 && to < from ? "back" : "forward";
+}
+
+let transitionGeneration = 0;
+
+function clearTransitionAttrs() {
+  const root = document.documentElement;
+  delete root.dataset.vt;
+  delete root.dataset.vtDir;
+}
 
 /** Longest the screen may stay frozen waiting for the new page to commit. */
 const COMMIT_TIMEOUT_MS = 1000;
@@ -82,6 +110,11 @@ export function useTabTransition() {
 
         const root = document.documentElement;
         root.dataset.vt = "tab";
+        root.dataset.vtDir = slideDirection(pathname, href);
+        // A second tap mid-slide starts a new transition, and the first one's
+        // cleanup lands after it. Only the latest may clear the attributes,
+        // or the second slide would lose its direction halfway in.
+        const generation = ++transitionGeneration;
 
         let finish: () => void = () => {};
         let timedOut = false;
@@ -114,10 +147,10 @@ export function useTabTransition() {
         transition.finished
           .catch(() => {})
           .finally(() => {
-            if (root.dataset.vt === "tab") delete root.dataset.vt;
+            if (generation === transitionGeneration) clearTransitionAttrs();
           });
       } catch {
-        delete document.documentElement.dataset.vt;
+        clearTransitionAttrs();
         if (prevented) push();
       }
     },
