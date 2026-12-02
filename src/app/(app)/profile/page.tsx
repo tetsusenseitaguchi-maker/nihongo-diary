@@ -104,10 +104,10 @@ export default async function ProfilePage() {
         </div>
 
         {profile?.bio && (
-          <p className="mt-4 rounded-xl bg-mint/40 p-4 text-[15px] leading-relaxed text-ink/80">{profile.bio}</p>
+          <p className="mt-4 text-[15px] leading-relaxed text-ink/80">{profile.bio}</p>
         )}
 
-        <div className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-5">
+        <div className="mt-5 grid grid-cols-5 divide-x divide-line border-y border-line py-3">
           <Stat label={t("profile.stats.streak")} value={stats.currentStreak} />
           <Stat label={t("profile.stats.total")} value={stats.total} />
           <Stat label={t("profile.stats.thisMonth")} value={stats.thisMonthCount} />
@@ -126,15 +126,7 @@ export default async function ProfilePage() {
         </div>
       </Card>
 
-      {/* Feed link */}
-      <Card className="flex items-center justify-between gap-4 p-5">
-        <div>
-          <p className="font-serif font-bold text-pine">🌱 {t("dashboard.feedSection")}</p>
-          <p className="mt-0.5 text-sm text-muted">みんなの学習活動を見る · See what others are writing</p>
-        </div>
-        <LinkButton href="/feed" size="sm" variant="secondary">Feed を見る</LinkButton>
-      </Card>
-
+      <GroupHeading>{t("profile.group.plan")}</GroupHeading>
       {/* Plan overview — shown to everyone. Existing Stripe subscribers go
           straight to the billing portal (1-click shortcut); everyone else
           (Free, Apple IAP, never subscribed) goes to /upgrade, which already
@@ -167,6 +159,8 @@ export default async function ProfilePage() {
         </Card>
       )}
 
+      <GroupHeading>{t("profile.group.friends")}</GroupHeading>
+
       {/* Invite friends */}
       {profile?.invite_code && (
         <Card className="p-6">
@@ -179,22 +173,22 @@ export default async function ProfilePage() {
       {/* Find friends */}
       <UserSearch />
 
-      {/* Language settings */}
-      <Card className="p-6">
-        <h2 className="mb-1 font-serif text-lg font-bold text-pine">🌐 {t("profile.language.title")}</h2>
-        <p className="mb-3 text-sm text-muted">
-          {t("profile.language.desc")}
-        </p>
-        <LanguageSelector initialLanguage={profile?.preferred_language ?? "en"} />
-      </Card>
+      <GroupHeading>{t("profile.group.display")}</GroupHeading>
 
-      {/* Sound effects — per device, stored in the browser (see lib/sfx.ts).
-          Next to language because both are about how the app feels on this
-          screen, not about other people or messages. */}
-      <Card className="p-6">
-        <h2 className="mb-1 font-serif text-lg font-bold text-pine">🔈 {t("profile.sound.heading")}</h2>
-        <p className="mb-3 text-sm text-muted">{t("profile.sound.desc")}</p>
-        <SoundEffectsToggle />
+      {/* Language and sound in one card: both are how the app looks and
+          sounds on this screen. Sound is per device, stored in the browser
+          (see lib/sfx.ts). */}
+      <Card className="divide-y divide-line p-0">
+        <div className="p-5 sm:p-6">
+          <h3 className="mb-1 font-serif text-base font-bold text-pine">{t("profile.language.title")}</h3>
+          <p className="mb-3 text-sm text-muted">{t("profile.language.desc")}</p>
+          <LanguageSelector initialLanguage={profile?.preferred_language ?? "en"} />
+        </div>
+        <div className="p-5 sm:p-6">
+          <h3 className="mb-1 font-serif text-base font-bold text-pine">{t("profile.sound.heading")}</h3>
+          <p className="mb-3 text-sm text-muted">{t("profile.sound.desc")}</p>
+          <SoundEffectsToggle />
+        </div>
       </Card>
 
       {/* Privacy settings */}
@@ -276,11 +270,16 @@ export default async function ProfilePage() {
   );
 }
 
+/** A small heading over a group of settings. */
+function GroupHeading({ children }: { children: React.ReactNode }) {
+  return <h2 className="-mb-3 px-1 pt-2 text-sm font-semibold text-ink/70">{children}</h2>;
+}
+
 function Stat({ label, value, href }: { label: string; value: number; href?: string }) {
   const inner = (
-    <div className={`rounded-xl bg-mint/40 p-3 text-center ${href ? "transition-colors hover:bg-mint/70" : ""}`}>
+    <div className={`px-1 text-center ${href ? "rounded-lg transition-colors hover:bg-mint/50" : ""}`}>
       <p className="font-serif text-xl font-bold text-pine">{value}</p>
-      <p className="text-[11px] text-muted">{label}</p>
+      <p className="text-[11px] leading-tight text-muted">{label}</p>
     </div>
   );
   if (href) return <Link href={href}>{inner}</Link>;
