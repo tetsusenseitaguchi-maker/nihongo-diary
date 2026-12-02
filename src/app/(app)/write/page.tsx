@@ -22,6 +22,7 @@ import { HintsSection } from "@/components/HintsSection";
 import { SavedWordsRow, type SavedWord } from "@/components/SavedWordsRow";
 import { SaveCelebration } from "@/components/SaveCelebration";
 import { ObieReaction } from "@/components/ObieReaction";
+import { GuidedWriter } from "@/components/GuidedWriter";
 import { ObieQuiz } from "@/components/ObieQuiz";
 import { WriteBuddy } from "@/components/WriteBuddy";
 import { WordLookup } from "@/components/WordLookup";
@@ -315,6 +316,8 @@ export default function WritePage() {
   const [places, setPlaces] = useState<DiaryPlace[]>([]);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
   const [showExtras, setShowExtras] = useState(false);
+  // "Write with Obie" (GuidedWriter), open above the editor.
+  const [showGuide, setShowGuide] = useState(false);
   const [grammarReview, setGrammarReview] = useState<MistakeItem | null>(null);
   // Today's writing prompt. Starts null and is filled in from an effect — the
   // choice depends on the user_tz cookie, which does not exist during SSR.
@@ -1229,7 +1232,11 @@ export default function WritePage() {
               */}
               {/* Not while a photo is chosen: the photo is the prompt then,
                   and two answers to "what do I write about" is one too many. */}
-              {prompt && !photoFile && (
+              {showGuide && (
+                <GuidedWriter onInsert={insertAtCursor} onClose={() => setShowGuide(false)} />
+              )}
+
+              {prompt && !photoFile && !showGuide && (
                 <WritingPromptCard
                   prompt={prompt}
                   onAnother={() => setPrompt((p) => randomPromptExcept(p?.id))}
@@ -1272,16 +1279,30 @@ export default function WritePage() {
                   stays is the way in that is not a blank line: start with a
                   photo. Same picker and File state as before, and still only
                   while the page is blank. */}
-              {text.length === 0 && !photoFile && (
-                <button
-                  type="button"
-                  onClick={() => attachmentsRef.current?.openPhotoPicker()}
-                  disabled={photoPreparing}
-                  className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-pine transition-colors hover:border-moss hover:bg-mint/60 disabled:opacity-60"
-                >
-                  <Icon.camera className="h-3.5 w-3.5" />
-                  {photoPreparing ? t("attach.preparingPhoto") : t("write.startWithPhoto")}
-                </button>
+              {/* Two ways in that are not a blank line: build a sentence with
+                  Obie (GuidedWriter), or start from a photo. */}
+              {!showGuide && (
+                <div className="mb-2 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowGuide(true)}
+                    className="press-in inline-flex items-center gap-1.5 rounded-full bg-pine px-3.5 py-1.5 text-sm font-semibold text-cream"
+                  >
+                    <span aria-hidden>🐾</span>
+                    {t("guide.open")}
+                  </button>
+                  {text.length === 0 && !photoFile && (
+                    <button
+                      type="button"
+                      onClick={() => attachmentsRef.current?.openPhotoPicker()}
+                      disabled={photoPreparing}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-sm font-semibold text-pine transition-colors hover:border-moss hover:bg-mint/60 disabled:opacity-60"
+                    >
+                      <Icon.camera className="h-3.5 w-3.5" />
+                      {photoPreparing ? t("attach.preparingPhoto") : t("write.startWithPhoto")}
+                    </button>
+                  )}
+                </div>
               )}
 
               {/*
