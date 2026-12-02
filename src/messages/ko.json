@@ -285,6 +285,8 @@
   "recheck.obieTitle": "Obie의 한마디",
   "write.matchScript": "내 글쓰기에 맞추기 (한자/가나)",
   "write.loadSample": "샘플 불러오기",
+  "write.romaji.toggle": "로마자로 입력",
+  "write.romaji.hint": "로마자로 쓰고 있나요? 켜면 가나로 바뀌어요.",
   "guide.open": "오비와 쓰기",
   "guide.nudge": "뭘 쓸지 모르겠어요? 같이 문장을 만들어 봐요.",
   "guide.ask.when": "언제?",

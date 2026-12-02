@@ -314,6 +314,8 @@
   "recheck.obieTitle": "Obie says",
   "write.matchScript": "Match my writing (kanji/kana)",
   "write.loadSample": "Load a sample",
+  "write.romaji.toggle": "Type in romaji",
+  "write.romaji.hint": "Typing in romaji? Turn this on and it becomes kana as you type.",
   "guide.open": "Write with Obie",
   "guide.nudge": "Not sure what to write? Let's make a sentence together.",
   "guide.ask.when": "When?",

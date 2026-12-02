@@ -285,6 +285,8 @@
   "recheck.obieTitle": "Obie dit",
   "write.matchScript": "Correspondre à mon écriture (kanji/kana)",
   "write.loadSample": "Charger un exemple",
+  "write.romaji.toggle": "Taper en rōmaji",
+  "write.romaji.hint": "Tu tapes en rōmaji ? Active ceci et ça devient des kana.",
   "guide.open": "Écrire avec Obie",
   "guide.nudge": "Tu ne sais pas quoi écrire ? Faisons une phrase ensemble.",
   "guide.ask.when": "Quand ?",

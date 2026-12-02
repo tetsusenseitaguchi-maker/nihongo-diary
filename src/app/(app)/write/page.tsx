@@ -39,6 +39,7 @@ import { RECHECK_LIMITS } from "@/lib/recheck-limits";
 import { limitsFor, normalizePlan, PLAN_LABELS, PLAN_LIMITS, type Plan } from "@/lib/plans";
 import { PRESET_TAGS, PRESET_TAG_KEYS } from "@/lib/tags";
 import { useLocale, useT } from "@/contexts/locale";
+import { toKana } from "wanakana";
 import { todayInTZ, previousDay, getClientTZ } from "@/lib/date-tz";
 import { normalizeRubyText } from "@/lib/furigana";
 import { parseCorrectionPayload, correctionToDbColumns } from "@/lib/correction-payload";
@@ -59,6 +60,8 @@ const DiaryMapPicker = dynamicLoad(
 const RECHECK_LIMIT = 3;
 /** How long a blank page sits untouched before Obie offers to help. */
 const NUDGE_AFTER_MS = 20_000;
+/** localStorage key for the romaji → kana switch. */
+const ROMAJI_KEY = "nihongo-diary-romaji";
 
 /**
  * How full the entry has to be before the counter starts showing the cap.
@@ -326,6 +329,26 @@ export default function WritePage() {
   // never once there is text, a photo, the guide or a result.
   const [nudge, setNudge] = useState(false);
   const nudgedRef = useRef(false);
+  // Romaji → kana: for learners who read kana but have no Japanese keyboard.
+  // "kyouha" becomes きょうは as it is typed, capitals become katakana
+  // ("KOOHII" → コーヒー). Remembered on this device.
+  const [romaji, setRomaji] = useState(false);
+  useEffect(() => {
+    try {
+      setRomaji(window.localStorage.getItem(ROMAJI_KEY) === "1");
+    } catch {
+      // Private mode: stays off.
+    }
+  }, []);
+  function toggleRomaji(on: boolean) {
+    setRomaji(on);
+    try {
+      window.localStorage.setItem(ROMAJI_KEY, on ? "1" : "0");
+    } catch {
+      // ignore
+    }
+    requestAnimationFrame(() => editorRef.current?.focus());
+  }
   const [grammarReview, setGrammarReview] = useState<MistakeItem | null>(null);
   // Today's writing prompt. Starts null and is filled in from an effect — the
   // choice depends on the user_tz cookie, which does not exist during SSR.
@@ -1453,11 +1476,48 @@ export default function WritePage() {
                 ref={editorRef}
                 data-tour="write-editor"
                 value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={photoFile ? "この写真は、…" : "今日は、…"}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  // With romaji on, only the text before the caret is
+                  // converted (that is where typing happens), and the caret
+                  // is put back after it. IMEMode keeps a lone trailing "n"
+                  // until the next letter decides ん or な行. Skipped while
+                  // a real Japanese keyboard is composing.
+                  const native = e.nativeEvent as InputEvent;
+                  if (!romaji || native.isComposing || !/[a-zA-Z.,!?\-]/.test(value)) {
+                    setText(value);
+                    return;
+                  }
+                  const el = e.target;
+                  const caret = el.selectionStart ?? value.length;
+                  const before = toKana(value.slice(0, caret), { IMEMode: true });
+                  setText(before + value.slice(caret));
+                  requestAnimationFrame(() => el.setSelectionRange(before.length, before.length));
+                }}
+                placeholder={romaji ? "kyouha… → きょうは…" : photoFile ? "この写真は、…" : "今日は、…"}
                 rows={7}
                 className="notebook block w-full resize-none rounded-lg bg-transparent px-3 pt-[7px] font-jp text-lg leading-[34px] text-ink placeholder:text-muted/60 focus:outline-none"
               />
+
+              {/* Romaji → kana switch, and a nudge toward it when someone is
+                  plainly typing romaji without it (letters, no kana at all). */}
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={romaji}
+                  onClick={() => toggleRomaji(!romaji)}
+                  className={`press-in inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                    romaji ? "border-pine bg-pine text-cream" : "border-line bg-paper text-pine hover:border-moss"
+                  }`}
+                >
+                  <span aria-hidden className="font-jp">a→あ</span>
+                  {t("write.romaji.toggle")}
+                </button>
+                {!romaji && /[a-zA-Z]{5,}/.test(text) && !/[぀-ヿ一-鿿]/.test(text) && (
+                  <span className="nudge-in text-xs text-apricot">{t("write.romaji.hint")}</span>
+                )}
+              </div>
 
               <div className="mt-3 flex items-center justify-between">
                 {/* Three states, one element. Plain count while there is room,
