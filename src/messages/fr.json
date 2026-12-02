@@ -156,6 +156,7 @@
   "stamps.back": "Accueil",
   "stamps.subtitle": "{n} lieux sur {total} atteints par Obie",
   "stamps.left": "Encore {n} journaux",
+  "stamps.leftOne": "encore 1 journal",
   "stamps.secret": "Encore secret",
   "stamps.open": "Carnet de tampons",
   "dashboard.onThisDay.year": "Il y a un an, jour pour jour",

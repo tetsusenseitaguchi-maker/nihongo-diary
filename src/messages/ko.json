@@ -156,6 +156,7 @@
   "stamps.back": "홈",
   "stamps.subtitle": "오비가 걸어간 곳 {n} / {total}",
   "stamps.left": "{n}편 남음",
+  "stamps.leftOne": "1편 남음",
   "stamps.secret": "아직 비밀",
   "stamps.open": "스탬프 북",
   "dashboard.onThisDay.year": "1년 전 오늘",

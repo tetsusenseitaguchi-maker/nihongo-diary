@@ -156,6 +156,7 @@
   "stamps.back": "ホーム",
   "stamps.subtitle": "オビが歩いた場所 {n} / {total}",
   "stamps.left": "あと {n} 本",
+  "stamps.leftOne": "あと 1 本",
   "stamps.secret": "まだひみつ",
   "stamps.open": "スタンプ帳",
   "dashboard.onThisDay.year": "1年前の今日",

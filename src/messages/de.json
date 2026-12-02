@@ -156,6 +156,7 @@
   "stamps.back": "Start",
   "stamps.subtitle": "{n} von {total} Orten, die Obie erreicht hat",
   "stamps.left": "Noch {n} Tagebücher",
+  "stamps.leftOne": "noch 1 Eintrag",
   "stamps.secret": "Noch geheim",
   "stamps.open": "Stempelheft",
   "dashboard.onThisDay.year": "Heute vor einem Jahr",

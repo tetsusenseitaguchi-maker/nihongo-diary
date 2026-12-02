@@ -156,6 +156,7 @@
   "stamps.back": "Inicio",
   "stamps.subtitle": "{n} de {total} lugares a los que llegó Obie",
   "stamps.left": "{n} diarios más",
+  "stamps.leftOne": "1 diario más",
   "stamps.secret": "Todavía es secreto",
   "stamps.open": "Sellos",
   "dashboard.onThisDay.year": "Hace un año, hoy",

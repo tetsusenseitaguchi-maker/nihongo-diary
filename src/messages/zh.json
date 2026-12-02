@@ -156,6 +156,7 @@
   "stamps.back": "首页",
   "stamps.subtitle": "Obie 走到的地方 {n} / {total}",
   "stamps.left": "还差 {n} 篇",
+  "stamps.leftOne": "还差 1 篇",
   "stamps.secret": "还是秘密",
   "stamps.open": "印章册",
   "dashboard.onThisDay.year": "一年前的今天",

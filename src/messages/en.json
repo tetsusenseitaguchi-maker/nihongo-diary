@@ -157,6 +157,7 @@
   "stamps.back": "Home",
   "stamps.subtitle": "{n} of {total} places Obie has walked to",
   "stamps.left": "{n} more diaries",
+  "stamps.leftOne": "1 more diary",
   "stamps.secret": "Still a secret",
   "stamps.open": "Stamp book",
   "dashboard.onThisDay.year": "A year ago today",

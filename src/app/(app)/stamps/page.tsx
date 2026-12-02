@@ -105,7 +105,7 @@ export default async function StampsPage() {
                   {reached
                     ? fmt(dates[d.at - 1])
                     : isNext
-                      ? t("stamps.left", { n: d.at - total })
+                      ? t(d.at - total === 1 ? "stamps.leftOne" : "stamps.left", { n: d.at - total })
                       : t("stamps.secret")}
                 </p>
               </div>

@@ -156,6 +156,7 @@
   "stamps.back": "Home",
   "stamps.subtitle": "{n} su {total} luoghi raggiunti da Obie",
   "stamps.left": "Ancora {n} diari",
+  "stamps.leftOne": "ancora 1 diario",
   "stamps.secret": "Ancora un segreto",
   "stamps.open": "Libretto dei timbri",
   "dashboard.onThisDay.year": "Un anno fa, oggi",
