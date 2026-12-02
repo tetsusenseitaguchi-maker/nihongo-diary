@@ -7,6 +7,7 @@ import { WalkArrival } from "@/components/WalkArrival";
 import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
 import { planWalk, seasonOf, type Destination, type Season, type WalkStep } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
+import { WalkReplay } from "@/components/WalkReplay";
 
 /**
  * Obie's walk: one footprint per diary, Obie at the front, the next two places
@@ -143,7 +144,15 @@ export async function ObieWalk({
   return (
     <Card accent="apricot" className={`overflow-hidden p-0 ${className}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-5 pt-4">
-        <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.walk.title")}</h2>
+        <div className="flex items-center gap-2">
+          <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.walk.title")}</h2>
+          {/* The whole walk replayed, front door to today — see WalkReplay. */}
+          <WalkReplay
+            total={plan.total}
+            places={plan.legs.flatMap((l) => (l.reached ? [{ at: l.reached.at, name: l.reached.name, art: walkArtFor(l.reached.slug) }] : []))}
+            next={plan.next ? { at: plan.next.at, name: plan.next.name, art: walkArtFor(plan.next.slug) } : null}
+          />
+        </div>
         <p className="text-xs text-ink/70">
           {/* No number at zero — the same rule as the cumulative card: a
               count with nothing in it is a receipt, not encouragement. */}

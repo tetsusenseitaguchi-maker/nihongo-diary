@@ -1379,3 +1379,26 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   background-image: linear-gradient(transparent 29px, var(--color-line) 29px);
   background-size: 100% 30px;
 }
+
+/* ── Walk replay — see src/components/WalkReplay.tsx ─────────────────────────
+   Obie walks on the spot for as long as the road scrolls under him, and each
+   place he passes pops in at the top and fades away. */
+.obie-rig-walk-loop .obie-rig-leg-a { animation: obie-rig-leg-a 480ms linear infinite; }
+.obie-rig-walk-loop .obie-rig-leg-b { animation: obie-rig-leg-b 480ms linear infinite; }
+.obie-rig-walk-loop .obie-rig-bob { animation: obie-rig-bob 240ms ease-in-out infinite; }
+.obie-rig-walk-loop .obie-rig-head { animation: obie-rig-nod 240ms ease-in-out infinite; }
+.obie-rig-walk-loop .obie-rig-ear { animation: obie-rig-ear 240ms ease-in-out 40ms infinite; }
+.obie-rig-walk-loop .obie-rig-tail { animation: obie-rig-wag 240ms ease-in-out infinite; }
+.replay-pop { animation: replay-pop 1400ms cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+@keyframes replay-pop {
+  0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.9); }
+  15%  { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+  25%  { transform: translate(-50%, 0) scale(1); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -6px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .obie-rig-walk-loop .obie-rig-leg-a, .obie-rig-walk-loop .obie-rig-leg-b, .obie-rig-walk-loop .obie-rig-bob,
+  .obie-rig-walk-loop .obie-rig-head, .obie-rig-walk-loop .obie-rig-ear, .obie-rig-walk-loop .obie-rig-tail,
+  .replay-pop { animation: none; }
+}
