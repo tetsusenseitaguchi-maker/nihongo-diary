@@ -30,7 +30,7 @@ export function TourRestartButton() {
       }}
       className="inline-flex items-center gap-2 rounded-2xl bg-pine px-6 py-3 font-bold text-cream shadow-lift transition-opacity hover:opacity-90 active:opacity-80"
     >
-      ▶ {t("tutorial.restartTour")}
+      ▶ {t("tutorial.startTour")}
     </button>
   );
 }

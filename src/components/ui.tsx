@@ -84,6 +84,7 @@ export function Card({
   className = "",
   accent = "pine",
   id,
+  tour,
   children,
 }: {
   className?: string;
@@ -91,6 +92,8 @@ export function Card({
   /** Optional anchor. Added so DailyRecapOverlay can scroll the weekly goal
    *  card into view; every other caller omits it and is unaffected. */
   id?: string;
+  /** Optional data-tour anchor for the guided tour (lib/tour/steps.ts). */
+  tour?: string;
   children: ReactNode;
 }) {
   const accentClass =
@@ -102,6 +105,7 @@ export function Card({
   return (
     <div
       id={id}
+      data-tour={tour}
       className={`rounded-[var(--radius-card)] border border-line bg-paper shadow-card ${accentClass} ${className}`}
     >
       {children}

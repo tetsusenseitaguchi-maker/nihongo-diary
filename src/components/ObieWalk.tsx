@@ -142,7 +142,7 @@ export async function ObieWalk({
   let offset = 0; // running footprint index across stretches
 
   return (
-    <Card accent="apricot" className={`overflow-hidden p-0 ${className}`}>
+    <Card accent="apricot" className={`overflow-hidden p-0 ${className}`} tour="home-walk">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-5 pt-4">
         <div className="flex items-center gap-2">
           <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.walk.title")}</h2>

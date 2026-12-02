@@ -61,6 +61,8 @@ export interface TourStepDef {
    * vocabulary Save buttons — real writes to /api/vocabulary — out of it.
    */
   sample?: boolean;
+  /** Show the write → corrected → Obie walks strip under the text (welcome). */
+  flow?: boolean;
 }
 
 /**
@@ -73,8 +75,19 @@ export const TOUR_SCENARIO: TourStepDef[] = [
     route: null,
     anchors: [],
     mode: "modal",
+    flow: true,
     titleKey: "tour.welcome.title",
     descKey: "tour.welcome.desc",
+  },
+  // Why come back tomorrow: the walk. Shown before the first diary, so the
+  // first save already means something (2026-12-03).
+  {
+    id: "walk",
+    route: "/dashboard",
+    anchors: ["home-walk"],
+    mode: "point",
+    titleKey: "tour.walk.title",
+    descKey: "tour.walk.desc",
   },
   {
     id: "write-cta",
@@ -92,7 +105,10 @@ export const TOUR_SCENARIO: TourStepDef[] = [
     route: "/write",
     // Adjacent siblings — the settings row sits directly above the textarea,
     // so one box around both is what the step is describing.
-    anchors: ["write-options", "write-editor"],
+    // The editor and the 🐾 Write with Obie button just above it. The level /
+    // style chips moved under the editor (2026-12-02) and are no longer what
+    // a newcomer needs first, so they are not part of this step any more.
+    anchors: ["write-guide", "write-editor"],
     combine: true,
     mode: "point",
     titleKey: "tour.editor.title",

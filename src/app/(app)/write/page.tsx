@@ -1359,7 +1359,7 @@ export default function WritePage() {
               {/* Two ways in that are not a blank line: build a sentence with
                   Obie (GuidedWriter), or start from a photo. */}
               {!showGuide && (
-                <div className="mb-2 flex flex-wrap gap-2">
+                <div className="mb-2 flex flex-wrap gap-2" data-tour="write-guide">
                   {/* Not while the nudge is up: it carries the same button. */}
                   {!nudge && (
                   <button

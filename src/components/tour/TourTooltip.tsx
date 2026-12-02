@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { useT } from "@/contexts/locale";
 import type { TourStepDef } from "@/lib/tour/steps";
+import { ObiePhoto } from "@/components/ObiePhoto";
 import type { TourRect } from "./TourMask";
 
 /**
@@ -125,7 +126,9 @@ export function TourTooltip({
       aria-label={t(def.titleKey)}
     >
       <div className="flex items-center justify-between px-4 pt-4 pb-2">
-        <div className="flex gap-1.5">
+        <div className="flex items-center gap-1.5">
+          {/* Obie is the guide — his face on every step. */}
+          <ObiePhoto size={26} className="mr-1 shrink-0" />
           {Array.from({ length: total }, (_, i) => (
             <div
               key={i}
@@ -144,9 +147,29 @@ export function TourTooltip({
         </div>
       </div>
 
-      <div className="px-4 pb-3">
+      {/* key={step}: the text slides in fresh on every step. */}
+      <div key={step} className="tour-step-in px-4 pb-3">
         <h3 className="font-serif text-base font-bold leading-snug text-pine">{t(def.titleKey)}</h3>
         <p className="mt-1.5 text-sm leading-relaxed text-ink/80">{t(def.descKey)}</p>
+        {def.flow && (
+          /* The whole app in three pictures: write → corrected → Obie walks. */
+          <ol className="mt-3 grid grid-cols-3 gap-1.5 text-center">
+            {[
+              { emoji: "✏️", key: "tour.flow.write" },
+              { emoji: "✨", key: "tour.flow.correct" },
+              { emoji: "🐾", key: "tour.flow.walk" },
+            ].map((f, i) => (
+              <li
+                key={f.key}
+                className="tour-flow-item rounded-xl bg-mint/50 px-1.5 py-2"
+                style={{ ["--i" as string]: String(i) }}
+              >
+                <span aria-hidden className="block text-xl leading-none">{f.emoji}</span>
+                <span className="mt-1 block text-[11px] font-semibold leading-tight text-pine">{t(f.key)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </div>
 
       <div className="flex items-center gap-2 px-4 pb-4">

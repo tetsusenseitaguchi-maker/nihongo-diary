@@ -1574,3 +1574,9 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 /* Obie's "let's think together" nudge on a blank page. */
 .nudge-in { transform-origin: 20% 0%; animation: nudge-in 420ms var(--motion-spring) both; }
 @keyframes nudge-in { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
+
+/* Tour: each step's text slides in; the welcome strip pops in left to right. */
+.tour-step-in { animation: tour-step-in 280ms var(--motion-out) both; }
+@keyframes tour-step-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
+.tour-flow-item { animation: tour-flow-in 420ms var(--motion-spring) both; animation-delay: calc(var(--i, 0) * 140ms + 200ms); }
+@keyframes tour-flow-in { from { opacity: 0; transform: translateY(8px) scale(0.9); } to { opacity: 1; transform: none; } }
