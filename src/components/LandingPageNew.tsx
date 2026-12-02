@@ -2,6 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { Avatar } from "@/components/ObiePhoto";
+import { ObieFront } from "@/components/ObieFront";
+import { ObieRig } from "@/components/ObieRig";
 import { Card } from "@/components/ui";
 import { Icon, renderIcon } from "@/components/icons";
 import { PublicLangSwitcher } from "@/components/PublicLangSwitcher";
@@ -68,7 +70,7 @@ export function LandingPageNew({
   ];
 
   return (
-    <div className="min-h-screen bg-cream">
+    <div className="min-h-screen bg-cream" lang={locale}>
 
       {/* ── NAV ─────────────────────────────────────────── */}
       <header
@@ -108,136 +110,94 @@ export function LandingPageNew({
       </header>
 
       {/* ── 1. HERO ─────────────────────────────────────── */}
+      {/* One sentence of headline and one of explanation. The second half of
+          the old two-sentence h1 named the two problems the next section
+          names again, so it is said once, there. */}
       <section className="relative overflow-hidden bg-cream">
-        {/* Radial light: soft white glow from top */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ background: "radial-gradient(ellipse 90% 55% at 50% -5%, rgba(255,255,255,0.60) 0%, transparent 68%)" }}
-          aria-hidden
-        />
-        {/* Genkou paper texture at low opacity on cream */}
-        <div className="genkou absolute inset-0 opacity-40" aria-hidden />
-        <div className="relative mx-auto max-w-6xl px-4 pb-24 pt-20 sm:px-6 sm:pt-28">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr]">
+        <div className="genkou absolute inset-0 opacity-30" aria-hidden />
+        <div className="relative mx-auto max-w-6xl px-4 pb-20 pt-14 sm:px-6 sm:pt-24">
+          <div className="grid items-center gap-14 lg:grid-cols-[1.1fr_0.9fr]">
             <div>
-              {/* Coral eyebrow accent — decorative only */}
-              <div className="mb-5 flex items-center gap-2.5" aria-hidden>
-                <span className="h-2 w-2 rounded-full" style={{ background: "#e3704c" }} />
-                <span className="h-px w-10 bg-pine/20" />
-              </div>
-
-              <h1 className="font-serif text-4xl font-extrabold leading-[1.1] tracking-tight text-pine sm:text-5xl lg:text-[3.5rem]">
+              <h1 className="lp-head max-w-xl font-serif text-[2.1rem] font-extrabold leading-[1.12] tracking-tight text-pine sm:text-5xl lg:text-[3.4rem]">
                 {t("lp.hero.h1a")}
-                <br />
-                <span className="text-ink">{t("lp.hero.h1b")}</span>
               </h1>
-              <p className="mt-6 max-w-xl text-lg leading-relaxed" style={{ color: "#5d6b62" }}>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink/70">
                 {t("lp.hero.subhead")}
               </p>
-              <div className="mt-8">
-                {/* Glossy deep-green CTA pill */}
+              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <Link
                   href="/signup"
-                  className="relative inline-flex h-12 items-center gap-2 overflow-hidden rounded-full px-7 text-base font-bold text-cream transition-transform active:scale-[0.97]"
-                  style={{
-                    background: "linear-gradient(180deg,#27664f 0%,#154a37 45%,#0f3d2e 100%)",
-                    boxShadow: "0 1px 0 rgba(255,255,255,.18) inset, 0 -8px 14px rgba(0,0,0,.12) inset, 0 8px 18px rgba(15,61,46,.28)",
-                  }}
+                  className="inline-flex h-12 items-center gap-2 rounded-full bg-pine px-7 text-base font-bold text-cream shadow-lift transition hover:bg-pine/90 active:scale-[0.97]"
                 >
-                  {/* Upper-half gloss layer */}
-                  <span
-                    className="pointer-events-none absolute inset-x-0 top-0 h-1/2 rounded-t-full"
-                    style={{ background: "linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0))" }}
-                    aria-hidden
-                  />
-                  <span className="relative flex items-center gap-2">
-                    {t("lp.hero.cta")} <Icon.arrow className="h-5 w-5" />
-                  </span>
+                  {t("lp.hero.cta")} <Icon.arrow className="h-5 w-5" />
                 </Link>
+                <p className="text-sm font-medium text-pine/75">{t("lp.hero.reassure")}</p>
               </div>
-              {/* Reassurance before the click, not after it. The page reads as
-                  built for people who can already write Japanese, and the doubt
-                  it has to answer — "my Japanese isn't good enough yet" — peaks
-                  with the cursor on the CTA, so it is answered here rather than
-                  in the h1. Same visual weight as the microcopy below because
-                  it does the same job: removing a reason not to press. */}
-              <p className="mt-4 text-sm font-medium text-pine/70">{t("lp.hero.reassure")}</p>
-              <p className="mt-1.5 text-sm" style={{ color: "#8a948b" }}>{t("lp.hero.microcopy")}</p>
+              <p className="mt-3 text-sm text-muted">{t("lp.hero.microcopy")}</p>
             </div>
-            <div className="mx-auto w-full max-w-sm lg:max-w-none">
-              <DiaryCard />
+            <div className="mx-auto w-full max-w-sm lg:max-w-md">
+              <DiaryCard t={t} />
             </div>
           </div>
         </div>
       </section>
 
       {/* ── 2. THE PROBLEM ──────────────────────────────── */}
+      {/* The question, the two things that stop people side by side, and the
+          one line that names it. The lead-in and turn paragraphs are gone:
+          the two items already say it in the reader's own words. */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        {/* Three stages, not five. The two ✗ are one thought — the two things
-            that stop people — and dealing them out one at a time would tease a
-            reader with the reason they are stuck. They arrive together. The
-            closing line and the sentence that turns toward the steps are one
-            move as well, so the section reads: here is the problem, here is
-            what it costs you, here is where we go next.
-            The two grouping divs carry the margins that used to sit on the
-            paragraphs, so the spacing is unchanged. */}
-        <RevealGroup className="mx-auto max-w-3xl">
-          <div>
-            <h2 className="font-serif text-3xl font-extrabold leading-snug tracking-tight text-pine sm:text-4xl">
-              {t("lp.problem.h2")}
-            </h2>
-            <p className="mt-6 text-lg leading-relaxed text-ink/75">{t("lp.problem.body1")}</p>
-          </div>
-          <ul className="mt-5 space-y-3">
+        <RevealGroup className="max-w-4xl">
+          <h2 className="lp-head max-w-3xl font-serif text-3xl font-extrabold leading-snug tracking-tight text-pine sm:text-4xl">
+            {t("lp.problem.h2")}
+          </h2>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
             {[t("lp.problem.bullet1"), t("lp.problem.bullet2")].map((bullet, i) => (
-              <li
-                key={i}
-                className="flex gap-3 rounded-2xl bg-sand/60 px-5 py-4 text-[15px] leading-relaxed text-ink/80"
-              >
-                <span className="mt-0.5 shrink-0 font-bold text-apricot">✗</span>
-                {bullet}
+              <li key={i} className="rounded-2xl bg-sand/60 px-5 py-4 text-[15px] leading-relaxed text-ink/80">
+                {bullet.replace(/^\d\.\s*/, "")}
               </li>
             ))}
           </ul>
-          <div className="mt-6">
-          <p className="text-lg font-semibold leading-relaxed text-pine">
+          <p className="mt-8 max-w-3xl text-lg font-semibold leading-relaxed text-pine">
             {t("lp.problem.body3")}
           </p>
-          {/* All that survives of the old "So we built Nihongo Diary around
-              those exact two problems" section: one sentence, carrying the turn
-              from the problem to the three steps. The section itself restated
-              the two bullets above as cards 01 and 02 under new headings, which
-              made this the second of three times the page explained write →
-              correct → keep going. The key keeps its lp.solution.* name — it is
-              the same sentence, and renaming it would mean touching 8 locales
-              to say nothing new. */}
-          <p className="mt-8 border-l-2 border-moss/40 pl-5 text-lg leading-relaxed text-ink/75">
-            {t("lp.solution.intro")}
-          </p>
-          </div>
         </RevealGroup>
       </section>
 
       {/* ── 3. HOW IT WORKS ─────────────────────────────── */}
-      {/* Ahead of the features now. The problem section ends by naming what is
-          missing, so the next thing owed to the reader is how the app answers
-          it — not a list of what else it has. */}
+      {/* The page's one moving picture: Obie walking the road the app is
+          built around (each diary moves him a step in the product). Still
+          under reduced motion. */}
       <section className="bg-sand/40">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <Reveal as="h2" className="max-w-2xl font-serif text-3xl font-extrabold tracking-tight text-pine sm:text-4xl">
+          <Reveal as="h2" className="lp-head max-w-2xl font-serif text-3xl font-extrabold tracking-tight text-pine sm:text-4xl">
             {t("lp.steps.h2")}
           </Reveal>
-          <RevealGroup className="mt-10 grid gap-5 md:grid-cols-3">
+
+          <div className="relative mt-10 h-36 overflow-hidden" aria-hidden>
+            {/* eslint-disable @next/next/no-img-element */}
+            <img src="/walk/genkan.svg" alt="" className="absolute bottom-6 left-[4%] h-16 w-auto" />
+            <img src="/walk/nara.svg" alt="" className="absolute bottom-6 left-[38%] hidden h-16 w-auto sm:block" />
+            <img src="/walk/senbontorii.svg" alt="" className="absolute bottom-6 left-[62%] hidden h-16 w-auto md:block" />
+            <img src="/walk/fuji.svg" alt="" className="absolute bottom-6 right-[3%] h-24 w-auto" />
+            {/* eslint-enable @next/next/no-img-element */}
+            <div className="absolute inset-x-0 bottom-5 border-t-2 border-dashed border-pine/25" />
+            <div className="lp-road-walker absolute bottom-5">
+              <ObieRig className="obie-rig-walk-loop block w-20" />
+            </div>
+          </div>
+
+          <RevealGroup className="mt-6 grid gap-8 md:grid-cols-3">
             {steps.map((s, i) => (
-              <Card key={i} className="p-7">
-                <span className="font-serif text-3xl font-extrabold text-moss/40">
-                  {String(i + 1).padStart(2, "0")}
+              <div key={i} className="flex gap-4 md:block">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-pine font-serif text-base font-bold text-cream">
+                  {i + 1}
                 </span>
-                <p className="mt-4 text-[15px] leading-relaxed text-ink/80">{s}</p>
-              </Card>
+                <p className="text-[15px] leading-relaxed text-ink/80 md:mt-4">{s}</p>
+              </div>
             ))}
           </RevealGroup>
-          <Reveal as="p" className="mt-8 text-center font-semibold text-pine">
+          <Reveal as="p" className="mt-10 font-semibold text-pine">
             {t("lp.steps.closing")}
           </Reveal>
         </div>
@@ -245,36 +205,34 @@ export function LandingPageNew({
 
       {/* ── 4. FEATURES ─────────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <Reveal as="h2" className="max-w-2xl font-serif text-3xl font-extrabold tracking-tight text-pine sm:text-4xl">
+        <Reveal as="h2" className="lp-head max-w-2xl font-serif text-3xl font-extrabold tracking-tight text-pine sm:text-4xl">
           {t("lp.features.h2")}
         </Reveal>
-        <RevealGroup className="mt-10 grid gap-5 md:grid-cols-3">
+        <RevealGroup className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
           {features.map((f) => (
-            <Card key={f.title} className="flex flex-col p-7 transition-shadow hover:shadow-lift">
-              <span className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-mint text-pine">
-                {renderIcon(f.icon, "h-6 w-6")}
-              </span>
-              <h3 className="font-serif text-xl font-bold text-pine">{f.title}</h3>
-              <p className="mt-3 flex-1 text-[15px] leading-relaxed text-ink/70">{f.body}</p>
-            </Card>
+            <div key={f.title} className="border-t-2 border-pine/15 pt-5">
+              <span className="text-moss-600">{renderIcon(f.icon, "h-6 w-6")}</span>
+              <h3 className="mt-3 font-serif text-xl font-bold text-pine">{f.title}</h3>
+              <p className="mt-2 text-[15px] leading-relaxed text-ink/70">{f.body}</p>
+            </div>
           ))}
         </RevealGroup>
       </section>
 
       {/* ── 5. TESTIMONIALS ─────────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <Reveal as="h2" className="mx-auto max-w-2xl text-center font-serif text-3xl font-extrabold tracking-tight text-pine sm:text-4xl">
+        <Reveal as="h2" className="lp-head max-w-2xl font-serif text-3xl font-extrabold tracking-tight text-pine sm:text-4xl">
           {t("lp.testimonials.h2")}
         </Reveal>
-        <RevealGroup className="mt-10 grid gap-5 sm:grid-cols-3">
+        <RevealGroup className="mt-10 grid gap-10 sm:grid-cols-3 sm:gap-8">
           {testimonials.map((te, i) => (
-            <Card key={i} className="flex flex-col p-6">
+            <figure key={i} className="flex flex-col">
               {/* Quote */}
-              <p className="flex-1 text-[15px] leading-relaxed text-ink/80">
+              <p className="flex-1 font-serif text-lg leading-relaxed text-ink/85">
                 &ldquo;{te.body}&rdquo;
               </p>
               {/* Attribution */}
-              <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+              <div className="mt-5 flex items-center gap-3">
                 {/* No ring: it was there to separate a photograph from the
                     card, and Avatar is already a filled mint circle. */}
                 <Avatar initials={te.name.slice(0, 2).toUpperCase()} size={40} />
@@ -285,22 +243,22 @@ export function LandingPageNew({
                   <p className="text-xs text-muted">{te.status}</p>
                 </div>
               </div>
-            </Card>
+            </figure>
           ))}
         </RevealGroup>
       </section>
 
       {/* ── 6. MEET YOUR TEACHER ────────────────────────── */}
       <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <RevealGroup className="grid items-start gap-10 lg:grid-cols-[1fr_1.6fr]">
-          <div className="flex flex-col gap-4">
-            <div className="relative aspect-[3/4] overflow-hidden rounded-2xl">
+        <RevealGroup className="grid items-start gap-10 md:grid-cols-[260px_1fr] lg:gap-16">
+          <div className="mx-auto flex w-full max-w-[260px] flex-col gap-4">
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
               <Image
                 src="/tetsu-sensei.webp"
                 alt="Tetsu Sensei, Japanese teacher in Sapporo"
                 fill
                 className="object-cover"
-                sizes="(max-width: 1024px) 100vw, 380px"
+                sizes="260px"
               />
             </div>
             <p className="text-center text-sm font-semibold text-pine">{t("lp.teacher.name")}</p>
@@ -313,9 +271,9 @@ export function LandingPageNew({
               {t("lp.teacher.cta")}
             </Link>
           </div>
-          <div className="space-y-5">
+          <div className="max-w-[62ch] space-y-5">
             {teacherBody.map((para, i) => (
-              <p key={i} className="text-[17px] leading-relaxed text-ink/80">
+              <p key={i} className={i === 0 ? "font-serif text-2xl font-bold leading-snug text-pine" : "text-[17px] leading-relaxed text-ink/80"}>
                 {para}
               </p>
             ))}
@@ -333,7 +291,7 @@ export function LandingPageNew({
       <NativeGate>
       <section className="bg-sand/30">
         <div className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-          <Reveal as="h2" className="mx-auto max-w-2xl text-center font-serif text-3xl font-extrabold tracking-tight text-pine sm:text-4xl">
+          <Reveal as="h2" className="lp-head mx-auto max-w-2xl text-center font-serif text-3xl font-extrabold tracking-tight text-pine sm:text-4xl">
             {t("lp.pricing.h2")}
           </Reveal>
           <RevealGroup className="mt-10 grid gap-5 sm:grid-cols-3">
@@ -414,14 +372,8 @@ export function LandingPageNew({
                 itself asks to be swapped out. Served as webp — the source png
                 is 640px and 556KB for a 56px slot, which is most of the page's
                 image weight spent below the fold. */}
-            <Image
-              src="/obie/obie-face-sitting.webp"
-              alt=""
-              width={56}
-              height={56}
-              className="mx-auto mb-5 h-14 w-14 rounded-full object-cover ring-2 ring-cream/20"
-            />
-            <h2 className="mx-auto max-w-2xl font-serif text-3xl font-extrabold tracking-tight text-cream sm:text-4xl">
+            <ObieFront className="mx-auto mb-4 block h-28 w-auto" />
+            <h2 className="lp-head mx-auto max-w-2xl font-serif text-3xl font-extrabold tracking-tight text-cream sm:text-4xl">
               {t("lp.cta.h2")}
             </h2>
             <p className="mx-auto mt-4 max-w-lg text-lg text-cream/75">{t("lp.cta.subhead")}</p>
@@ -458,80 +410,39 @@ export function LandingPageNew({
   );
 }
 
-function DiaryCard() {
+function DiaryCard({ t }: { t: T }) {
   return (
-    <div style={{ transform: "rotate(-1.5deg)" }}>
+    <div className="relative pb-16 pr-4">
       <div
-        className="relative overflow-hidden rounded-2xl p-5"
-        style={{
-          background: "#fdfbf4",
-          border: "1px solid #e7e0cf",
-          boxShadow: "0 20px 60px rgba(15,61,46,0.12), 0 4px 16px rgba(0,0,0,0.06)",
-        }}
+        className="relative rounded-2xl border border-line bg-paper p-5 shadow-lift"
+        style={{ transform: "rotate(-1.2deg)" }}
       >
-        {/* Glass sheen */}
-        <div
-          className="pointer-events-none absolute inset-0 rounded-2xl"
-          style={{ background: "linear-gradient(135deg, rgba(255,255,255,0.5) 0%, transparent 40%)" }}
-          aria-hidden
-        />
-
-        {/* Header row */}
-        <div className="relative mb-4 flex items-center justify-between">
-          {/* TODO i18n: lp.heroCard.label */}
-          <span className="text-xs font-medium" style={{ color: "#9ca3af" }}>Today&apos;s entry</span>
-          <span className="rounded-full px-2.5 py-0.5 text-xs font-bold" style={{ background: "#e8f0eb", color: "#1d4a2e" }}>N4</span>
+        <div className="mb-4 flex items-center justify-between">
+          <span className="text-xs font-medium text-muted">{t("lp.heroCard.label")}</span>
+          <span className="rounded-full bg-mint px-2.5 py-0.5 text-xs font-bold text-pine">N4</span>
         </div>
-
-        {/* Diary text — Japanese hardcoded (example content, not i18n) */}
-        <p className="relative mb-4 font-jp text-[15px] leading-relaxed text-ink">
+        {/* Example diary — Japanese on purpose, not interface text. */}
+        <p className="mb-4 font-jp text-[15px] leading-relaxed text-ink">
           今日は友達と公園に行きました。天気がよくて、
-          <span style={{ borderBottom: "2px solid #e3704c" }}>楽しいでした</span>
-          ！
+          <span className="underline decoration-apricot decoration-2 underline-offset-4">楽しいでした</span>！
         </p>
-
-        {/* Natural rewrite block */}
-        <div className="relative mb-4 rounded-xl p-3.5" style={{ background: "#f0f5f1" }}>
-          <div className="mb-2 flex items-center gap-1.5">
-            <span
-              className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold"
-              style={{ background: "#2d6a4f", color: "#fff" }}
-            >
-              ✓
-            </span>
-            {/* TODO i18n: lp.heroCard.rewriteLabel */}
-            <span className="text-xs font-semibold" style={{ color: "#2d6a4f" }}>Natural rewrite</span>
-          </div>
-          {/* Japanese hardcoded (example content, not i18n) */}
-          <p className="font-jp text-[14px] leading-relaxed" style={{ color: "#374151" }}>
+        <div className="rounded-xl bg-mint/50 p-3.5">
+          <p className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-moss-600">
+            <Icon.check className="h-3.5 w-3.5" /> {t("lp.heroCard.rewriteLabel")}
+          </p>
+          <p className="font-jp text-[14px] leading-relaxed text-ink/80">
             今日は友達と公園に行きました。天気がよくて、
-            <span className="font-semibold" style={{ color: "#2d6a4f" }}>楽しかったです</span>
-            ！
+            <span className="font-semibold text-pine">楽しかったです</span>！
           </p>
         </div>
-
-        {/* Obie streak bubble */}
-        <div
-          className="flex items-center gap-2.5 rounded-xl bg-white p-3"
-          style={{ boxShadow: "0 1px 8px rgba(0,0,0,0.07)", border: "1px solid #f0ede6" }}
-        >
-          {/* Obie himself, where a brown gradient circle used to stand in for
-              him. The file is an opaque square illustration, so the circle has
-              to come from object-cover inside a rounded box. */}
-          <Image
-            src="/obie/obie-face-sitting.webp"
-            alt=""
-            width={28}
-            height={28}
-            className="h-7 w-7 shrink-0 rounded-full object-cover"
-          />
-          {/* TODO i18n: lp.heroCard.streak */}
-          <p className="text-xs" style={{ color: "#6b7280" }}>
-            Obie:{" "}
-            <span className="font-bold" style={{ color: "#e3704c" }}>3-day streak!</span>
-            {" "}Keep going 🐾
-          </p>
-        </div>
+      </div>
+      {/* Obie at the card's corner with the streak line — the same vector
+          Obie the app uses, not a photo cropped into a circle. */}
+      <div className="absolute -bottom-1 right-0 flex items-end gap-1">
+        <p className="mb-3 rounded-2xl rounded-br-sm bg-paper px-3 py-2 text-xs text-ink/70 shadow-card">
+          <span className="font-bold text-apricot">{t("lp.heroCard.streak")}</span> {t("lp.heroCard.keepGoing")}
+        </p>
+        <ObieFront className="obie-act-wag block h-24 w-auto" />
       </div>
     </div>
   );

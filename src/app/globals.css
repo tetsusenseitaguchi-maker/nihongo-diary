@@ -1422,3 +1422,14 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   .place-pop, .place-confetti { animation: none; }
   .place-confetti { display: none; }
 }
+
+/* Landing headings: break Japanese at phrase boundaries, not mid-word
+   (覚えることじ／ゃない), and keep lines even. Ignored where unsupported. */
+.lp-head { word-break: auto-phrase; text-wrap: pretty; }
+
+/* ── Landing: Obie walking the road ─────────────────────────────── */
+.lp-road-walker { left: -90px; animation: lp-road-walk 16s linear infinite; }
+@keyframes lp-road-walk { from { left: -90px; } to { left: 100%; } }
+@media (prefers-reduced-motion: reduce) {
+  .lp-road-walker { animation: none; left: 28%; }
+}
