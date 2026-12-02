@@ -29,15 +29,20 @@ import type { Correction, MistakeItem, VocabItem, JlptWord, AlternativeWord, Pra
 import { buildMiniLessonFromAI } from "@/lib/lessons";
 import { getTimezoneFromCookie } from "@/lib/tz-server";
 import { todayInTZ } from "@/lib/date-tz";
+import { SavedArrival } from "@/components/SavedArrival";
 
 export const dynamic = "force-dynamic";
 
 export default async function DiaryDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ id: string }>;
+  searchParams: Promise<{ saved?: string }>;
 }) {
   const { id } = await params;
+  // Set by /write after "just save" / "ask the community" — see SavedArrival.
+  const justSaved = (await searchParams).saved === "1";
   const supabase = await createClient();
 
   const {
@@ -246,6 +251,7 @@ export default async function DiaryDetailPage({
 
   return (
     <div className="space-y-6">
+      {isOwner && justSaved && <SavedArrival />}
       {/* Back navigation */}
       {isOwner ? (
         <Link

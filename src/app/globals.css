@@ -584,10 +584,9 @@ ruby rt {
    triggered within a network round trip of each other and would otherwise
    start together. One thing moves at a time.
 
-   The travel is 24px, and to the LEFT, because the artwork runs leftward —
-   Obie faces left with the speed lines trailing off to his right. Sliding him
-   in from the right edge is the direction he is already going. Sliding the
-   other way would be a dog running backwards.
+   The travel is 72px, and to the LEFT: SaveCelebration mirrors the rig so
+   Obie faces left, and he runs in from the right edge the way he is facing.
+   Sliding the other way would be a dog running backwards.
 
    ⚠️ Reduced motion gets its own keyframe rather than `animation: none`. None
    would leave him parked on screen forever with nothing to remove him: the
@@ -595,27 +594,14 @@ ruby rt {
    not stop an effect, it strands one. The replacement keeps the fade and drops
    every pixel of movement. The delay is zeroed by hand as well — the global
    guard collapses duration and leaves delay alone. */
-/* Slide in, three decaying hops, then hold still and go. The hops are there
-   because the artwork is mid-stride: arriving and then standing perfectly
-   still reads as a sticker being pasted on, and a running dog that lands
-   without settling reads as a bug.
-   6px, 4px, 2.5px. Small enough to be a settle rather than a bounce — past
-   about 8px it stops being a dog arriving and becomes a cartoon boing — and
-   decaying, because momentum runs out. Each rise is ease-out and each fall
-   ease-in, declared per keyframe, so the hop has weight at the bottom instead
-   of drifting symmetrically.
-   The total is unchanged at 2600ms: 645ms of hopping is taken out of the hold,
-   not added to the end. Nothing here loops — the last hop lands at 40% and
-   everything after it is stillness and then the fade. */
+/* Run in from the right, stop, hold, go. The wrapper only travels and fades;
+   the stride, the footprint and the hop happen inside it (.obie-save below).
+   2600ms total as before: 650ms of running in, the act, a hold, the fade.
+   Nothing loops. */
 @keyframes obie-arrive {
-  0%     { opacity: 0; transform: translate(24px, 0); }
-  15.4%  { opacity: 1; transform: translate(0, 0);      animation-timing-function: ease-out; }
-  19.2%  {             transform: translate(0, -6px);   animation-timing-function: ease-in; }
-  23.7%  {             transform: translate(0, 0);      animation-timing-function: ease-out; }
-  27.5%  {             transform: translate(0, -4px);   animation-timing-function: ease-in; }
-  31.9%  {             transform: translate(0, 0);      animation-timing-function: ease-out; }
-  35.8%  {             transform: translate(0, -2.5px); animation-timing-function: ease-in; }
-  40.2%  { opacity: 1; transform: translate(0, 0); }
+  0%     { opacity: 0; transform: translate(72px, 0); }
+  8%     { opacity: 1; }
+  25%    { opacity: 1; transform: translate(0, 0); }
   84.6%  { opacity: 1; transform: translate(0, 0); }
   100%   { opacity: 0; transform: translate(0, 0); }
 }
@@ -645,6 +631,63 @@ ruby rt {
 @media (prefers-reduced-motion: reduce) {
   .obie-arrive {
     animation: obie-arrive-still 2600ms ease-out 0ms both !important;
+  }
+}
+
+/* ── The save celebration's parts — see SaveCelebration.tsx ──────────────────
+   Times are from mount and include the wrapper's 300ms delay: running legs
+   from 300ms (two fast strides, 320ms each, while the wrapper carries him in),
+   dust behind him, the footprint stamped at 950ms, the hop at 1000ms with a
+   fast happy tail, then he rests like the dashboard Obie until the fade.
+   lib/sfx.ts schedules the sounds on the same times. */
+.obie-save .obie-rig-leg-a { animation: obie-rig-leg-a 320ms linear 300ms 2; }
+.obie-save .obie-rig-leg-b { animation: obie-rig-leg-b 320ms linear 300ms 2; }
+.obie-save .obie-rig-bob { animation: obie-rig-bob 160ms ease-in-out 300ms 4; }
+.obie-save .obie-rig-head { animation: obie-rig-nod 160ms ease-in-out 300ms 4; }
+.obie-save .obie-rig-ear { animation: obie-rig-ear 160ms ease-in-out 330ms 4; }
+.obie-save .obie-rig-hopper { animation: obie-rig-hop 620ms cubic-bezier(0.3, 0.7, 0.3, 1) 1000ms both; }
+.obie-save .obie-rig-shadow { animation: obie-rig-shadow-hop 620ms cubic-bezier(0.3, 0.7, 0.3, 1) 1000ms; }
+.obie-save .obie-rig-tail {
+  animation:
+    obie-rig-wag 240ms ease-in-out 300ms 3,
+    obie-rig-wag 150ms ease-in-out 1000ms 7,
+    obie-rig-sway 2.6s ease-in-out 2050ms infinite;
+}
+
+.obie-save-dust { opacity: 0; animation: obie-save-dust 520ms ease-out both; }
+.obie-save-dust-1 { animation-delay: 380ms; }
+.obie-save-dust-2 { animation-delay: 540ms; }
+.obie-save-dust-3 { animation-delay: 700ms; }
+@keyframes obie-save-dust {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  25%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(-10px, -6px) scale(1.4); }
+}
+
+/* The footprint: the walk's paw, solid. */
+.walk-paw-ghost-solid {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23497760'%3E%3Cellipse cx='12' cy='16.5' rx='5.2' ry='4.4'/%3E%3Ccircle cx='5' cy='10' r='2.3'/%3E%3Ccircle cx='9.5' cy='5.8' r='2.3'/%3E%3Ccircle cx='14.5' cy='5.8' r='2.3'/%3E%3Ccircle cx='19' cy='10' r='2.3'/%3E%3C/g%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+.obie-save-paw { opacity: 0; animation: obie-save-paw 380ms cubic-bezier(0.2, 0.8, 0.3, 1) 950ms both; }
+@keyframes obie-save-paw {
+  0%   { opacity: 0; transform: rotate(-90deg) scale(1.7); }
+  60%  { opacity: 1; transform: rotate(-90deg) scale(0.9); }
+  100% { opacity: 1; transform: rotate(-90deg) scale(1); }
+}
+
+/* Reduced motion: the wrapper's fade stays (see .obie-arrive above); every
+   part holds still, and the footprint is simply there. */
+@media (prefers-reduced-motion: reduce) {
+  .obie-save .obie-rig-leg-a, .obie-save .obie-rig-leg-b, .obie-save .obie-rig-bob,
+  .obie-save .obie-rig-head, .obie-save .obie-rig-ear, .obie-save .obie-rig-hopper,
+  .obie-save .obie-rig-shadow, .obie-save .obie-rig-tail, .obie-save-dust {
+    animation: none;
+  }
+  .obie-save-paw {
+    animation: none;
+    opacity: 1;
+    transform: rotate(-90deg);
   }
 }
 

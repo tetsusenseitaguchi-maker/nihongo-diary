@@ -150,3 +150,25 @@ export function playWalkArrival({ reducedMotion }: { reducedMotion: boolean }): 
   pop(c, t + 0.5);
   chime(c, t + 1.12);
 }
+
+/**
+ * The save celebration (SaveCelebration), on the audio clock like the walk.
+ * Times match globals.css (.obie-save): he runs in from 300ms with a footfall
+ * every 160ms, the footprint lands at 950ms, the hop at 1000ms.
+ *
+ * Unlike the walk's arrival this follows a tap on a save button, so on iOS the
+ * context has just been woken by SoundUnlock and is running.
+ */
+export function playSaveCelebration({ reducedMotion }: { reducedMotion: boolean }): void {
+  if (!isSfxOn()) return;
+  const c = live();
+  if (!c) return;
+  const t = c.currentTime + 0.03;
+  if (reducedMotion) {
+    chime(c, t + 0.3);
+    return;
+  }
+  for (const ms of [300, 460, 620, 780]) pat(c, t + ms / 1000);
+  pop(c, t + 0.95);
+  chime(c, t + 1.05);
+}

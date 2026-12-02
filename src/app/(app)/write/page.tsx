@@ -930,7 +930,7 @@ export default function WritePage() {
     let savedId: string | null = null;
     try {
       savedId = await saveWithoutCorrection({ isPublic: true, seekingPeerCorrection: true });
-      router.push(`/diary/${savedId}`);
+      router.push(`/diary/${savedId}?saved=1`);
     } catch (err) {
       setSeekPeerError(err instanceof Error ? err.message : t("write.seekPeerError"));
     } finally {
@@ -951,7 +951,7 @@ export default function WritePage() {
     let savedId: string | null = null;
     try {
       savedId = await saveWithoutCorrection();
-      router.push(`/diary/${savedId}`);
+      router.push(`/diary/${savedId}?saved=1`);
     } catch (err) {
       setJustSaveError(err instanceof Error ? err.message : t("write.justSaveError"));
     } finally {
