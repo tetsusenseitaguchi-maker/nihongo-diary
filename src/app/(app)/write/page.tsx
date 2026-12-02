@@ -36,7 +36,7 @@ import { promptForDate, randomPromptExcept, type WritingPrompt } from "@/lib/wri
 import { RECHECK_LIMITS } from "@/lib/recheck-limits";
 import { limitsFor, normalizePlan, PLAN_LABELS, PLAN_LIMITS, type Plan } from "@/lib/plans";
 import { PRESET_TAGS, PRESET_TAG_KEYS } from "@/lib/tags";
-import { useT } from "@/contexts/locale";
+import { useLocale, useT } from "@/contexts/locale";
 import { todayInTZ, previousDay, getClientTZ } from "@/lib/date-tz";
 import { normalizeRubyText } from "@/lib/furigana";
 import { parseCorrectionPayload, correctionToDbColumns } from "@/lib/correction-payload";
@@ -311,6 +311,7 @@ export default function WritePage() {
   const attachmentsRef = useRef<AttachmentsHandle>(null);
   const [places, setPlaces] = useState<DiaryPlace[]>([]);
   const [showLocationPicker, setShowLocationPicker] = useState(false);
+  const [showExtras, setShowExtras] = useState(false);
   const [grammarReview, setGrammarReview] = useState<MistakeItem | null>(null);
   // Today's writing prompt. Starts null and is filled in from an effect — the
   // choice depends on the user_tz cookie, which does not exist during SSR.
@@ -420,6 +421,7 @@ export default function WritePage() {
   const [isIosApp, setIsIosApp] = useState(false);
   const router = useRouter();
   const t = useT();
+  const { locale } = useLocale();
   const moods = (t("write.moods") || DEFAULT_MOODS.join("|")).split("|");
   const weathers = (t("write.weathers") || DEFAULT_WEATHERS.join("|")).split("|");
 
@@ -625,6 +627,8 @@ export default function WritePage() {
   }
 
   const len = text.trim().length;
+  // How many optional extras are on this diary, for the folded row.
+  const extrasCount = tags.length + (photoFile ? 1 : 0) + (audioFile ? 1 : 0) + places.length;
   const maxChars = limits.maxChars;
   const overLimit = len > maxChars;
   // Show the cap only once the entry is actually approaching it. Below this
@@ -1069,28 +1073,28 @@ export default function WritePage() {
           savedEntryId and sets it again — gets its own run rather than a node
           that has already finished playing. */}
       {savedEntryId && <SaveCelebration key={savedEntryId} />}
-      <div className="flex items-center gap-2">
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-pine">
+      {/* One quiet row: what this page is, and how many corrections are
+          left today. The plan pill used to be its own full-width band
+          above the notebook; on a phone that and the 3xl title pushed the
+          editor most of a screen down. The upgrade link keeps exactly its
+          old condition (never in the iOS app). */}
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">
           <Furigana text="日記(にっき)を書(か)く" />
         </h1>
-        <span className="text-sm font-medium text-muted">{t("write.writeDiary")}</span>
-        <span className="text-xl">🌸</span>
-      </div>
-
-      {/* Plan + remaining */}
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-line bg-paper px-4 py-2 text-sm">
-        <span className="font-semibold text-pine">{t("write.planLabel", { plan: PLAN_LABELS[plan] })}</span>
-        <span className="text-line">·</span>
-        <span className={remaining > 0 ? "text-ink/70" : "font-semibold text-apricot"}>
-          {remaining > 0
-            ? t("write.correctionsLeft", { remaining, total: limits.corrections })
-            : t("write.noCorrectionsLeft")}
-        </span>
-        {!isIosApp && plan === "free" && (
-          <a href="/upgrade" className="ml-auto font-semibold text-moss-600 hover:text-pine">
-            {t("write.upgradeLink")}
-          </a>
-        )}
+        <p className="flex flex-wrap items-center gap-x-2 text-xs">
+          <span className="font-semibold text-pine">{t("write.planLabel", { plan: PLAN_LABELS[plan] })}</span>
+          <span className={remaining > 0 ? "text-ink/70" : "font-semibold text-apricot"}>
+            {remaining > 0
+              ? t("write.correctionsLeft", { remaining, total: limits.corrections })
+              : t("write.noCorrectionsLeft")}
+          </span>
+          {!isIosApp && plan === "free" && (
+            <a href="/upgrade" className="font-semibold text-moss-600 hover:text-pine">
+              {t("write.upgradeLink")}
+            </a>
+          )}
+        </p>
       </div>
 
       {showUpgrade && (
@@ -1174,14 +1178,11 @@ export default function WritePage() {
                 ~170px of a ~315px content box, and the toggle beside it would
                 wrap mid-control.
               */}
-              <div className="mb-4 border-b border-line pb-3">
-                <div className="flex items-center gap-2">
-                  <span className="font-serif text-lg font-bold text-pine">
-                    {jpDate(targetDate ?? date)}
-                  </span>
-                  <span>🌸</span>
-                </div>
-                <div className="mt-2 flex gap-1.5" role="group" aria-label={t("write.dateChoiceLabel")}>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-line pb-3 pr-10">
+                <span className="font-serif text-lg font-bold text-pine">
+                  {jpDate(targetDate ?? date)}
+                </span>
+                <div className="flex gap-1.5" role="group" aria-label={t("write.dateChoiceLabel")}>
                   {DATE_CHOICES.map((choice) => {
                     const active = dateChoice === choice.key;
                     return (
@@ -1203,91 +1204,6 @@ export default function WritePage() {
                   })}
                 </div>
               </div>
-
-              {/* tag selector */}
-              <div className="mb-4">
-                <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-muted">
-                  タグ / Tags <span className="font-normal normal-case">(optional)</span>
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {PRESET_TAGS.map((t) => {
-                    const active = tags.includes(t.key);
-                    return (
-                      <button
-                        key={t.key}
-                        type="button"
-                        onClick={() =>
-                          setTags((prev) =>
-                            active ? prev.filter((x) => x !== t.key) : [...prev, t.key]
-                          )
-                        }
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
-                          active
-                            ? "bg-pine text-cream"
-                            : "border border-line bg-paper text-ink/70 hover:border-moss hover:text-pine"
-                        }`}
-                      >
-                        #{t.key} <span className={active ? "opacity-70" : "text-muted"}>{t.en}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                {/* custom tag input */}
-                <div className="mt-2 flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={customTagInput}
-                    onChange={(e) => setCustomTagInput(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        const val = customTagInput.trim().replace(/^#/, "");
-                        if (val && !tags.includes(val) && tags.length < 10) {
-                          setTags((prev) => [...prev, val]);
-                          setCustomTagInput("");
-                        }
-                      }
-                    }}
-                    maxLength={20}
-                    placeholder="カスタムタグ（Enter で追加）"
-                    className="flex-1 rounded-full border border-line bg-paper px-3 py-1 text-base text-ink placeholder:text-muted focus:border-moss focus:outline-none"
-                  />
-                </div>
-                {/* selected custom tags */}
-                {tags.filter((t) => !PRESET_TAG_KEYS.has(t)).length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {tags.filter((t) => !PRESET_TAG_KEYS.has(t)).map((t) => (
-                      <span
-                        key={t}
-                        className="flex items-center gap-1 rounded-full bg-pine px-2.5 py-1 text-[11px] font-semibold text-cream"
-                      >
-                        #{t}
-                        <button
-                          type="button"
-                          onClick={() => setTags((prev) => prev.filter((x) => x !== t))}
-                          className="opacity-60 hover:opacity-100"
-                          aria-label={`Remove tag ${t}`}
-                        >
-                          ×
-                        </button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* hints — one collapsed band; hint content never touches the text */}
-              <HintsSection>
-                <TrainDiagram />
-              </HintsSection>
-
-              {/* Saved-word reminder — outside the Hints band on purpose, since
-                  that band is collapsed on every mount and this needs to be
-                  seen without being opened. Renders nothing when empty. */}
-              {/* slice(0, 3): the query now returns every unfinished word so the
-                  scan result can look up readings, but the row still shows the
-                  three closest to graduating, exactly as before. */}
-              <SavedWordsRow words={savedWords.slice(0, 3)} />
 
               {/*
                 The prompt, out of the Hints band and directly above the editor.
@@ -1314,19 +1230,6 @@ export default function WritePage() {
                   onAnother={() => setPrompt((p) => randomPromptExcept(p?.id))}
                 />
               )}
-
-              {/* 「これ日本語でなんて言う？」 — 本文のすぐ上に置く。書いていて
-                  詰まったときに目を落とす先がここで、Hints の帯と違って畳まれ
-                  ていない。挿入はカーソル位置に、本文には漢字だけが入る。 */}
-              <WordLookup onInsert={insertAtCursor} />
-
-              {/* selectors */}
-              <div className="mb-3 grid grid-cols-2 gap-2 sm:grid-cols-4" data-tour="write-options">
-                <Selector label={t("write.level")} value={levels[level]} onClick={() => cycle(setLevel, levels.length)} />
-                <Selector label={t("write.style")} value={styleJP[styles[style]]} onClick={() => setStyle((n) => (n+1)%styles.length)} />
-                <Selector label={t("write.mood")} value={moods[mood]} onClick={() => cycle(setMood, moods.length)} />
-                <Selector label={t("write.weather")} value={weathers[weather]} onClick={() => cycle(setWeather, weathers.length)} />
-              </div>
 
               {/*
                 Obie's line — directly above the cursor, only while the page
@@ -1560,36 +1463,210 @@ export default function WritePage() {
                     }}
                     className="text-xs font-semibold text-moss-600 hover:text-pine"
                   >
-                    <Furigana text="サンプルを入(い)れる" /> · {t("write.loadSample")}
+                    <Furigana text="サンプルを入(い)れる" />{locale !== "ja" && <> · {t("write.loadSample")}</>}
                   </button>
                 )}
               </div>
 
-              {/* sentence starters */}
-              <div className="mt-4 rounded-xl bg-mint/40 p-3">
-                <p className="mb-2 text-xs font-bold text-pine">
-                  <Furigana text="使(つか)ってみよう！" /> <span className="text-muted">Try a sentence starter</span>
+              {/* Sentence starters, one row under the cursor. Same chips and
+                  the same insertAtCursor as before; the mint box and its
+                  heading are gone, the chips explain themselves. Scrolls
+                  sideways on a phone instead of wrapping into five rows. */}
+              <div className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] sm:flex-wrap sm:overflow-visible">
+                {templates.slice(0, 5).map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    onClick={() => insertAtCursor(tpl.starter.replace(/[（(][ぁ-んァ-ヶー]+[）)]/g, ""))}
+                    className="shrink-0 rounded-full border border-line bg-paper px-3 py-1 font-jp text-sm text-pine hover:border-moss hover:bg-mint/60"
+                  >
+                    <Furigana text={tpl.starter} />
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-3">
+              {/* 「これ日本語でなんて言う？」 — 本文のすぐ上に置く。書いていて
+                  詰まったときに目を落とす先がここで、Hints の帯と違って畳まれ
+                  ていない。挿入はカーソル位置に、本文には漢字だけが入る。 */}
+              <WordLookup onInsert={insertAtCursor} />
+              </div>
+
+              {/* selectors */}
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-tour="write-options">
+                <Selector label={t("write.level")} value={levels[level]} onClick={() => cycle(setLevel, levels.length)} />
+                <Selector label={t("write.style")} value={styleJP[styles[style]]} onClick={() => setStyle((n) => (n+1)%styles.length)} />
+                <Selector label={t("write.mood")} value={moods[mood]} onClick={() => cycle(setMood, moods.length)} />
+                <Selector label={t("write.weather")} value={weathers[weather]} onClick={() => cycle(setWeather, weathers.length)} />
+              </div>
+
+              {/* Tags, photo / audio and place, folded into one line until
+                  wanted. They are all optional, and open they were three
+                  blocks (tags above the editor, two cards below it) between
+                  the learner and the correct button. Everything stays
+                  mounted while folded — Attachments holds the photo input
+                  the "start with a photo" chip opens through its ref. */}
+              <div className="mt-4 rounded-xl border border-line">
+                <button
+                  type="button"
+                  aria-expanded={showExtras}
+                  onClick={() => setShowExtras((v) => !v)}
+                  className="flex w-full items-center gap-2 px-3 py-2.5 text-left text-sm font-semibold text-pine"
+                >
+                  <Icon.plus className="h-4 w-4 text-moss-600" />
+                  <span className="flex-1">{t("write.extras.title")}</span>
+                  {extrasCount > 0 && (
+                    <span className="rounded-full bg-mint px-2 py-0.5 text-xs text-pine">
+                      {t("write.extras.count", { n: extrasCount })}
+                    </span>
+                  )}
+                  <span className={`text-muted transition-transform duration-200 ${showExtras ? "rotate-180" : ""}`}>▾</span>
+                </button>
+                <div className={showExtras ? "space-y-3 border-t border-line p-3" : "hidden"}>
+              {/* tag selector */}
+              <div className="mb-4">
+                <p className="mb-1.5 text-xs font-semibold text-pine">{t("write.extras.tags")}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {PRESET_TAGS.map((t) => {
+                    const active = tags.includes(t.key);
+                    return (
+                      <button
+                        key={t.key}
+                        type="button"
+                        onClick={() =>
+                          setTags((prev) =>
+                            active ? prev.filter((x) => x !== t.key) : [...prev, t.key]
+                          )
+                        }
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                          active
+                            ? "bg-pine text-cream"
+                            : "border border-line bg-paper text-ink/70 hover:border-moss hover:text-pine"
+                        }`}
+                      >
+                        #{t.key} <span className={active ? "opacity-70" : "text-muted"}>{t.en}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                {/* custom tag input */}
+                <div className="mt-2 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={customTagInput}
+                    onChange={(e) => setCustomTagInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        const val = customTagInput.trim().replace(/^#/, "");
+                        if (val && !tags.includes(val) && tags.length < 10) {
+                          setTags((prev) => [...prev, val]);
+                          setCustomTagInput("");
+                        }
+                      }
+                    }}
+                    maxLength={20}
+                    placeholder="カスタムタグ（Enter で追加）"
+                    className="flex-1 rounded-full border border-line bg-paper px-3 py-1 text-base text-ink placeholder:text-muted focus:border-moss focus:outline-none"
+                  />
+                </div>
+                {/* selected custom tags */}
+                {tags.filter((t) => !PRESET_TAG_KEYS.has(t)).length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {tags.filter((t) => !PRESET_TAG_KEYS.has(t)).map((t) => (
+                      <span
+                        key={t}
+                        className="flex items-center gap-1 rounded-full bg-pine px-2.5 py-1 text-[11px] font-semibold text-cream"
+                      >
+                        #{t}
+                        <button
+                          type="button"
+                          onClick={() => setTags((prev) => prev.filter((x) => x !== t))}
+                          className="opacity-60 hover:opacity-100"
+                          aria-label={`Remove tag ${t}`}
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+          {/* attachments */}
+          {/* hidePhotoPreview / hidePhotoError: the photo, and whatever the
+              picker has to say about it, are shown in the notebook above the
+              text. The card keeps its "Add photo" button and the picker
+              itself — the notebook's chip opens that same picker through
+              the ref. */}
+          <Attachments
+            ref={attachmentsRef}
+            photoFile={photoFile}
+            audioFile={audioFile}
+            onPhotoChange={setPhotoFile}
+            onAudioChange={setAudioFile}
+            hidePhotoPreview
+            hidePhotoError
+            onPhotoError={setPhotoError}
+            onPhotoPreparing={setPhotoPreparing}
+          />
+
+          {/* location picker */}
+          <div className="rounded-[var(--radius-card)] border border-line bg-paper shadow-card">
+            <button
+              type="button"
+              onClick={() => setShowLocationPicker((v) => !v)}
+              className="flex w-full items-center gap-2.5 px-5 py-4 text-left"
+            >
+              <Icon.mapPin className="h-5 w-5 shrink-0 text-moss-600" />
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-pine">
+                  {t("map.heading")}
+                  {places.length > 0 && (
+                    <span className="ml-2 text-xs font-normal text-muted">
+                      {t("map.selectedCount", { n: places.length })}
+                    </span>
+                  )}
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {/* insertAtCursor, not setText. These used to be written as
-                      `p ? p : starter`, which meant that the moment there was
-                      anything in the editor the chip did nothing at all — no
-                      message, no movement, a button that looked broken to
-                      anyone who had already started a sentence. A starter is
-                      just as useful at the head of the second sentence as the
-                      first, so it goes where the cursor is, the way the word
-                      lookup below already works. The ruby is stripped before
-                      insertion for the reason WordLookup documents: what lands
-                      in the diary is what the learner would have typed. */}
-                  {templates.slice(0, 5).map((t) => (
+              </div>
+              <span
+                className={`text-muted transition-transform duration-200 ${
+                  showLocationPicker ? "rotate-180" : ""
+                }`}
+              >
+                ▾
+              </span>
+            </button>
+
+            {/* selected place chips */}
+            {places.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 px-5 pb-3">
+                {places.map((p, i) => (
+                  <span
+                    key={`${p.lat}-${p.lng}-${i}`}
+                    className="flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-xs font-semibold text-pine"
+                  >
+                    📍 {p.name}
                     <button
-                      key={t.id}
-                      onClick={() => insertAtCursor(t.starter.replace(/[（(][ぁ-んァ-ヶー]+[）)]/g, ""))}
-                      className="rounded-full border border-line bg-paper px-3 py-1 font-jp text-sm text-pine hover:border-moss hover:bg-mint/60"
+                      type="button"
+                      onClick={() =>
+                        setPlaces((prev) => prev.filter((_, j) => j !== i))
+                      }
+                      className="ml-0.5 opacity-60 hover:opacity-100"
+                      aria-label={`Remove ${p.name}`}
                     >
-                      <Furigana text={t.starter} />
+                      ×
                     </button>
-                  ))}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {showLocationPicker && (
+              <div className="px-5 pb-5">
+                <DiaryMapPicker places={places} onPlacesChange={setPlaces} />
+              </div>
+            )}
+          </div>
                 </div>
               </div>
 
@@ -1720,85 +1797,10 @@ export default function WritePage() {
             </div>
           </div>
 
-          {/* attachments */}
-          {/* hidePhotoPreview / hidePhotoError: the photo, and whatever the
-              picker has to say about it, are shown in the notebook above the
-              text. The card keeps its "Add photo" button and the picker
-              itself — the notebook's chip opens that same picker through
-              the ref. */}
-          <Attachments
-            ref={attachmentsRef}
-            photoFile={photoFile}
-            audioFile={audioFile}
-            onPhotoChange={setPhotoFile}
-            onAudioChange={setAudioFile}
-            hidePhotoPreview
-            hidePhotoError
-            onPhotoError={setPhotoError}
-            onPhotoPreparing={setPhotoPreparing}
-          />
-
-          {/* location picker */}
-          <div className="rounded-[var(--radius-card)] border border-line bg-paper shadow-card">
-            <button
-              type="button"
-              onClick={() => setShowLocationPicker((v) => !v)}
-              className="flex w-full items-center gap-2.5 px-5 py-4 text-left"
-            >
-              <Icon.mapPin className="h-5 w-5 shrink-0 text-moss-600" />
-              <div className="flex-1">
-                <p className="text-sm font-semibold text-pine">
-                  {t("map.heading")}
-                  {places.length > 0 && (
-                    <span className="ml-2 text-xs font-normal text-muted">
-                      {t("map.selectedCount", { n: places.length })}
-                    </span>
-                  )}
-                </p>
-              </div>
-              <span
-                className={`text-muted transition-transform duration-200 ${
-                  showLocationPicker ? "rotate-180" : ""
-                }`}
-              >
-                ▾
-              </span>
-            </button>
-
-            {/* selected place chips */}
-            {places.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 px-5 pb-3">
-                {places.map((p, i) => (
-                  <span
-                    key={`${p.lat}-${p.lng}-${i}`}
-                    className="flex items-center gap-1 rounded-full bg-mint px-2.5 py-1 text-xs font-semibold text-pine"
-                  >
-                    📍 {p.name}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPlaces((prev) => prev.filter((_, j) => j !== i))
-                      }
-                      className="ml-0.5 opacity-60 hover:opacity-100"
-                      aria-label={`Remove ${p.name}`}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {showLocationPicker && (
-              <div className="px-5 pb-5">
-                <DiaryMapPicker places={places} onPlacesChange={setPlaces} />
-              </div>
-            )}
-          </div>
         </div>
 
         {/* Right rail */}
-        <div className="space-y-4">
+        <div className="space-y-4 lg:sticky lg:top-6 lg:self-start">
           {/*
             Obie's note used to open this rail. It is now the line above the
             editor, shown while the page is blank — see the comment there.
@@ -1807,6 +1809,25 @@ export default function WritePage() {
             the map, so a reassurance here was one the learner met after
             pressing the correct button, not before writing.
           */}
+
+          {/* Hints and the saved-word reminder, beside the editor on a
+              desktop and after it on a phone — help for when you are
+              stuck, not something to read before the first word. */}
+          <div className="space-y-3 rounded-[var(--radius-card)] border border-line bg-paper p-4 shadow-card [&>*:last-child]:mb-0 [&>*]:mb-0">
+              {/* hints — one collapsed band; hint content never touches the text */}
+              <HintsSection>
+                <TrainDiagram />
+              </HintsSection>
+
+              {/* Saved-word reminder — outside the Hints band on purpose, since
+                  that band is collapsed on every mount and this needs to be
+                  seen without being opened. Renders nothing when empty. */}
+              {/* slice(0, 3): the query now returns every unfinished word so the
+                  scan result can look up readings, but the row still shows the
+                  three closest to graduating, exactly as before. */}
+              <SavedWordsRow words={savedWords.slice(0, 3)} />
+
+          </div>
 
           {/* Writing tips */}
           <div className="rounded-[var(--radius-card)] border border-line bg-paper p-5 shadow-card">

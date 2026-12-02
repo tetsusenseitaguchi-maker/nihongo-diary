@@ -17,10 +17,14 @@ export function Bilingual({
   jpClassName?: string;
   enClassName?: string;
 }) {
+  // In a Japanese interface the "translation" line is the same sentence
+  // again without readings; showing it twice is just noise.
+  const plain = (s: string) => s.replace(/[（(][ぁ-んァ-ヶー]+[）)]/g, "").replace(/\s/g, "");
+  const showEn = !!en && plain(en) !== plain(jp);
   return (
     <span className={`block ${className}`}>
       <Furigana text={jp} className={`font-jp ${jpClassName}`} />
-      {en && <span className={`mt-0.5 block text-xs text-muted ${enClassName}`}>{en}</span>}
+      {showEn && <span className={`mt-0.5 block text-xs text-muted ${enClassName}`}>{en}</span>}
     </span>
   );
 }
