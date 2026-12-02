@@ -48,6 +48,12 @@ function writeRecent(keys: string[]): void {
   }
 }
 
+/** Questions in each extra round ("one more round"). */
+const MORE_COUNT = 5;
+/** Obie's line after a pick — learning content, so Japanese with readings. */
+const OK_LINES = ["やったね！", "すごい！", "かんぺき！"];
+const NG_LINES = ["おしい！", "だいじょうぶ、次(つぎ)！", "いっしょに覚(おぼ)えよう。"];
+
 export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
   const t = useT();
   const [questions, setQuestions] = useState<Question[] | null>(null);
@@ -55,6 +61,11 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
   const [picked, setPicked] = useState<number | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
   const [closed, setClosed] = useState(false);
+  // What the questions are built from, kept for "one more round".
+  const poolRef = useRef<{ words: QuizWord[]; mistakes: MistakeItem[] } | null>(null);
+  const askedRef = useRef<Set<string>>(new Set());
+  const [round, setRound] = useState(1);
+  const [noMore, setNoMore] = useState(false);
   const nextRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -98,7 +109,9 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
         }
         for (const m of (d.key_mistakes as MistakeItem[] | null) ?? []) if (m) mistakes.push(m);
       }
+      poolRef.current = { words: [...words.values()], mistakes };
       const qs = buildQuestions([...words.values()], mistakes, new Set(readRecent()));
+      qs.forEach((q) => askedRef.current.add(q.key));
       if (qs.length > 0) writeRecent([...readRecent(), ...qs.map((q) => q.key)]);
       setQuestions(qs);
     })().catch(() => setQuestions([]));
@@ -128,6 +141,25 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
     setPicked(null);
     setI((n) => n + 1);
   }
+  /** Another round for anyone who wants to keep going: five questions not
+   *  asked today, or a friendly "that's all" when the pool has run dry. */
+  function more() {
+    const pool = poolRef.current;
+    if (!pool) return;
+    const recent = new Set([...readRecent(), ...askedRef.current]);
+    const qs = buildQuestions(pool.words, pool.mistakes, recent, MORE_COUNT, true);
+    if (qs.length === 0) {
+      setNoMore(true);
+      return;
+    }
+    qs.forEach((q) => askedRef.current.add(q.key));
+    writeRecent([...readRecent(), ...qs.map((q) => q.key)]);
+    setQuestions(qs);
+    setI(0);
+    setPicked(null);
+    setResults([]);
+    setRound((r) => r + 1);
+  }
 
   const score = results.filter(Boolean).length;
   const obieAct = done ? "obie-act-cheer" : picked === null ? "obie-act-rest" : lastOk ? "obie-act-cheer" : "obie-act-tilt";
@@ -138,15 +170,31 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
       className="quiz-card-in rounded-[var(--radius-card)] border border-line bg-paper p-4 shadow-sm"
     >
       <div className="flex items-center gap-3">
-        <ObieFront key={`${i}-${picked ?? "q"}`} className={`h-12 w-11 shrink-0 ${obieAct}`} />
-        <div className="min-w-0">
-          <p className="text-sm font-bold text-pine">{t("quiz.title")}</p>
-          {!done && (
-            <p className="text-xs text-muted">
-              {t("quiz.progress", { n: i + 1, total })} · {t(`quiz.kind.${q.kind}`)}
+        <ObieFront key={`${round}-${i}-${picked ?? "q"}`} className={`h-12 w-11 shrink-0 ${obieAct}`} />
+        {picked !== null && !done ? (
+          /* Obie answers the pick himself — a short line in a bubble that
+             pops in beside him (same spring as his other bubbles). */
+          <p
+            key={`b-${round}-${i}`}
+            className={`quiz-obie-line min-w-0 rounded-2xl rounded-bl-sm px-3 py-1.5 font-jp text-sm font-semibold ${
+              lastOk ? "bg-mint text-pine" : "bg-apricot/15 text-ink"
+            }`}
+          >
+            <Furigana text={(lastOk ? OK_LINES : NG_LINES)[(round + i) % 3]} />
+          </p>
+        ) : (
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-pine">
+              {t("quiz.title")}
+              {round > 1 && <span className="ml-1.5 text-xs font-semibold text-muted">{t("quiz.round", { n: round })}</span>}
             </p>
-          )}
-        </div>
+            {!done && (
+              <p className="text-xs text-muted">
+                {t("quiz.progress", { n: i + 1, total })} · {t(`quiz.kind.${q.kind}`)}
+              </p>
+            )}
+          </div>
+        )}
         <div className="ml-auto flex gap-1.5" aria-hidden>
           {questions.map((_, k) => (
             <span
@@ -162,10 +210,23 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
       {done ? (
         <div className="mt-3 grid justify-items-center gap-2 py-2 text-center">
           <p className="font-serif text-3xl font-bold text-pine">{t("quiz.score", { n: score, total })}</p>
-          <p className="text-sm text-ink/75">{score === total ? t("quiz.perfect") : t("quiz.done")}</p>
-          <button type="button" onClick={() => setClosed(true)} className="press-in mt-1 rounded-full bg-pine px-5 py-2 text-sm font-bold text-cream">
-            {t("quiz.close")}
-          </button>
+          <p className="text-sm text-ink/75">
+            {noMore ? t("quiz.noMore") : score === total ? t("quiz.perfect") : t("quiz.done")}
+          </p>
+          <div className="mt-1 flex flex-wrap justify-center gap-2">
+            {!noMore && (
+              <button type="button" onClick={more} className="press-in rounded-full bg-pine px-5 py-2 text-sm font-bold text-cream">
+                {t("quiz.more")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setClosed(true)}
+              className={`press-in rounded-full px-5 py-2 text-sm font-bold ${noMore ? "bg-pine text-cream" : "border border-line text-pine"}`}
+            >
+              {t("quiz.close")}
+            </button>
+          </div>
         </div>
       ) : (
         <div key={i} className="quiz-q-in mt-3 grid gap-3">

@@ -38,7 +38,20 @@ export interface QuizWord {
   meaning: string;
 }
 
-export function buildQuestions(words: QuizWord[], mistakes: MistakeItem[], recent: Set<string>): Question[] {
+/**
+ * `count` questions (QUIZ_COUNT by default). With `onlyFresh`, nothing in
+ * `recent` is asked again and fewer (or none) come back when the pool runs
+ * out — used for "one more round", where repeating the round just played
+ * would feel broken. Without it, a small pool falls back to repeats so the
+ * first round is never empty.
+ */
+export function buildQuestions(
+  words: QuizWord[],
+  mistakes: MistakeItem[],
+  recent: Set<string>,
+  count: number = QUIZ_COUNT,
+  onlyFresh = false,
+): Question[] {
   const meanings = words.map((w) => w.meaning);
   const readings = words.map((w) => w.reading);
   const candidates: Question[] = [];
@@ -69,13 +82,14 @@ export function buildQuestions(words: QuizWord[], mistakes: MistakeItem[], recen
 
   // Not asked recently; one question per word; a mix of kinds where possible.
   const fresh = shuffle(candidates.filter((q) => !recent.has(q.key)));
-  const pool = fresh.length >= QUIZ_COUNT ? fresh : shuffle(candidates);
+  const pool = onlyFresh || fresh.length >= count ? fresh : shuffle(candidates);
   const picked: Question[] = [];
   const usedWords = new Set<string>();
   const kinds = ["natural", "meaning", "reading"] as const;
-  for (let pass = 0; pass < 2 && picked.length < QUIZ_COUNT; pass++) {
+  // Enough passes over the three kinds to fill `count`.
+  for (let pass = 0; pass < Math.ceil(count / 3) + 1 && picked.length < count; pass++) {
     for (const kind of kinds) {
-      if (picked.length >= QUIZ_COUNT) break;
+      if (picked.length >= count) break;
       const q = pool.find(
         (c) => c.kind === kind && !picked.includes(c) && !("word" in c && usedWords.has(c.word)),
       );
