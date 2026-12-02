@@ -23,6 +23,7 @@ import { SavedWordsRow, type SavedWord } from "@/components/SavedWordsRow";
 import { SaveCelebration } from "@/components/SaveCelebration";
 import { ObieReaction } from "@/components/ObieReaction";
 import { GuidedWriter } from "@/components/GuidedWriter";
+import { ObiePhoto } from "@/components/ObiePhoto";
 import { ObieQuiz } from "@/components/ObieQuiz";
 import { WriteBuddy } from "@/components/WriteBuddy";
 import { WordLookup } from "@/components/WordLookup";
@@ -56,6 +57,8 @@ const DiaryMapPicker = dynamicLoad(
 // Max rechecks allowed per corrected diary entry (ephemeral, client-only —
 // resets when a fresh correction is run). No plan/billing/usage-counter involved.
 const RECHECK_LIMIT = 3;
+/** How long a blank page sits untouched before Obie offers to help. */
+const NUDGE_AFTER_MS = 20_000;
 
 /**
  * How full the entry has to be before the counter starts showing the cap.
@@ -318,6 +321,11 @@ export default function WritePage() {
   const [showExtras, setShowExtras] = useState(false);
   // "Write with Obie" (GuidedWriter), open above the editor.
   const [showGuide, setShowGuide] = useState(false);
+  // Obie's nudge: after a while on a blank page with nothing typed, he
+  // offers to build a sentence together. Once per visit to the page, and
+  // never once there is text, a photo, the guide or a result.
+  const [nudge, setNudge] = useState(false);
+  const nudgedRef = useRef(false);
   const [grammarReview, setGrammarReview] = useState<MistakeItem | null>(null);
   // Today's writing prompt. Starts null and is filled in from an effect — the
   // choice depends on the user_tz cookie, which does not exist during SSR.
@@ -405,6 +413,20 @@ export default function WritePage() {
       el.setSelectionRange(caret, caret);
     });
   }
+
+  useEffect(() => {
+    const blank = text.length === 0 && !photoFile && !showGuide && !result;
+    if (!blank) {
+      setNudge(false);
+      return;
+    }
+    if (nudgedRef.current) return;
+    const id = window.setTimeout(() => {
+      nudgedRef.current = true;
+      setNudge(true);
+    }, NUDGE_AFTER_MS);
+    return () => window.clearTimeout(id);
+  }, [text, photoFile, showGuide, result]);
 
   // Reading the corrected sentence aloud. "pending" holds the explanation and
   // everything under it back until the learner has either recorded or skipped;
@@ -1279,10 +1301,43 @@ export default function WritePage() {
                   stays is the way in that is not a blank line: start with a
                   photo. Same picker and File state as before, and still only
                   while the page is blank. */}
+              {nudge && (
+                <div role="status" className="nudge-in mb-3 flex items-start gap-3 rounded-2xl border border-line bg-mint/50 p-3">
+                  <ObiePhoto size={36} className="shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="font-jp text-sm font-semibold text-pine">
+                      <Furigana text="なにを書(か)くか、いっしょに考(かんが)える？" />
+                    </p>
+                    {locale !== "ja" && <p className="mt-0.5 text-xs text-muted">{t("guide.nudge")}</p>}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setNudge(false);
+                        setShowGuide(true);
+                      }}
+                      className="press-in mt-2 inline-flex items-center gap-1.5 rounded-full bg-pine px-3.5 py-1.5 text-sm font-semibold text-cream"
+                    >
+                      <span aria-hidden>🐾</span>
+                      {t("guide.open")}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setNudge(false)}
+                    aria-label={t("guide.close")}
+                    className="-mr-1 -mt-1 rounded-full p-1.5 text-muted hover:text-pine"
+                  >
+                    ✕
+                  </button>
+                </div>
+              )}
+
               {/* Two ways in that are not a blank line: build a sentence with
                   Obie (GuidedWriter), or start from a photo. */}
               {!showGuide && (
                 <div className="mb-2 flex flex-wrap gap-2">
+                  {/* Not while the nudge is up: it carries the same button. */}
+                  {!nudge && (
                   <button
                     type="button"
                     onClick={() => setShowGuide(true)}
@@ -1291,6 +1346,7 @@ export default function WritePage() {
                     <span aria-hidden>🐾</span>
                     {t("guide.open")}
                   </button>
+                  )}
                   {text.length === 0 && !photoFile && (
                     <button
                       type="button"

@@ -286,6 +286,7 @@
   "write.matchScript": "Correspondre à mon écriture (kanji/kana)",
   "write.loadSample": "Charger un exemple",
   "guide.open": "Écrire avec Obie",
+  "guide.nudge": "Tu ne sais pas quoi écrire ? Faisons une phrase ensemble.",
   "guide.ask.when": "Quand ?",
   "guide.ask.who": "Avec qui ?",
   "guide.ask.where": "Où ?",

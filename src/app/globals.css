@@ -1570,3 +1570,7 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @media (prefers-reduced-motion: reduce) {
   .guide-car-empty { animation: none; }
 }
+
+/* Obie's "let's think together" nudge on a blank page. */
+.nudge-in { transform-origin: 20% 0%; animation: nudge-in 420ms var(--motion-spring) both; }
+@keyframes nudge-in { from { opacity: 0; transform: translateY(-6px) scale(0.96); } to { opacity: 1; transform: none; } }
