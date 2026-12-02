@@ -86,7 +86,7 @@ export function RecheckResult({ result }: { result: RecheckResultData }) {
         <div className="gloss-green flex items-start gap-3 rounded-[var(--radius-card)] p-5">
           <ObiePhoto size={44} className="shrink-0 ring-2 ring-cream/25" />
           <div className="min-w-0">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-cream/70">
+            <p className="mb-1 text-xs font-semibold text-cream/70">
               🐾 {t("recheck.obieTitle")}
             </p>
             <p className="font-jp text-[15px] font-medium leading-relaxed text-cream">

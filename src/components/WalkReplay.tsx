@@ -166,7 +166,7 @@ function ReplayDialog({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="quiz-card-in w-full max-w-lg overflow-hidden rounded-[22px] bg-paper shadow-xl">
+      <div className="quiz-card-in w-full max-w-lg overflow-hidden rounded-[var(--radius-card)] bg-paper shadow-xl">
         <div className="flex items-center justify-between px-5 pt-4">
           <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.walk.replayTitle")}</h2>
           <button

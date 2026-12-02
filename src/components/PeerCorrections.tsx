@@ -459,7 +459,7 @@ export function PeerCorrections({
                 <span className="font-jp font-bold">「{pendingRange.excerpt}」</span>
               </p>
               <div>
-                <label className="text-xs font-bold uppercase tracking-wide text-muted">
+                <label className="text-xs font-semibold text-muted">
                   {t("peerCorrection.correctedLabel")}
                 </label>
                 <input
@@ -472,7 +472,7 @@ export function PeerCorrections({
                 />
               </div>
               <div>
-                <label className="text-xs font-bold uppercase tracking-wide text-muted">
+                <label className="text-xs font-semibold text-muted">
                   {t("peerCorrection.commentLabel")}
                 </label>
                 <input
@@ -639,7 +639,7 @@ export function PeerCorrections({
                     ) : (
                       <div className="space-y-1.5 pl-9">
                         <div className="flex items-start gap-2 text-sm">
-                          <span className="mt-0.5 shrink-0 text-xs font-bold uppercase tracking-wide text-muted">
+                          <span className="mt-0.5 shrink-0 text-xs font-semibold text-muted">
                             {t("peerCorrection.original")}
                           </span>
                           <span className="font-jp text-ink/60 line-through">
@@ -647,7 +647,7 @@ export function PeerCorrections({
                           </span>
                         </div>
                         <div className="flex items-start gap-2 text-sm">
-                          <span className="mt-0.5 shrink-0 text-xs font-bold uppercase tracking-wide text-pine">
+                          <span className="mt-0.5 shrink-0 text-xs font-semibold text-pine">
                             {t("peerCorrection.corrected")}
                           </span>
                           <span className="font-jp font-semibold text-pine">

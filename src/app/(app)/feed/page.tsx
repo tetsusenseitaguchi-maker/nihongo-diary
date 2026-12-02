@@ -288,7 +288,7 @@ export default async function FeedPage({
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted">{t("discovery.subtitle")}</p>
-            <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-pine">
+            <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-pine">
               {t("feed.title")}
             </h1>
           </div>
@@ -508,7 +508,7 @@ export default async function FeedPage({
           <p className="text-sm font-medium text-muted">{t("feed.subtitle")}</p>
           {/* Fallback anchor for the tour: the timeline element does not exist
               when the feed is empty. */}
-          <h1 data-tour="feed-heading" className="mt-1 font-serif text-3xl font-bold tracking-tight text-pine">{t("feed.title")}</h1>
+          <h1 data-tour="feed-heading" className="mt-1 font-serif text-2xl font-bold tracking-tight text-pine">{t("feed.title")}</h1>
         </div>
         {/* Obie in the header, but only once the feed has something in it.
             When it is empty FeedTimeline draws him asleep in the middle of the

@@ -234,7 +234,7 @@ export function DailyRecapOverlay({
       </button>
 
       <div className="w-full max-w-sm text-center">
-        <p className="text-xs font-bold uppercase tracking-[0.18em] text-moss-600">
+        <p className="text-xs font-semibold text-moss-600">
           {t("recap.title")}
         </p>
 

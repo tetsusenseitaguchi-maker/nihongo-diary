@@ -86,7 +86,7 @@ export function CorrectionTopBlock({
       {/* Diary Title */}
       {correction.diaryTitle && (
         <div className="gloss-panel rounded-[var(--radius-card)] px-6 py-5 text-center" style={tint("--color-tint-sage")}>
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+          <p className="mb-1.5 text-xs font-semibold text-moss-600">
             📓 {t("correction.diaryTitle")}
           </p>
           <p className="font-jp text-[22px] font-bold leading-loose text-pine">
@@ -100,7 +100,7 @@ export function CorrectionTopBlock({
         <div className="gloss-green flex items-start gap-3 rounded-[var(--radius-card)] p-5">
           <ObiePhoto size={44} className="shrink-0 ring-2 ring-cream/25" />
           <div className="min-w-0">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-cream/70">
+            <p className="mb-1 text-xs font-semibold text-cream/70">
               🐾 {t("correction.obieCheer")}
             </p>
             <p className="font-jp text-[15px] font-medium leading-relaxed text-cream">

@@ -72,7 +72,7 @@ export function LearnedUsedPanel({ used }: { used: UsedExpression[] }) {
         <div className="gloss-green relative flex items-start gap-3 rounded-[var(--radius-card)] p-5">
           <ObiePhoto size={44} className="shrink-0 ring-2 ring-cream/25" />
           <div className="min-w-0 flex-1">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-cream/70">
+            <p className="mb-1 text-xs font-semibold text-cream/70">
               🎉 {t("learned.graduatedTitle")}
             </p>
             <p className="mb-3 text-[15px] font-medium leading-relaxed text-cream">
@@ -98,7 +98,7 @@ export function LearnedUsedPanel({ used }: { used: UsedExpression[] }) {
           className="gloss-panel rounded-[var(--radius-card)] p-5"
           style={{ ["--tint" as string]: "var(--color-tint-sage)" }}
         >
-          <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+          <p className="mb-1 text-xs font-semibold text-moss-600">
             🎉 {t("learned.usedTitle")}
           </p>
           <p className="mb-3 text-sm text-ink/70">{t("learned.usedSubtitle")}</p>

@@ -173,7 +173,7 @@ export default function ProfileSetupPage() {
   return (
     <div className="mx-auto max-w-2xl space-y-6">
       <div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-pine">Set up your profile</h1>
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">Set up your profile</h1>
         <p className="mt-1 text-ink/70">Tell other learners a little about you. 🌸</p>
       </div>
 

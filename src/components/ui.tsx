@@ -138,8 +138,7 @@ export function Badge({
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-moss-600">
-      <span className="h-px w-6 bg-moss/50" />
+    <span className="inline-flex items-center text-sm font-semibold text-moss-600">
       {children}
     </span>
   );

@@ -40,7 +40,7 @@ export function PlaceReached({ place, onClose }: { place: ReplayPlace; onClose: 
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="quiz-card-in relative w-full max-w-sm overflow-hidden rounded-[24px] bg-paper px-6 pb-6 pt-8 text-center shadow-xl">
+      <div className="quiz-card-in relative w-full max-w-sm overflow-hidden rounded-[var(--radius-card)] bg-paper px-6 pb-6 pt-8 text-center shadow-xl">
         {/* Confetti: a dozen pieces falling from the top, once. */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-full">
           {Array.from({ length: 14 }, (_, i) => (

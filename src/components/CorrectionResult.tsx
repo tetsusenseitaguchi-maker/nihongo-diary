@@ -568,7 +568,7 @@ export function CorrectionResult({
       {/* Diary Title */}
       {correction.diaryTitle && (
         <div className="gloss-panel rounded-[var(--radius-card)] px-6 py-5 text-center" style={tint("--color-tint-sage")}>
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+          <p className="mb-1.5 text-xs font-semibold text-moss-600">
             📓 {t("correction.diaryTitle")}
           </p>
           <p className="font-jp text-[22px] font-bold leading-loose text-pine">
@@ -582,7 +582,7 @@ export function CorrectionResult({
         <div className="gloss-green flex items-start gap-3 rounded-[var(--radius-card)] p-5">
           <ObiePhoto size={44} className="shrink-0 ring-2 ring-cream/25" />
           <div className="min-w-0">
-            <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-cream/70">
+            <p className="mb-1 text-xs font-semibold text-cream/70">
               🐾 {t("correction.obieCheer")}
             </p>
             <p className="font-jp text-[15px] font-medium leading-relaxed text-cream">
@@ -867,7 +867,7 @@ export function CorrectionResult({
           {/* Next vocabulary */}
           {correction.nextVocab && correction.nextVocab.length > 0 && (
             <div className="mb-4">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+              <p className="mb-2 text-xs font-semibold text-moss-600">
                 {t("correction.nextVocab")}
               </p>
               <ul className="space-y-2 text-sm">
@@ -911,7 +911,7 @@ export function CorrectionResult({
           {/* Next grammar */}
           {correction.nextGrammar && correction.nextGrammar.length > 0 && (
             <div className="mb-4">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+              <p className="mb-2 text-xs font-semibold text-moss-600">
                 {t("correction.nextGrammar")}
               </p>
               <ul className="space-y-3 text-sm">
@@ -953,7 +953,7 @@ export function CorrectionResult({
           {/* Alternative words */}
           {correction.alternativeWords && correction.alternativeWords.length > 0 && (
             <div>
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+              <p className="mb-2 text-xs font-semibold text-moss-600">
                 {t("correction.alternatives")}
               </p>
               <ul className="space-y-2 text-sm">
@@ -1154,7 +1154,7 @@ export function CorrectionResult({
           {lessonOpen && (
           <div id={lessonPanelId} role="region" aria-labelledby={lessonHeaderId} className="panel-in space-y-3 p-5">
             <div>
-              <p className="text-xs font-bold uppercase tracking-wide text-moss-600">
+              <p className="text-xs font-semibold text-moss-600">
                 {t("correction.lesson", { n: miniLesson.order })}
               </p>
               <h3 className="font-serif text-lg font-bold text-pine"><NoRuby text={miniLesson.title} /></h3>
@@ -1162,7 +1162,7 @@ export function CorrectionResult({
             </div>
 
             <div className="rounded-xl bg-mint/50 p-3">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-moss-600">🧠 {t("correction.visualImage")}</p>
+              <p className="text-[11px] font-semibold text-moss-600">🧠 {t("correction.visualImage")}</p>
               {/* Unwrapped, not stripped: visualImage is never one of the four
                   fields buildMiniLessonFromAI overrides, so it is always the
                   authored lesson text — and NoRuby would delete the 漢字(かな)

@@ -56,7 +56,7 @@ export function LastWeekCard({
   ];
 
   return (
-    <section aria-label={t("dashboard.lastWeek.title")} className="quiz-card-in rounded-[22px] border border-line bg-paper p-5">
+    <section aria-label={t("dashboard.lastWeek.title")} className="quiz-card-in rounded-[var(--radius-card)] border border-line bg-paper p-5">
       <div className="flex items-start gap-3">
         <ObieFront className="obie-act-cheer h-12 w-11 shrink-0" />
         <div className="min-w-0 flex-1">

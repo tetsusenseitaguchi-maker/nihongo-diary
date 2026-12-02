@@ -123,7 +123,7 @@ export default async function DictationPage({
       </Link>
 
       <div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-pine">
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">
           {t("dictation.title")}
         </h1>
         <p className="mt-1 text-sm text-muted">

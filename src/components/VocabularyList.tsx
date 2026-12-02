@@ -197,7 +197,7 @@ export function VocabularyList() {
 
               {/* Meaning */}
               <div className="mt-3 border-t border-line/40 pt-3">
-                <p className="text-[10px] font-bold uppercase tracking-widest text-moss-600">
+                <p className="text-xs font-semibold text-moss-600">
                   {t("vocab.meaning")}
                 </p>
                 <p className="mt-1 text-sm leading-relaxed text-ink/80"><NoRuby text={entry.meaning} /></p>
@@ -210,7 +210,7 @@ export function VocabularyList() {
                       are unique per card and so always miss the shared cache,
                       while a bare word is usually already there from another
                       learner and costs nothing — see the note in PlayButton. */}
-                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-moss-600">
                     {t("vocab.example")}
                     <PlayButton
                       text={entry.example_jp_ruby}
@@ -233,7 +233,7 @@ export function VocabularyList() {
               {/* Practice */}
               {entry.practice_question && (
                 <div className="mt-3 border-t border-line/40 pt-3">
-                  <p className="text-[10px] font-bold uppercase tracking-widest text-moss-600">
+                  <p className="text-xs font-semibold text-moss-600">
                     {t("vocab.practice")}
                   </p>
                   <p className="mt-1 font-jp text-[15px] leading-loose text-ink/80">

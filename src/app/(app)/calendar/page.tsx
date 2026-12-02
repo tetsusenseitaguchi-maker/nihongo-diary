@@ -48,7 +48,7 @@ export default async function CalendarPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-pine">カレンダー</h1>
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">カレンダー</h1>
         <p className="mt-1 text-ink/70"><span className="font-medium">{t("calendar.header")}</span> · 続けた日がひと目でわかります</p>
       </div>
 

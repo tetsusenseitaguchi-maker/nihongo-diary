@@ -40,7 +40,7 @@ export function WritingPromptCard({
     <div className="mb-4 rounded-xl border border-line bg-sand/40 p-3">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             {t("write.prompt.title")}
           </p>
           <div key={prompt.jp} className={firstPrompt.current !== prompt.jp ? "prompt-flip" : ""}>
@@ -132,7 +132,7 @@ export function WritingPromptCard({
           {exampleOpen && (
             <div id={examplePanelId} role="region" aria-labelledby={exampleHeaderId}>
               <div className="mt-2 rounded-xl bg-mint/50 px-3 py-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-moss-600">
+                <p className="text-[11px] font-semibold text-moss-600">
                   {t("support.templateExample")}
                 </p>
                 <Furigana text={prompt.example.jp} className="font-jp text-[15px] text-ink" />

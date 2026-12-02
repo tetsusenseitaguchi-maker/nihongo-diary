@@ -105,7 +105,7 @@ export function TrainDiagram() {
                     </span>
                   )}
                   <div className={`rounded-2xl border-2 px-2 py-2 ${c.box}`}>
-                    <p className={`break-words text-[10px] font-bold uppercase tracking-wide ${c.label}`}>
+                    <p className={`break-words text-xs font-semibold ${c.label}`}>
                       {t(c.labelKey)}
                     </p>
                     <p className="mt-1 font-jp text-sm font-semibold text-ink">
@@ -131,7 +131,7 @@ export function TrainDiagram() {
           </p>
 
           {/* The same opening, three different endings */}
-          <p className="mt-3 text-[10px] font-bold uppercase tracking-wide text-muted">
+          <p className="mt-3 text-xs font-semibold text-muted">
             {t("write.wordOrder.endings")}
           </p>
           <ul className="mt-1.5 space-y-1.5">

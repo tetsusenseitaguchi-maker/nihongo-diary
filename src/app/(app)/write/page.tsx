@@ -217,7 +217,7 @@ function Selector({
       onClick={onClick}
       className="press-in flex min-w-0 flex-col rounded-xl border border-line bg-paper/80 px-3 py-1.5 text-left transition-colors hover:border-moss"
     >
-      <span className="text-[10px] font-bold uppercase tracking-wide text-muted">
+      <span className="text-xs font-semibold text-muted">
         {label}
       </span>
       <span className="flex items-center gap-1 truncate text-sm font-semibold text-pine">
@@ -1869,7 +1869,7 @@ export default function WritePage() {
           </div>
           <div className="grid gap-4 md:grid-cols-2">
             <div className="gloss-card rounded-[var(--radius-card)] p-6">
-              <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted">
+              <p className="mb-1.5 text-xs font-semibold text-muted">
                 {t("correction.originalText")}
               </p>
               <p className="font-jp text-[15px] leading-loose text-ink/70">{text}</p>
@@ -1878,7 +1878,7 @@ export default function WritePage() {
               className="gloss-panel relative rounded-[var(--radius-card)] p-6"
               style={{ "--color-tint": "var(--color-tint-sage)" } as CSSProperties}
             >
-              <p className="mb-1.5 text-[10px] font-bold uppercase tracking-widest text-muted">
+              <p className="mb-1.5 text-xs font-semibold text-muted">
                 {t("correction.naturalJapanese")}
               </p>
               <p className="font-jp text-[15px] leading-loose text-ink">

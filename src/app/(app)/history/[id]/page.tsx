@@ -32,7 +32,7 @@ export default async function DiaryDetailPage({
       </Link>
 
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-pine">
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">
           {entry.title}
         </h1>
         <Badge tone="moss">{entry.level}</Badge>

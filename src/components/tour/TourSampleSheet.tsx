@@ -79,7 +79,7 @@ export function TourSampleSheet() {
       aria-hidden="true"
     >
       <div className="flex shrink-0 items-center gap-2 border-b border-line bg-paper px-4 py-2.5">
-        <span className="rounded-full bg-mint px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-pine">
+        <span className="rounded-full bg-mint px-2 py-0.5 text-xs font-semibold text-pine">
           {t("tour.sample.badge")}
         </span>
         <p className="truncate text-xs text-muted">{t("tour.sample.note")}</p>

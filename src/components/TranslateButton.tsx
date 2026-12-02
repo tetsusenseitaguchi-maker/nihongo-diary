@@ -104,7 +104,7 @@ export function TranslateButton({ diaryEntryId, translations, preferredLanguage 
       {/* Translation panel — sand background distinguishes it from mint Japanese sections */}
       {show && translation && (
         <div className="rounded-2xl border border-sand/60 bg-sand/20 px-5 py-4">
-          <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-widest text-ink/40">
+          <p className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold text-ink/40">
             <span>🌐</span> {t("translate.label", { lang: targetLabel })}
           </p>
           <p className="leading-relaxed text-ink/85">{translation}</p>

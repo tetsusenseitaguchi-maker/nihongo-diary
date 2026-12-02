@@ -156,7 +156,7 @@ export function DiaryEditAttachments({
             className="h-24 w-24 shrink-0 rounded-xl object-cover"
           />
           <div className="flex flex-col gap-2">
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">
+            <p className="text-xs font-semibold text-muted">
               {t("diary.currentPhoto")}
             </p>
             <button
@@ -174,7 +174,7 @@ export function DiaryEditAttachments({
       {/* Existing audio — shown while not removed and no new audio selected */}
       {showExistingAudio && audioUrl && (
         <div className="rounded-xl border border-line bg-paper p-3 space-y-2">
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">
+          <p className="text-xs font-semibold text-muted">
             {t("diary.currentAudio")}
           </p>
           <audio controls src={audioUrl} className="w-full max-w-xs h-9" />
@@ -203,7 +203,7 @@ export function DiaryEditAttachments({
 
       {/* Location / map */}
       <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted">
+        <p className="text-xs font-semibold text-muted">
           📍 {t("map.heading")}
         </p>
         <DiaryMapPicker places={places} onPlacesChange={setPlaces} />

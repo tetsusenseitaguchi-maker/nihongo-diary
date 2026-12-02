@@ -16,7 +16,7 @@ export function DiaryAttachments({
 
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-paper p-5 shadow-card space-y-4">
-      <p className="text-xs font-bold uppercase tracking-wide text-muted">
+      <p className="text-xs font-semibold text-muted">
         {t("attach.heading")}
       </p>
 

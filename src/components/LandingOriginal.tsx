@@ -74,7 +74,7 @@ export function LandingOriginal({ t, locale }: { t: T; locale: Locale }) {
             <div className="relative">
               <Card className="genkou-soft relative overflow-hidden p-6 shadow-lift">
                 <div className="mb-4 flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wide text-muted">{t("landing.hero.cardLabel")}</span>
+                  <span className="text-xs font-semibold text-muted">{t("landing.hero.cardLabel")}</span>
                   <Badge tone="moss">N4</Badge>
                 </div>
                 <p className="font-jp text-lg leading-relaxed text-ink">

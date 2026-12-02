@@ -107,7 +107,7 @@ function DrillCard({ drill, index }: { drill: PracticeDrill; index: number }) {
             <p className="text-xs font-semibold text-moss-600">{t("drills.correct")}</p>
           )}
           <p className="font-jp text-[14px] text-pine">
-            <span className="mr-1 text-xs font-bold uppercase tracking-wide text-muted">{t("drills.answerLabel")}</span>
+            <span className="mr-1 text-xs font-semibold text-muted">{t("drills.answerLabel")}</span>
             <Furigana text={drill.answerRuby || drill.answer} />
           </p>
           <p className="text-xs leading-relaxed text-ink/75">

@@ -59,7 +59,7 @@ export default async function InvitePage({ params }: Props) {
 
         {/* Feature highlights */}
         <div className="rounded-2xl bg-mint/30 p-4">
-          <p className="mb-2 text-xs font-bold uppercase tracking-wide text-pine">
+          <p className="mb-2 text-xs font-semibold text-pine">
             {t("invite.whatIsTitle")}
           </p>
           <ul className="space-y-1 text-sm text-ink/80">

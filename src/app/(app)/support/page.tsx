@@ -71,7 +71,7 @@ export default function SupportPage() {
     <div className="space-y-6">
       <div>
         <p className="text-sm font-medium text-muted">{t("support.subtitle")}</p>
-        <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-pine">{t("support.title")}</h1>
+        <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-pine">{t("support.title")}</h1>
         <p className="mt-1 text-ink/70">{t("support.desc")}</p>
       </div>
 
@@ -167,7 +167,7 @@ export default function SupportPage() {
               <Furigana text={tmpl.pattern} className="font-jp text-xl font-bold text-pine" />
               <p className="mt-1 text-sm font-medium text-ink/70">{t(tmpl.meaningKey)}</p>
               <div className="mt-3 rounded-xl bg-mint/50 px-3 py-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-moss-600">{t("support.templateExample")}</p>
+                <p className="text-[11px] font-semibold text-moss-600">{t("support.templateExample")}</p>
                 <Furigana text={tmpl.example} className="font-jp text-[15px] text-ink" />
               </div>
               <LinkButton
@@ -274,7 +274,7 @@ export default function SupportPage() {
                     {canReadLibrary ? (
                       <>
                         <div className="rounded-xl bg-mint/40 p-3">
-                          <p className="text-[11px] font-semibold uppercase tracking-wide text-moss-600">🧠 {t("support.visualImage")}</p>
+                          <p className="text-[11px] font-semibold text-moss-600">🧠 {t("support.visualImage")}</p>
                           {/* Unwrapped, not stripped. visualImage, a point's
                               English gloss and a commonMistake note come only
                               from MINI_LESSONS / LESSON_I18N — buildMiniLessonFromAI
@@ -322,7 +322,7 @@ export default function SupportPage() {
                         )}
                         {l.commonMistakes && l.commonMistakes.length > 0 && (
                           <div className="mt-4 rounded-xl border border-apricot/20 bg-apricot/5 p-3">
-                            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-apricot">⚠️ {t("support.commonMistakes")}</p>
+                            <p className="mb-2 text-[11px] font-semibold text-apricot">⚠️ {t("support.commonMistakes")}</p>
                             <ul className="space-y-3">
                               {l.commonMistakes.map((m, i) => (
                                 <li key={i}>
@@ -372,7 +372,7 @@ export default function SupportPage() {
             />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-muted">Created by</p>
+            <p className="text-[11px] font-semibold text-muted">Created by</p>
             <h3 className="mt-0.5 font-serif text-xl font-bold text-pine">Tetsu Sensei</h3>
             <p className="mt-2 text-sm leading-relaxed text-ink/75">
               Hi! I&apos;m Tetsu, a native Japanese teacher from Sapporo. I make Japanese learning

@@ -82,7 +82,7 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="font-serif text-3xl font-bold tracking-tight text-pine">{t("profile.title")}</h1>
+      <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">{t("profile.title")}</h1>
 
       <Card className="p-6">
         <div className="flex items-center gap-4">

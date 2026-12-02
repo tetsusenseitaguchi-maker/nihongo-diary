@@ -186,7 +186,7 @@ function Result({ mark, sentence }: { mark: Mark; sentence: string }) {
       </div>
 
       <div>
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+        <p className="mb-1 text-xs font-semibold text-moss-600">
           {t("dictation.yourAnswer")}
         </p>
         <p className="font-jp text-[17px] leading-loose tracking-wide">
@@ -197,7 +197,7 @@ function Result({ mark, sentence }: { mark: Mark; sentence: string }) {
       </div>
 
       <div className="rounded-xl bg-mint/30 px-4 py-3">
-        <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-moss-600">
+        <p className="mb-1 text-xs font-semibold text-moss-600">
           {t("dictation.answer")}
         </p>
         <p className="font-jp text-[17px] leading-loose text-ink">

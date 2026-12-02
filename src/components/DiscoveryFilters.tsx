@@ -54,7 +54,7 @@ function Chip({
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
-      <span className="w-16 shrink-0 text-[11px] font-semibold uppercase tracking-wide text-muted">
+      <span className="w-16 shrink-0 text-[11px] font-semibold text-muted">
         {label}
       </span>
       {children}

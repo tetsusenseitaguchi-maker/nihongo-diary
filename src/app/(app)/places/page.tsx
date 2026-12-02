@@ -155,7 +155,7 @@ export default async function PlacesPage() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <p className="text-sm font-medium text-muted">{t("places.journey")}</p>
-          <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-pine">
+          <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-pine">
             訪れた場所
           </h1>
           <p className="mt-1 text-ink/70">{t("places.mapTitle")}</p>

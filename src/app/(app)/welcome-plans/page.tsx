@@ -82,7 +82,7 @@ export default async function WelcomePlansPage({
 
       <div className="text-center">
         <p className="text-sm font-medium text-muted">{t("welcomePlans.label")}</p>
-        <h1 className="mt-1 font-serif text-3xl font-bold tracking-tight text-pine">
+        <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-pine">
           {t("welcomePlans.title")}
         </h1>
         <p className="mx-auto mt-2 max-w-md text-ink/70">{t("welcomePlans.description")}</p>

@@ -393,7 +393,7 @@ export default async function DashboardPage() {
           {lastWeek && <LastWeekCard weekKey={lastWeekStart} {...lastWeek} />}
           {stats.today ? (
             /* ── Today, written: the diary itself on lined paper ── */
-            <section aria-label={t("dashboard.todayDiary")} className="rounded-[22px] border border-line bg-paper p-5 sm:p-6">
+            <section aria-label={t("dashboard.todayDiary")} className="rounded-[var(--radius-card)] border border-line bg-paper p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span
                   className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -428,7 +428,7 @@ export default async function DashboardPage() {
             </section>
           ) : (
             /* ── Today, not yet written: the one thing to do ── */
-            <section aria-label={t("dashboard.todayDiary")} className="relative overflow-hidden rounded-[22px] bg-pine p-5 text-cream sm:p-7">
+            <section aria-label={t("dashboard.todayDiary")} className="relative overflow-hidden rounded-[var(--radius-card)] bg-pine p-5 text-cream sm:p-7">
               <div aria-hidden className="genkou-grid absolute inset-0" />
               <div className="relative flex items-end gap-3">
                 <div className="min-w-0 flex-1">

@@ -56,7 +56,7 @@ export default async function UpgradeSuccessPage({ searchParams }: Props) {
           <div className="flex h-20 w-20 items-center justify-center rounded-full bg-mint ring-4 ring-mint ring-offset-4 ring-offset-cream">
             <Icon.check className="h-9 w-9 text-pine" />
           </div>
-          <h1 className="font-serif text-3xl font-bold text-pine">{t("upgrade.nativeFallbackTitle")}</h1>
+          <h1 className="font-serif text-2xl font-bold text-pine">{t("upgrade.nativeFallbackTitle")}</h1>
           <Link
             href="/dashboard"
             className="w-full rounded-full bg-pine px-6 py-3 text-center font-bold text-cream shadow-lift transition-opacity hover:opacity-90"
@@ -73,7 +73,7 @@ export default async function UpgradeSuccessPage({ searchParams }: Props) {
       </div>
 
       <div>
-        <h1 className="font-serif text-3xl font-bold text-pine">
+        <h1 className="font-serif text-2xl font-bold text-pine">
           {t("stripe.success.title", { plan: planLabel })}
         </h1>
         <p className="mt-2 text-ink/70">{t("stripe.success.subtitle")}</p>
@@ -81,7 +81,7 @@ export default async function UpgradeSuccessPage({ searchParams }: Props) {
 
       {/* Unlocked features */}
       <Card className="w-full p-6 text-left">
-        <p className="mb-3 text-xs font-bold uppercase tracking-wide text-muted">
+        <p className="mb-3 text-xs font-semibold text-muted">
           {t("stripe.success.unlocked")}
         </p>
         <ul className="space-y-2.5">

@@ -9,7 +9,7 @@ export default async function HowToUsePage() {
     <div className="mx-auto max-w-2xl space-y-6">
       {/* Page header */}
       <div>
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-pine">
+        <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">
           {t("tutorial.pageTitle")}
         </h1>
         <p className="mt-1 text-sm text-muted">{t("tutorial.pageSubtitle")}</p>

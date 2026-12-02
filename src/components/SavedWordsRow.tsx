@@ -66,7 +66,7 @@ export function SavedWordsRow({ words }: { words: SavedWord[] }) {
             once the group above carries it as an accessible name. */}
         <span
           aria-hidden
-          className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-muted"
+          className="shrink-0 text-xs font-semibold text-muted"
         >
           📖<span className="hidden sm:inline"> {t("write.savedWords.label")}</span>
         </span>

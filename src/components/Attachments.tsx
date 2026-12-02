@@ -383,7 +383,7 @@ export function Attachments({
 
   return (
     <div className="rounded-[var(--radius-card)] border border-line bg-paper p-4 shadow-card">
-      <p className="mb-3 text-xs font-bold uppercase tracking-wide text-muted">
+      <p className="mb-3 text-xs font-semibold text-muted">
         {t("attach.heading")}
       </p>
 
