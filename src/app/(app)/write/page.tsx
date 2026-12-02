@@ -13,7 +13,6 @@ import { RecheckResult } from "@/components/RecheckResult";
 import { PublicToggle } from "@/components/PublicToggle";
 import { Furigana } from "@/components/Furigana";
 import { Bilingual } from "@/components/Bilingual";
-import { ObiePhoto } from "@/components/ObiePhoto";
 import { templates, sampleDraft } from "@/lib/mock-data";
 import type { Level, CorrectionStyle, Correction, DiaryPlace, MistakeItem, RecheckResult as RecheckResultData } from "@/lib/types";
 import { GrammarReviewCard } from "@/components/GrammarReviewCard";
@@ -212,17 +211,20 @@ function Selector({
   // The value flips in when it changes — not on first paint.
   const first = useRef(value);
   const changed = first.current !== value;
+  // One small chip per setting, all four in a row: they used to be four
+  // tall boxes in a 2×2 grid that took most of a phone screen under the
+  // editor. The label stays (as a quiet prefix) so it is clear what each
+  // chip changes; tapping cycles the value as before.
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="press-in flex min-w-0 flex-col rounded-xl border border-line bg-paper/80 px-3 py-1.5 text-left transition-colors hover:border-moss"
+      aria-label={`${label}: ${value}`}
+      className="press-in inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-sm transition-colors hover:border-moss"
     >
-      <span className="text-xs font-semibold text-muted">
-        {label}
-      </span>
-      <span className="flex items-center gap-1 truncate text-sm font-semibold text-pine">
-        <span key={value} className={changed ? "value-flip" : ""}>{value}</span> <span className="text-muted">▾</span>
-      </span>
+      <span className="text-xs text-muted">{label}</span>
+      <span key={value} className={`font-semibold text-pine ${changed ? "value-flip" : ""}`}>{value}</span>
+      <span aria-hidden className="text-[10px] text-muted">▾</span>
     </button>
   );
 }
@@ -1163,7 +1165,7 @@ export default function WritePage() {
               <div className="absolute bottom-0 left-0 border-x-[14px] border-t-[8px] border-x-transparent border-t-cream" />
             </div>
 
-            <div className="pl-9 pr-6 py-6">
+            <div className="py-5 pl-8 pr-4 sm:py-6 sm:pl-9 sm:pr-6">
               {/* date */}
               {/*
                 The header names the day this diary will be filed under, and the
@@ -1265,42 +1267,21 @@ export default function WritePage() {
                 change with the interface language. `write.obieNote.en` is the
                 interface-language line beneath it.
               */}
-              {text.length === 0 && (
-                <div className="mb-3 flex items-start gap-3">
-                  <ObiePhoto size={36} className="shrink-0" />
-                  <div className="min-w-0">
-                    <Bilingual
-                      jp="まちがえて大丈夫(だいじょうぶ)。直(なお)すのがぼくの仕事(しごと)だから。一文(いちぶん)でいいよ。"
-                      en={t("write.obieNote.en")}
-                      jpClassName="text-sm text-ink/80"
-                    />
-                    {/*
-                      Start with a photo — the one way in that is not a blank
-                      line. Apple's Journal opens on candidates (a photo, a
-                      place) rather than an empty page, and the diary here
-                      could already carry a photo; it just asked for it after
-                      the writing, two cards below the editor. This chip is
-                      the same picker, the same File state and the same upload
-                      at save — only the order changes. It shares the blank-
-                      page rule with Obie's line above: once there is a
-                      character, or a photo, it is gone. It opens the picker
-                      only on a tap and moves focus nowhere; nothing about
-                      the photo is required, and typing past it is the other
-                      way in.
-                    */}
-                    {!photoFile && (
-                      <button
-                        type="button"
-                        onClick={() => attachmentsRef.current?.openPhotoPicker()}
-                        disabled={photoPreparing}
-                        className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-pine transition-colors hover:border-moss hover:bg-mint/60 disabled:opacity-60"
-                      >
-                        <Icon.camera className="h-3.5 w-3.5" />
-                        {photoPreparing ? t("attach.preparingPhoto") : t("write.startWithPhoto")}
-                      </button>
-                    )}
-                  </div>
-                </div>
+              {/* 2026-12-02: Obie's 「まちがえて大丈夫…」 line is gone (Tetsu's call —
+                  the prompt card above already says "write anything"). What
+                  stays is the way in that is not a blank line: start with a
+                  photo. Same picker and File state as before, and still only
+                  while the page is blank. */}
+              {text.length === 0 && !photoFile && (
+                <button
+                  type="button"
+                  onClick={() => attachmentsRef.current?.openPhotoPicker()}
+                  disabled={photoPreparing}
+                  className="mb-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1 text-xs font-semibold text-pine transition-colors hover:border-moss hover:bg-mint/60 disabled:opacity-60"
+                >
+                  <Icon.camera className="h-3.5 w-3.5" />
+                  {photoPreparing ? t("attach.preparingPhoto") : t("write.startWithPhoto")}
+                </button>
               )}
 
               {/*
@@ -1416,7 +1397,7 @@ export default function WritePage() {
                 {/* Obie keeps the learner company beside the count — see
                     WriteBuddy. Wrapped with the count so the row's
                     justify-between still has exactly two children. */}
-                <span className="inline-flex items-center gap-2">
+                <span className="inline-flex items-center gap-2 whitespace-nowrap">
                   <WriteBuddy len={len} />
                   <span className={`text-sm ${overLimit ? "font-semibold text-apricot" : "text-muted"}`}>
                     {showCharCap
@@ -1464,9 +1445,9 @@ export default function WritePage() {
                       if (text.trim()) setConfirmSample(true);
                       else setText(sampleDraft);
                     }}
-                    className="text-xs font-semibold text-moss-600 hover:text-pine"
+                    className="whitespace-nowrap text-xs font-semibold text-moss-600 hover:text-pine"
                   >
-                    <Furigana text="サンプルを入(い)れる" />{locale !== "ja" && <> · {t("write.loadSample")}</>}
+                    {locale === "ja" ? <Furigana text="サンプルを入(い)れる" /> : t("write.loadSample")}
                   </button>
                 )}
               </div>
@@ -1495,7 +1476,7 @@ export default function WritePage() {
               </div>
 
               {/* selectors */}
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4" data-tour="write-options">
+              <div className="mt-4 flex flex-wrap gap-2" data-tour="write-options">
                 <Selector label={t("write.level")} value={levels[level]} onClick={() => cycle(setLevel, levels.length)} />
                 <Selector label={t("write.style")} value={styleJP[styles[style]]} onClick={() => setStyle((n) => (n+1)%styles.length)} />
                 <Selector label={t("write.mood")} value={moods[mood]} onClick={() => cycle(setMood, moods.length)} />
