@@ -12,7 +12,7 @@ import { countryFlag } from "@/lib/countryFlag";
 import { ObieSleeping } from "@/components/ObieSleeping";
 import { StreakFlame } from "@/components/StreakFlame";
 import { diaryHeadline } from "@/lib/diary-headline";
-import { useT } from "@/contexts/locale";
+import { useLocale, useT } from "@/contexts/locale";
 
 export type FeedItem = {
   /**
@@ -48,6 +48,7 @@ export type FeedItem = {
 /** Exported so the Discovery timeline renders the identical card. */
 export function FeedCard({ item }: { item: FeedItem }) {
   const t = useT();
+  const { locale } = useLocale();
   const [open, setOpen] = useState(false);
   const isDiary =
     item.activityType === "wrote_diary" || item.activityType === "shared_diary";
@@ -112,11 +113,11 @@ export function FeedCard({ item }: { item: FeedItem }) {
                 </span>
               )}
             </div>
-            <p className="text-xs text-muted">{relativeTime(item.createdAt)}</p>
+            <p className="text-xs text-muted">{relativeTime(item.createdAt, locale)}</p>
           </div>
         </div>
 
-        {!isDiary && <p className="mt-2 text-sm text-ink/75">{activityMessage(activityRow)}</p>}
+        {!isDiary && <p className="mt-2 text-sm text-ink/75">{activityMessage(activityRow, t)}</p>}
 
         {/* Public diary: just its headline — the title, or the first
             sentence. Tapping it opens the text below, with the way into the

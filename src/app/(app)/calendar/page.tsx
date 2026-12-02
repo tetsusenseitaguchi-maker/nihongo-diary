@@ -7,7 +7,7 @@ import { ObiePhoto } from "@/components/ObiePhoto";
 import { MiniCalendar } from "@/components/MiniCalendar";
 import { computeStats, type DiaryRow } from "@/lib/diary";
 import { monthLabel, formatShort } from "@/lib/dates";
-import { getServerT } from "@/lib/i18n-server";
+import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
 import { getTimezoneFromCookie } from "@/lib/tz-server";
 import { nowInTZ } from "@/lib/date-tz";
 
@@ -31,6 +31,7 @@ export default async function CalendarPage() {
   const { year, month, day: today, dateStr: todayStr } = nowInTZ(tz);
   const stats = computeStats(entries, todayStr);
   const t = await getServerT();
+  const locale = await getLocaleFromCookie();
 
   const thisMonthEntries = entries.filter((e) => {
     const d = new Date(e.diary_date + "T00:00:00");
@@ -87,13 +88,13 @@ export default async function CalendarPage() {
         <div className="min-w-0 overflow-hidden">
           <Card className="p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="font-serif text-lg font-bold text-pine">{monthLabel(year, month)}</h2>
+              <h2 className="font-serif text-lg font-bold text-pine">{monthLabel(year, month, locale)}</h2>
               <div className="flex items-center gap-3 text-xs text-muted">
                 <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-moss" /> 書いた日</span>
                 <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded ring-2 ring-moss ring-inset" /> 今日</span>
               </div>
             </div>
-            <MiniCalendar year={year} month={month} activeDays={stats.activeDaysThisMonth} today={today} dayLinks={dayLinks} />
+            <MiniCalendar year={year} month={month} activeDays={stats.activeDaysThisMonth} today={today} dayLinks={dayLinks} locale={locale} />
             <p className="mt-3 text-xs text-muted">書いた日（緑）をタップすると、その日の日記がひらきます。</p>
           </Card>
         </div>

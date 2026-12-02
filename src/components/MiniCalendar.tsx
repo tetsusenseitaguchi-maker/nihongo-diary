@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { buildMonthGrid, weekdayLabels } from "@/lib/dates";
+import { buildMonthGrid, weekdayLabels, weekdayLabelsFor } from "@/lib/dates";
 
 interface MiniCalendarProps {
   year: number;
@@ -25,7 +25,8 @@ export function MiniCalendar({
   today = null,
   size = "md",
   dayLinks,
-}: MiniCalendarProps) {
+  locale,
+}: MiniCalendarProps & { locale?: string }) {
   const cells = buildMonthGrid(year, month);
   const rows = toRows(cells);
   const active = new Set(activeDays);
@@ -48,7 +49,7 @@ export function MiniCalendar({
     <table style={tableStyle}>
       <thead>
         <tr>
-          {weekdayLabels.map((d, i) => (
+          {(locale ? weekdayLabelsFor(locale) : weekdayLabels).map((d, i) => (
             <th
               key={i}
               style={{

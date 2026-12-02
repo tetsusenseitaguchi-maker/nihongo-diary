@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "@/components/ObiePhoto";
 import { relativeTime } from "@/lib/activity";
-import { useT } from "@/contexts/locale";
+import { useLocale, useT } from "@/contexts/locale";
 import { countryFlag } from "@/lib/countryFlag";
 import { ReportButton } from "@/components/ReportButton";
 
@@ -44,6 +44,7 @@ export function ReplySection({
   currentUserId: string;
 }) {
   const t = useT();
+  const { locale } = useLocale();
   const supabase = createClient();
   // formOpen controls ONLY the reply-writing form; the reply list is always shown.
   const [formOpen, setFormOpen] = useState(false);
@@ -159,7 +160,7 @@ export function ReplySection({
                           )}
                         </span>
                         <span className="text-[10px] text-muted">
-                          {relativeTime(r.created_at)}
+                          {relativeTime(r.created_at, locale)}
                         </span>
                       </div>
                       <p className="text-xs leading-relaxed text-ink/80">{r.body}</p>

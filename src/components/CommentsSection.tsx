@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "@/components/ObiePhoto";
 import { relativeTime } from "@/lib/activity";
-import { useT } from "@/contexts/locale";
+import { useLocale, useT } from "@/contexts/locale";
 import { countryFlag } from "@/lib/countryFlag";
 import { WordTranslateText } from "@/components/WordTranslateText";
 import { ReplySection } from "@/components/ReplySection";
@@ -122,6 +122,7 @@ export function CommentsSection({
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const supabase = createClient();
   const t = useT();
+  const { locale } = useLocale();
 
   async function fetchComments() {
     const [{ data }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
@@ -249,7 +250,7 @@ export function CommentsSection({
                       <span className="text-sm leading-none">{countryFlag(c.profiles?.country)}</span>
                     )}
                   </span>
-                  <span className="text-[11px] text-muted">{relativeTime(c.created_at)}</span>
+                  <span className="text-[11px] text-muted">{relativeTime(c.created_at, locale)}</span>
                 </div>
                 <WordTranslateText
                   text={c.body}

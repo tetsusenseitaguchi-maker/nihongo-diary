@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { REACTIONS } from "@/lib/activity";
+import { useT } from "@/contexts/locale";
 import { PoppingEmoji, useReactionPop } from "@/components/ReactionPop";
 
 export function ReactionBar({
@@ -21,6 +22,12 @@ export function ReactionBar({
   const [mine, setMine] = useState<string[]>(initialMine);
   const [busy, setBusy] = useState<string | null>(null);
   const [pop, firePop] = useReactionPop();
+  const t = useT();
+  // The label in the learner's language; the English one if a key is missing.
+  const label = (r: { type: string; label: string }) => {
+    const s = t(`reaction.${r.type}`);
+    return s === `reaction.${r.type}` ? r.label : s;
+  };
 
   async function toggle(type: string) {
     if (busy) return;
@@ -66,9 +73,9 @@ export function ReactionBar({
               toggle(r.type);
             }}
             disabled={busy === r.type}
-            aria-label={compact ? r.label : undefined}
+            aria-label={compact ? label(r) : undefined}
             aria-pressed={active}
-            title={compact ? r.label : undefined}
+            title={compact ? label(r) : undefined}
             className={`inline-flex items-center gap-1.5 rounded-full border text-xs font-semibold transition-colors ${compact ? "h-8 px-2.5" : "px-3 py-1.5"} ${
               active
                 ? "border-moss/50 bg-mint text-pine"
@@ -76,7 +83,7 @@ export function ReactionBar({
             }`}
           >
             <PoppingEmoji emoji={r.emoji} popKey={pop?.type === r.type ? pop.n : null} />
-            {!compact && r.label}
+            {!compact && label(r)}
             {count > 0 && (
               <span key={count} className={`${active ? "text-moss-600" : "text-muted"} ${pop?.type === r.type ? "react-count" : ""}`}>
                 {count}

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ObiePhoto";
 import { relativeTime } from "@/lib/activity";
-import { useT } from "@/contexts/locale";
+import { useLocale, useT } from "@/contexts/locale";
 import { countryFlag } from "@/lib/countryFlag";
 import { segmentJapanese } from "@/lib/segmenter";
 import { ReplySection } from "@/components/ReplySection";
@@ -216,6 +216,7 @@ export function PeerCorrections({
   currentUserId: string;
 }) {
   const t = useT();
+  const { locale } = useLocale();
 
   const [corrections, setCorrections] = useState<PeerCorrection[]>([]);
   const [loading, setLoading] = useState(true);
@@ -562,7 +563,7 @@ export function PeerCorrections({
                             {c.corrector_level}
                           </span>
                         )}
-                        <span className="text-xs text-muted">{relativeTime(c.created_at)}</span>
+                        <span className="text-xs text-muted">{relativeTime(c.created_at, locale)}</span>
                       </div>
                       {!isEditing && (
                         <div className="flex shrink-0 items-center gap-1">

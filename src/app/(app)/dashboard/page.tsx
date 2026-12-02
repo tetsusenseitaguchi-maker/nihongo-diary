@@ -533,9 +533,9 @@ export default async function DashboardPage() {
           <Card className="hidden p-5 lg:block">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.calendar")}</h2>
-              <span className="text-sm font-medium text-muted">{monthLabel(year, month)}</span>
+              <span className="text-sm font-medium text-muted">{monthLabel(year, month, locale)}</span>
             </div>
-            <MiniCalendar year={year} month={month} activeDays={stats.activeDaysThisMonth} today={today} />
+            <MiniCalendar year={year} month={month} activeDays={stats.activeDaysThisMonth} today={today} locale={locale} />
             <div className="mt-3 border-t border-line pt-3 text-right">
               <Link href="/calendar" className="text-sm font-semibold text-moss-600 hover:text-pine">{t("dashboard.seeCalendar")}</Link>
             </div>
