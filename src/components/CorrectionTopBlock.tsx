@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import type { Correction } from "@/lib/types";
 import { ObiePhoto } from "@/components/ObiePhoto";
 import { Furigana } from "@/components/Furigana";
@@ -8,6 +8,8 @@ import { LearnedUsedPanel } from "@/components/LearnedUsedPanel";
 import type { UsedExpression } from "@/lib/learned-display";
 import { useT } from "@/contexts/locale";
 import { daysToNextMilestone } from "@/lib/streak";
+import { StreakFlame } from "@/components/StreakFlame";
+import { playPop } from "@/lib/sfx";
 
 /**
  * The top of a correction result, on its own so the write page can put it
@@ -72,6 +74,24 @@ function Label({ en, jp }: { en: string; jp: string }) {
  */
 function StreakBadge({ days }: { days: number }) {
   const t = useT();
+  // The flame flares and the number ticks up from yesterday's count to
+  // today's: the badge exists for the instant the streak grows, so it shows
+  // that instant. With reduced motion it simply shows today's number.
+  const [shown, setShown] = useState(days > 1 ? days - 1 : days);
+  useEffect(() => {
+    if (shown === days) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setShown(days);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      setShown(days);
+      playPop();
+    }, 650);
+    return () => window.clearTimeout(id);
+    // Once per new value of days; `shown` is what it moves.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [days]);
   if (days <= 0) return null;
   const milestone = daysToNextMilestone(days);
   return (
@@ -79,8 +99,11 @@ function StreakBadge({ days }: { days: number }) {
       className="gloss-panel flex flex-wrap items-baseline gap-x-3 gap-y-1 rounded-[var(--radius-card)] px-5 py-3.5"
       style={tint("--color-tint-sand")}
     >
-      <span className="text-[17px] font-bold text-pine">
-        🔥 {days === 1 ? t("streak.dayOne") : t("streak.days", { n: days })}
+      <span className="inline-flex items-center gap-1.5 text-[17px] font-bold text-pine">
+        <StreakFlame burst className="h-6 w-6 shrink-0 self-center" />
+        <span key={shown} className={shown === days && days > 1 ? "streak-num-pop" : ""}>
+          {shown === 1 ? t("streak.dayOne") : t("streak.days", { n: shown })}
+        </span>
       </span>
       {milestone && (
         <span className="text-xs text-ink/65">
@@ -147,7 +170,9 @@ export function CorrectionTopBlock({
       )}
 
       {/* The streak, with the cheer rather than with the numbers. */}
-      <StreakBadge days={streak} />
+      {/* Keyed on the count: it arrives after first paint (0 until the timezone
+          is known), and each new count gets a fresh tick-up from the day before. */}
+      <StreakBadge key={streak} days={streak} />
 
       {/* "You used a word you saved" — stays directly under Obie's cheer, in
           the praise band, which is the whole reason it was placed there. */}

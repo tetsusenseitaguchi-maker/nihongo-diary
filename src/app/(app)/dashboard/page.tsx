@@ -8,6 +8,7 @@ import { MiniCalendar } from "@/components/MiniCalendar";
 import { Furigana, NoRuby } from "@/components/Furigana";
 import { Avatar } from "@/components/ObiePhoto";
 import { DashboardObie } from "@/components/DashboardObie";
+import { StreakFlame } from "@/components/StreakFlame";
 import { ObieWalk } from "@/components/ObieWalk";
 import { obieMood } from "@/lib/obie-mood";
 import { templates } from "@/lib/mock-data";
@@ -302,8 +303,8 @@ export default async function DashboardPage() {
                   one it would be scolding. */}
               {stats.currentStreak > 0 && (
                 <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="text-[17px] font-bold text-pine">
-                    🔥{" "}
+                  <span className="inline-flex items-center gap-1.5 text-[17px] font-bold text-pine">
+                    <StreakFlame className="h-6 w-6 shrink-0 self-center" />
                     {stats.currentStreak === 1
                       ? t("streak.dayOne")
                       : t("streak.days", { n: stats.currentStreak })}

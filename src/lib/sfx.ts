@@ -172,3 +172,10 @@ export function playSaveCelebration({ reducedMotion }: { reducedMotion: boolean 
   pop(c, t + 0.95);
   chime(c, t + 1.05);
 }
+
+/** One soft pop — a small confirmation (a streak ticking up, a reaction). */
+export function playPop(): void {
+  if (!isSfxOn()) return;
+  const c = live();
+  if (c) pop(c, c.currentTime);
+}
