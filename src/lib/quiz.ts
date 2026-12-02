@@ -30,8 +30,6 @@ function fourWay(right: string, pool: string[]): { choices: string[]; answer: nu
   return { choices, answer: choices.indexOf(right) };
 }
 
-const HAS_KANJI = /[一-鿿々]/;
-
 export interface QuizWord {
   word: string;
   reading: string;
@@ -53,7 +51,6 @@ export function buildQuestions(
   onlyFresh = false,
 ): Question[] {
   const meanings = words.map((w) => w.meaning);
-  const readings = words.map((w) => w.reading);
   const candidates: Question[] = [];
 
   for (const w of words) {
@@ -61,10 +58,10 @@ export function buildQuestions(
     // display: the word with its reading as furigana, for the question.
     const display = vocabWordText(w.word, w.reading);
     if (m) candidates.push({ key: `m:${w.word}`, kind: "meaning", word: w.word, display, ...m, note: `${display} = ${w.meaning}` });
-    if (HAS_KANJI.test(w.word) && w.reading) {
-      const r = fourWay(w.reading, readings);
-      if (r) candidates.push({ key: `r:${w.word}`, kind: "reading", word: w.word, ...r, note: `${vocabWordText(w.word, w.reading)} = ${w.reading}` });
-    }
+    // 2026-12-02: no "how do you read this kanji" questions any more — the
+    // quiz is about vocabulary (what a word means) and corrections, not
+    // kanji readings (Tetsu's call). The "reading" kind stays in the type so
+    // old keys in localStorage still parse.
   }
   for (const mk of mistakes) {
     const before = stripRubyText(mk.before ?? "").trim();
@@ -85,9 +82,10 @@ export function buildQuestions(
   const pool = onlyFresh || fresh.length >= count ? fresh : shuffle(candidates);
   const picked: Question[] = [];
   const usedWords = new Set<string>();
-  const kinds = ["natural", "meaning", "reading"] as const;
-  // Enough passes over the three kinds to fill `count`.
-  for (let pass = 0; pass < Math.ceil(count / 3) + 1 && picked.length < count; pass++) {
+  const kinds = ["natural", "meaning"] as const;
+  // Alternate the kinds; enough passes to fill `count` even when only one
+  // kind has questions (a learner with saved words but no corrections yet).
+  for (let pass = 0; pass < count && picked.length < count; pass++) {
     for (const kind of kinds) {
       if (picked.length >= count) break;
       const q = pool.find(
