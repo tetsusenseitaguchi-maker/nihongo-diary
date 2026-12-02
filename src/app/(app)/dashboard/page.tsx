@@ -429,8 +429,9 @@ export default async function DashboardPage() {
           ) : (
             /* ── Today, not yet written: the one thing to do ── */
             <section aria-label={t("dashboard.todayDiary")} className="relative overflow-hidden rounded-[var(--radius-card)] bg-pine p-5 text-cream sm:p-7">
-              {/* The learner's own profile picture as the backdrop, blown up and
-                  blurred into colour, so this card is theirs rather than a
+              {/* The learner's own profile picture as the backdrop, only lightly
+                  softened so the picture still reads (the first version blurred
+                  it into colour and it was hard to tell what it was), so this card is theirs rather than a
                   generic green panel (2026-12-03, replacing the grid texture).
                   A pine wash on top keeps the cream text readable whatever the
                   photo is. Without a picture: plain pine with a soft moss glow. */}
@@ -441,9 +442,9 @@ export default async function DashboardPage() {
                     src={profile.avatar_url}
                     alt=""
                     aria-hidden
-                    className="today-backdrop pointer-events-none absolute inset-0 h-full w-full object-cover blur-xl saturate-[1.3]"
+                    className="today-backdrop pointer-events-none absolute inset-0 h-full w-full object-cover blur-[3px]"
                   />
-                  <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-pine/30 via-pine/45 to-pine/80" />
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-pine/55 via-pine/35 to-pine/85" />
                 </>
               ) : (
                 <div
@@ -454,7 +455,7 @@ export default async function DashboardPage() {
               <div className="relative flex items-end gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-cream/70">{t("dashboard.todayDiary")}</p>
-                  <h2 className="mt-1 font-serif text-[26px] font-bold leading-snug text-balance text-cream sm:text-3xl">
+                  <h2 className="mt-1 font-serif text-[26px] font-bold leading-snug text-balance text-cream drop-shadow-[0_1px_6px_rgb(0_0_0/0.35)] sm:text-3xl">
                     {t("dashboard.today.headline")}
                   </h2>
                 </div>
