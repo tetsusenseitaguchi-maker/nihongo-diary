@@ -1,0 +1,472 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Obie の新しい歩き</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Noto+Serif+JP:wght@700&family=Plus+Jakarta+Sans:wght@500;700&display=swap">
+<style>
+  /* Layout: one column, the stage first and big, then the same scene at the
+     real dashboard size, then the current walk for comparison. Colours are
+     the app's own tokens (pine / moss / apricot / sand). */
+  :root {
+    --bg: #fafafa;
+    --surface: #ffffff;
+    --road: #f0e8d8;
+    --road-edge: #e3d8c3;
+    --ink: #25302b;
+    --muted: #6e7b73;
+    --pine: #233d30;
+    --moss: #5b8a6f;
+    --apricot: #e0915c;
+    --line: #e8e2d5;
+    --paw: #497760;
+    --btn-ink: #fafafa;
+    --font-display: "Noto Serif JP", ui-serif, Georgia, serif;
+    --font-body: "Plus Jakarta Sans", "Noto Sans JP", ui-sans-serif, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #121a16; --surface: #18231d; --road: #26302a; --road-edge: #323e36;
+      --ink: #e4ebe7; --muted: #98a69e; --pine: #cfe3d6; --moss: #8fbf9f;
+      --apricot: #eba57a; --line: #2b3830; --paw: #8fbf9f; --btn-ink: #121a16;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #121a16; --surface: #18231d; --road: #26302a; --road-edge: #323e36;
+    --ink: #e4ebe7; --muted: #98a69e; --pine: #cfe3d6; --moss: #8fbf9f;
+    --apricot: #eba57a; --line: #2b3830; --paw: #8fbf9f; --btn-ink: #121a16;
+    color-scheme: dark;
+  }
+
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-body); line-height: 1.65; }
+  .wrap { max-width: 760px; margin: 0 auto; padding-inline: 16px; padding-block: 28px 56px; display: grid; gap: 28px; }
+  h1, h2 { font-family: var(--font-display); color: var(--pine); text-wrap: balance; margin: 0; line-height: 1.3; }
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.1rem; }
+  p { margin: 0; }
+  .lead { color: var(--muted); max-width: 62ch; }
+  section { display: grid; gap: 12px; }
+  .label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--moss); }
+
+  .stage { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 12px; }
+  .stage svg { display: block; width: 100%; height: auto; }
+  .real { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .real svg { display: block; width: 300px; max-width: 100%; height: auto; }
+  .real p { font-size: 0.85rem; color: var(--muted); min-width: 0; flex: 1 1 200px; }
+
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+  button {
+    font: inherit; font-size: 0.9rem; font-weight: 700; border-radius: 999px; padding: 9px 16px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--pine); cursor: pointer;
+  }
+  button.primary { background: var(--pine); color: var(--btn-ink); border-color: var(--pine); }
+  button[aria-pressed="true"] { background: var(--moss); color: var(--btn-ink); border-color: var(--moss); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px; }
+
+  .compare { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+  .old-box { width: 200px; height: 130px; background: var(--road); border-radius: 14px; position: relative; overflow: hidden; }
+  .old-mover { position: absolute; left: 30px; bottom: 6px; width: 112px; height: 112px; }
+  .old-sprite { width: 100%; height: 100%; background: url("obie-walking-2f.webp") 0 0 / 200% 100% no-repeat; transform: scaleX(-1); }
+  .old-box.play .old-mover { animation: old-move 1200ms ease-in-out both; }
+  .old-box.play .old-sprite { animation: old-frames 1200ms steps(1) both; }
+  @keyframes old-move { from { translate: 0 0; } to { translate: 44px 0; } }
+  @keyframes old-frames {
+    0%, 20% { background-position-x: 0%; } 20.01%, 40% { background-position-x: 100%; }
+    40.01%, 60% { background-position-x: 0%; } 60.01%, 80% { background-position-x: 100%; }
+    80.01%, 100% { background-position-x: 0%; }
+  }
+  .compare p { font-size: 0.9rem; color: var(--muted); flex: 1 1 240px; min-width: 0; }
+
+  ul.notes { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+  ul.notes li { max-width: 64ch; }
+  .notice { font-size: 0.85rem; color: var(--muted); }
+
+  /* ── Obie's rig ───────────────────────────────────────────────────────────
+     Every part is its own group with its own pivot (transform-origin, in SVG
+     user units). Nothing swaps frames: legs swing, the body rises on each
+     step, the head nods, the ear flops a beat behind, the tail wags. */
+  .leg, .bob, .head, .ear, .tail, .eye, .hopper { transform-box: view-box; }
+
+  .walking .leg-a { animation: leg 640ms infinite; }
+  .walking .leg-b { animation: leg 640ms -320ms infinite; }
+  .walking .bob { animation: bob 320ms ease-in-out infinite; }
+  .walking .head { animation: nod 320ms ease-in-out -60ms infinite; }
+  .walking .ear { animation: ear-flop 320ms ease-in-out -110ms infinite; }
+  .walking .tail { animation: wag 320ms ease-in-out infinite; }
+  .walking .shadow { animation: shadow 320ms ease-in-out infinite; }
+
+  /* Swing forward with a lift, then a planted foot sweeping back at the same
+     speed the ground passes — that match is what stops the feet sliding. */
+  @keyframes leg {
+    0%   { transform: rotate(14deg); animation-timing-function: ease-in-out; }
+    25%  { transform: rotate(0deg) translateY(-5px); animation-timing-function: ease-in-out; }
+    50%  { transform: rotate(-14deg); animation-timing-function: linear; }
+    100% { transform: rotate(14deg); }
+  }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.6px); } }
+  @keyframes nod { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.6deg); } }
+  @keyframes ear-flop { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(6deg); } }
+  @keyframes wag { 0%, 100% { transform: rotate(-16deg); } 50% { transform: rotate(16deg); } }
+  @keyframes shadow { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.93); } }
+
+  /* At rest: a blink every few seconds and a slow tail. */
+  .idle .eye { animation: blink 4.2s infinite; }
+  .idle .tail { animation: sway 2.6s ease-in-out infinite; }
+  @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.1); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+
+  /* Arrival: a little hop with squash and stretch, and a fast happy tail. */
+  .hop .hopper { animation: hop 620ms cubic-bezier(.3, .7, .3, 1) both; }
+  .happy .tail { animation: wag 170ms ease-in-out 5; }
+  @keyframes hop {
+    0%   { transform: none; }
+    18%  { transform: scale(1.07, 0.9); }
+    46%  { transform: translateY(-16px) scale(0.95, 1.06); }
+    74%  { transform: translateY(0) scale(1.08, 0.9); }
+    100% { transform: none; }
+  }
+
+  .paw { fill: var(--paw); }
+  .paw-ghost { fill: none; stroke: var(--paw); stroke-width: 1.4; opacity: 0.5; }
+  .road { fill: var(--road); }
+  .road-edge { stroke: var(--road-edge); }
+  .plus { font-family: var(--font-body); font-weight: 700; fill: var(--apricot); }
+
+  /* Each keyframe above gets its own guard: the app's global guard only
+     shortens durations and would leave the loops running, unreadably fast. */
+  @media (prefers-reduced-motion: reduce) {
+    .walking .leg-a, .walking .leg-b, .walking .bob, .walking .head, .walking .ear,
+    .walking .tail, .walking .shadow, .idle .eye, .idle .tail, .hop .hopper, .happy .tail,
+    .old-box.play .old-mover, .old-box.play .old-sprite { animation: none; }
+  }
+</style>
+
+<div class="wrap">
+  <header style="display:grid; gap:8px">
+    <span class="label">試作 · ダッシュボードの散歩道</span>
+    <h1>Obie の新しい歩き</h1>
+    <p class="lead">Obie をベクターで描き直し、足4本・体・頭・耳・しっぽを別々に動かしています。コマの切り替えではないので、どの大きさでも滑らかです。新しい日記が増えた日に、ひとつ先のあしあとまで歩いて、跳ねて喜びます。</p>
+  </header>
+
+  <section>
+    <div class="stage" id="stage-big"></div>
+    <div class="controls">
+      <button class="primary" id="btn-arrive" type="button">到着を再生</button>
+      <button id="btn-loop" type="button" aria-pressed="false">歩き続ける</button>
+      <button id="btn-sound" type="button" aria-pressed="false">音：オフ</button>
+      <button id="btn-reset" type="button">最初に戻す</button>
+    </div>
+    <p class="notice" id="motion-note" hidden>「視差効果を減らす」がオンなので、動きは省いて結果だけを表示します。</p>
+  </section>
+
+  <section>
+    <h2>実寸</h2>
+    <div class="real">
+      <div id="stage-small" style="min-width:0"></div>
+      <p>ダッシュボードと同じ大きさです（Obie の高さ 56px、あしあとの間隔 22px）。上のボタンで一緒に動きます。</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>いまの歩き（比較用）</h2>
+    <div class="compare">
+      <div class="old-box" id="old-box"><div class="old-mover"><div class="old-sprite"></div></div></div>
+      <p>いまの散歩道です。ほぼ同じ絵の2コマを1秒に4回切り替えながら、横に1歩ずれるだけなので、その場で震えているように見えます。<br><button id="btn-old" type="button" style="margin-top:8px">いまの動きを再生</button></p>
+    </div>
+  </section>
+
+  <section>
+    <h2>見てほしいところ</h2>
+    <ul class="notes">
+      <li>絵柄：色、線の太さ、顔つき。ここはいくらでも寄せられます。</li>
+      <li>速さ：いまは1歩 0.32 秒のゆっくりした歩きです。</li>
+      <li>音：足音、あしあとが付く「ポン」、到着の2音。音はオンにしたときだけ鳴ります。</li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(() => {
+  const FUR = "#B5401F", FUR_FAR = "#93321A", FUR_HI = "#C9572F", FUR_DEEP = "#8C2C14", EAR = "#A6391B", EAR_FAR = "#8A2F16", LINE = "#4E2112";
+  const GAP = 46;            // footprint spacing in scene units (22px at real size)
+  const WALK_MS = 950;       // one gap: 1.48 strides at 640ms, matching the leg sweep
+  const STEP_MS = 320;
+  const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+
+  // Shapes are unions of circles: every outline circle is drawn first, then
+  // every fill circle, so the outline only shows round the outside edge.
+  // fluff() rings an ellipse with small circles for a soft, scalloped edge.
+  const fluff = (cx, cy, rx, ry, n, r, rot = 0) => {
+    const out = [[cx, cy, Math.min(rx, ry) - 1, rx - 1, ry - 1]];
+    for (let k = 0; k < n; k++) {
+      const a = rot + (Math.PI * 2 * k) / n;
+      out.push([+(cx + (rx - r * 0.75) * Math.cos(a)).toFixed(1), +(cy + (ry - r * 0.75) * Math.sin(a)).toFixed(1), r]);
+    }
+    return out;
+  };
+  const shape1 = ([x, y, r, ex, ey], fill, w) => ex
+    ? `<ellipse cx="${x}" cy="${y}" rx="${ex + w}" ry="${ey + w}" fill="${fill}"/>`
+    : `<circle cx="${x}" cy="${y}" r="${r + w}" fill="${fill}"/>`;
+  const blob = (cs, fill, w = 2) =>
+    `<g>${cs.map((c) => shape1(c, LINE, w)).join("")}${cs.map((c) => shape1(c, fill, 0)).join("")}</g>`;
+  const curls = (pts, color = FUR_DEEP) =>
+    pts.map(([x, y]) => `<path d="M${x} ${y} a2.6 2.6 0 1 1 4.4 .9" fill="none" stroke="${color}" stroke-width="1.2" stroke-linecap="round" opacity=".45"/>`).join("");
+  const glow = (cx, cy, rx, ry) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${FUR_HI}" opacity=".55"/>`;
+
+  // A short, chunky leg: two fluffy puffs and a round paw.
+  const leg = (px, cls, fill) =>
+    `<g class="leg ${cls}" style="transform-origin:${px}px 110px">` +
+    blob([[px, 114, 10], [px, 124, 9.5], ...fluff(px + 1.5, 133.5, 10.5, 7.5, 6, 4)], fill) +
+    `</g>`;
+
+  // Facing right in three-quarter view. Feet rest on y≈141; body centre ≈ (98, 100).
+  const obie = () => `
+    <ellipse class="shadow" cx="100" cy="143" rx="36" ry="4" fill="${LINE}" opacity=".14" style="transform-origin:100px 143px"/>
+    <g class="hopper" style="transform-origin:100px 142px">
+      ${leg(76, "leg-a", FUR_FAR)}${leg(112, "leg-b", FUR_FAR)}
+      <g class="bob">
+        <g class="tail" style="transform-origin:70px 94px">
+          ${blob([[66, 90, 5], [61, 85, 5], ...fluff(56, 76, 11, 11, 8, 4.5)], FUR)}
+          ${glow(53, 72, 4.5, 3.5)}
+        </g>
+        ${blob(fluff(98, 100, 32, 23, 14, 7, 0.2), FUR)}
+        ${glow(94, 88, 16, 6)}
+        ${curls([[80, 96], [96, 104], [110, 94], [88, 88]])}
+      </g>
+      ${leg(86, "leg-b", FUR)}${leg(122, "leg-a", FUR)}
+      <g class="bob">
+        <g class="head" style="transform-origin:130px 84px">
+          <g class="ear" style="transform-origin:160px 46px">
+            ${blob(fluff(165, 64, 9, 15, 8, 4.5), EAR_FAR)}
+          </g>
+          ${blob([[128, 84, 12], [144, 84, 11], [154, 80, 8]], FUR)}
+          <path d="M116 84 Q134 97 156 85" fill="none" stroke="${LINE}" stroke-width="8.6" stroke-linecap="round"/>
+          <path d="M116 84 Q134 97 156 85" fill="none" stroke="#2E6B47" stroke-width="5" stroke-linecap="round"/>
+          ${blob(fluff(138, 56, 28, 27, 16, 7, 0.1), FUR)}
+          ${glow(132, 40, 13, 6)}
+          ${curls([[126, 38], [140, 34], [120, 54]])}
+          <ellipse cx="133" cy="69" rx="4.6" ry="2.8" fill="#F08C7A" opacity=".5"/>
+          <ellipse cx="164.5" cy="66.5" rx="3.2" ry="2.3" fill="#F08C7A" opacity=".5"/>
+          ${blob(fluff(150, 74, 13, 9.5, 9, 4), FUR_HI)}
+          <g class="eye" style="transform-origin:148px 60px">
+            <ellipse cx="139" cy="61" rx="4.4" ry="5" fill="#1C110C"/>
+            <circle cx="140.4" cy="59.3" r="1.1" fill="#fff" opacity=".85"/>
+            <ellipse cx="158" cy="59.5" rx="3.9" ry="4.6" fill="#1C110C"/>
+            <circle cx="159.2" cy="58" r=".95" fill="#fff" opacity=".85"/>
+          </g>
+          <ellipse cx="151.5" cy="70" rx="4.4" ry="3.3" fill="#24120C"/>
+          <ellipse cx="150.4" cy="68.9" rx="1.4" ry=".9" fill="#fff" opacity=".7"/>
+          <path d="M151.5 73.2 v2.4" stroke="${LINE}" stroke-width="1.3" stroke-linecap="round"/>
+          <path d="M146 75.6 Q148.8 79 151.5 75.6 Q154.2 79 157 75.6" fill="none" stroke="${LINE}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M149 77.4 Q151.5 83 154 77.4 Z" fill="#E46A6A" stroke="${LINE}" stroke-width="1.1" stroke-linejoin="round"/>
+          <circle cx="138" cy="94" r="3.4" fill="#E3B341" stroke="${LINE}" stroke-width="1.3"/>
+          <g class="ear" style="transform-origin:118px 44px">
+            ${blob(fluff(115, 66, 12, 19, 10, 5.5), EAR)}
+            ${glow(113, 57, 5, 7)}
+            ${curls([[111, 64], [116, 74]], "#7E2A12")}
+          </g>
+        </g>
+      </g>
+    </g>`;
+  const PAW = `<ellipse cx="12" cy="16.5" rx="5.2" ry="4.4"/><circle cx="5" cy="10" r="2.3"/><circle cx="9.5" cy="5.8" r="2.3"/><circle cx="14.5" cy="5.8" r="2.3"/><circle cx="19" cy="10" r="2.3"/>`;
+  const MADE = 9, TOTAL = 13, X0 = 40;
+  const pawX = (i) => X0 + i * GAP;
+  const footprint = (i, ghost) =>
+    `<g data-i="${i}" class="fp" transform="translate(${pawX(i)} 146)"><g class="fp-in" style="transform-origin:0px 0px">` +
+    `<g class="${ghost ? "paw-ghost" : "paw"}" transform="rotate(90) scale(.72) translate(-12 -12)">${PAW}</g></g></g>`;
+
+  function buildScene(host) {
+    host.innerHTML = `
+      <svg viewBox="0 0 600 168" role="img" aria-label="あしあとの道を歩く Obie">
+        <rect class="road" x="0" y="128" width="600" height="34" rx="17"/>
+        <line class="road-edge" x1="12" y1="128.5" x2="588" y2="128.5" stroke-width="1"/>
+        <g class="row">${Array.from({ length: TOTAL + 1 }, (_, i) => footprint(i, i >= MADE)).join("")}</g>
+        <g class="fx"></g>
+        <g class="obie idle">${obie()}</g>
+      </svg>`;
+    const svg = host.querySelector("svg");
+    return { svg, row: svg.querySelector(".row"), fx: svg.querySelector(".fx"), obie: svg.querySelector(".obie"), x: 0, loopAnim: null };
+  }
+
+  const scenes = [buildScene(document.getElementById("stage-big")), buildScene(document.getElementById("stage-small"))];
+  const startX = pawX(MADE) - 100;   // Obie centred over the first not-yet-made footprint
+  const place = (s, x) => { s.x = x; s.obie.style.transform = `translate(${x}px, 6px)`; };
+  scenes.forEach((s) => place(s, startX));
+
+  // ── Sound: synthesised, so there are no files to load ─────────────────────
+  let soundOn = false, ctx = null;
+  const audio = () => {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === "suspended") ctx.resume();
+    return ctx;
+  };
+  function env(g, t, peak, len) {
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  }
+  let stepAlt = false;
+  function pat() {
+    if (!soundOn) return;
+    const c = audio(), t = c.currentTime, len = 0.06;
+    const buf = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+    const src = c.createBufferSource(); src.buffer = buf;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = (stepAlt = !stepAlt) ? 1500 : 1150; f.Q.value = 1.4;
+    const g = c.createGain(); env(g, t, 0.35, len);
+    src.connect(f).connect(g).connect(c.destination); src.start(t);
+  }
+  function tone(freq, start, len, peak, type = "sine", slideTo) {
+    const c = audio(), t = c.currentTime + start;
+    const o = c.createOscillator(); o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + len);
+    const g = c.createGain(); env(g, t, peak, len);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + 0.02);
+  }
+  const pop = () => soundOn && tone(560, 0, 0.11, 0.2, "sine", 240);
+  const chime = () => { if (!soundOn) return; tone(880, 0, 0.22, 0.12, "triangle"); tone(1318.5, 0.12, 0.34, 0.11, "triangle"); tone(659, 0.12, 0.34, 0.05); };
+
+  // ── Motion helpers ────────────────────────────────────────────────────────
+  function settleLegs(s) {
+    const parts = s.obie.querySelectorAll(".leg, .bob, .head, .ear, .tail, .shadow");
+    parts.forEach((el) => { el.style.transform = getComputedStyle(el).transform; });
+    s.obie.classList.remove("walking");
+    void s.obie.getBoundingClientRect();
+    parts.forEach((el) => { el.style.transition = "transform 200ms ease-out"; el.style.transform = "none"; });
+    setTimeout(() => parts.forEach((el) => { el.style.transition = ""; el.style.transform = ""; }), 230);
+  }
+
+  function stamp(s, i) {
+    const fp = s.row.querySelector(`[data-i="${i}"]`);
+    const shape = fp.querySelector(".paw-ghost");
+    if (shape) shape.setAttribute("class", "paw");
+    if (reduce) return;
+    fp.querySelector(".fp-in").animate(
+      [{ transform: "scale(1.6)", opacity: 0 }, { transform: "scale(0.9)", opacity: 1, offset: 0.6 }, { transform: "scale(1)", opacity: 1 }],
+      { duration: 380, easing: "cubic-bezier(.2,.8,.3,1)" });
+    for (let k = 0; k < 4; k++) {
+      const a = Math.PI * (0.65 + k * 0.23);
+      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      c.setAttribute("cx", pawX(i)); c.setAttribute("cy", 150); c.setAttribute("r", 2.6);
+      c.style.fill = "var(--moss)"; c.style.opacity = ".5";
+      s.fx.appendChild(c);
+      c.animate([{ transform: "translate(0,0)", opacity: 0.9 }, { transform: `translate(${Math.cos(a) * 14}px, ${-Math.abs(Math.sin(a)) * 9}px)`, opacity: 0 }],
+        { duration: 520, easing: "ease-out" }).onfinish = () => c.remove();
+    }
+  }
+
+  function celebrate(s) {
+    s.obie.classList.add("hop", "happy");
+    setTimeout(() => s.obie.classList.remove("hop", "happy"), 900);
+    const hx = s.x + 150, hy = 26;
+    const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", hx); t.setAttribute("y", hy); t.setAttribute("class", "plus");
+    t.setAttribute("font-size", "18"); t.setAttribute("text-anchor", "middle"); t.textContent = "+1";
+    s.fx.appendChild(t);
+    t.animate([{ transform: "translateY(6px)", opacity: 0 }, { transform: "translateY(-4px)", opacity: 1, offset: 0.3 }, { transform: "translateY(-16px)", opacity: 0 }],
+      { duration: 1100, easing: "ease-out" }).onfinish = () => t.remove();
+    for (let k = 0; k < 6; k++) {
+      const a = (Math.PI * 2 * k) / 6 - Math.PI / 2;
+      const d = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      d.setAttribute("d", `M${hx} ${hy + 16} l2.5 -4 l2.5 4 l-2.5 4z`);
+      d.style.fill = "var(--apricot)";
+      s.fx.appendChild(d);
+      d.animate([{ transform: "translate(0,0) scale(.4)", opacity: 0 }, { transform: `translate(${Math.cos(a) * 24}px, ${Math.sin(a) * 18}px) scale(1)`, opacity: 1, offset: 0.5 }, { transform: `translate(${Math.cos(a) * 32}px, ${Math.sin(a) * 24}px) scale(.6)`, opacity: 0 }],
+        { duration: 760, easing: "ease-out" }).onfinish = () => d.remove();
+    }
+  }
+
+  // ── Arrival ───────────────────────────────────────────────────────────────
+  let busy = false, arrived = false, stepTimer = null;
+  function arrive() {
+    if (busy || arrived) return;
+    busy = true;
+    const target = startX + GAP;
+    if (reduce) {
+      scenes.forEach((s) => { place(s, target); stamp(s, MADE); });
+      chime(); arrived = true; busy = false; syncButtons(); return;
+    }
+    scenes.forEach((s) => {
+      s.obie.classList.remove("idle");
+      s.obie.classList.add("walking");
+      const a = s.obie.animate([{ transform: `translate(${s.x}px, 6px)` }, { transform: `translate(${target}px, 6px)` }],
+        { duration: WALK_MS, easing: "cubic-bezier(.35,.1,.45,1)", fill: "forwards" });
+      a.onfinish = () => { place(s, target); a.cancel(); };
+    });
+    pat(); stepTimer = setInterval(pat, STEP_MS);
+    setTimeout(() => { scenes.forEach((s) => stamp(s, MADE)); pop(); }, 560);
+    setTimeout(() => {
+      clearInterval(stepTimer);
+      scenes.forEach((s) => { settleLegs(s); });
+      setTimeout(() => { scenes.forEach(celebrate); chime(); }, 140);
+      setTimeout(() => { scenes.forEach((s) => s.obie.classList.add("idle")); busy = false; arrived = true; syncButtons(); }, 1100);
+    }, WALK_MS);
+    syncButtons();
+  }
+
+  // ── Walk forever, the road passing underneath ─────────────────────────────
+  let looping = false;
+  function toggleLoop() {
+    if (reduce) return;
+    looping = !looping;
+    if (looping) {
+      scenes.forEach((s) => {
+        s.row.querySelectorAll(".paw-ghost").forEach((p) => p.setAttribute("class", "paw"));
+        s.obie.classList.remove("idle"); s.obie.classList.add("walking");
+        s.loopAnim = s.row.animate([{ transform: "translateX(0)" }, { transform: `translateX(${-GAP}px)` }],
+          { duration: WALK_MS, iterations: Infinity, easing: "linear" });
+      });
+      pat(); stepTimer = setInterval(pat, STEP_MS);
+    } else {
+      clearInterval(stepTimer);
+      scenes.forEach((s) => { s.loopAnim?.cancel(); settleLegs(s); setTimeout(() => s.obie.classList.add("idle"), 240); });
+      reset(true);
+    }
+    syncButtons();
+  }
+
+  function reset(keepPose) {
+    if (busy) return;
+    clearInterval(stepTimer);
+    scenes.forEach((s) => {
+      s.loopAnim?.cancel(); s.loopAnim = null;
+      s.row.querySelectorAll(".fp").forEach((fp) => {
+        const i = Number(fp.dataset.i);
+        fp.querySelector(".fp-in > g").setAttribute("class", i >= MADE ? "paw-ghost" : "paw");
+      });
+      place(s, startX);
+      if (!keepPose) { s.obie.classList.remove("walking"); s.obie.classList.add("idle"); }
+    });
+    arrived = false; looping = false; syncButtons();
+  }
+
+  // ── Controls ──────────────────────────────────────────────────────────────
+  const $ = (id) => document.getElementById(id);
+  function syncButtons() {
+    $("btn-arrive").disabled = busy || arrived || looping;
+    $("btn-loop").disabled = busy || reduce;
+    $("btn-loop").setAttribute("aria-pressed", String(looping));
+    $("btn-loop").textContent = looping ? "止める" : "歩き続ける";
+    $("btn-reset").disabled = busy;
+  }
+  $("btn-arrive").addEventListener("click", () => { if (soundOn) audio(); arrive(); });
+  $("btn-loop").addEventListener("click", () => { if (soundOn) audio(); toggleLoop(); });
+  $("btn-reset").addEventListener("click", () => reset(false));
+  $("btn-sound").addEventListener("click", () => {
+    soundOn = !soundOn;
+    if (soundOn) { try { audio(); } catch { soundOn = false; } }
+    $("btn-sound").setAttribute("aria-pressed", String(soundOn));
+    $("btn-sound").textContent = soundOn ? "音：オン" : "音：オフ";
+    if (soundOn) pop();
+  });
+  $("btn-old").addEventListener("click", () => {
+    const b = $("old-box"); b.classList.remove("play"); void b.offsetWidth; b.classList.add("play");
+  });
+  if (reduce) $("motion-note").hidden = false;
+  syncButtons();
+})();
+</script>
+
+</body></html>

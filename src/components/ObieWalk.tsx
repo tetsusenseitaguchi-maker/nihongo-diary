@@ -2,7 +2,7 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { Card } from "@/components/ui";
 import { Furigana } from "@/components/Furigana";
-import { ObieSprite } from "@/components/ObieSprite";
+import { ObieRig, RIG_CENTRE_X, RIG_FEET_Y, RIG_SCALE, RIG_VIEW } from "@/components/ObieRig";
 import { WalkArrival } from "@/components/WalkArrival";
 import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
 import { planWalk, seasonOf, type Destination, type Season, type WalkStep } from "@/lib/walk";
@@ -31,9 +31,9 @@ import { walkArtFor } from "@/lib/walk-art";
  * the scroll position after the page has painted.
  *
  * ── Motion ────────────────────────────────────────────────────────────────
- * Obie's existing one-shot walk (obie-walk-burst), and once a day, when the
- * count has gone up, the newest footprint fading in while Obie steps one STEP
- * forward — see WalkArrival. No loop, no smooth scrolling.
+ * At rest Obie stands, blinks and slowly sways his tail (see ObieRig). Once a
+ * day, when the count has gone up, he walks one STEP forward, the newest
+ * footprint is stamped, and he hops — see WalkArrival. No smooth scrolling.
  */
 
 const H = 120; // scene height
@@ -54,13 +54,14 @@ const STEP = 22;
 const ZIGZAG = 5;
 const MARK_W = 64; // a destination reached, inside the past
 /**
- * Obie's slot is narrower than his 56px sprite: the drawing has ~9px of
- * transparent margin on each side (45/288 of the frame), so the slot holds
- * what is drawn and the margins overhang harmlessly.
+ * Obie's slot holds his legs. Drawn side-on he is ~66px from tail to nose, so
+ * the tail overhangs the last footprints and the head the road ahead, both
+ * well above the road. His body's centre sits on the slot's centre.
  */
 const OBIE_W = 44;
-const OBIE_SIZE = 56;
-const OBIE_MARGIN = 9; // transparent px around the drawing at 56px, incl. under the feet
+const OBIE_LEFT = OBIE_W / 2 - (RIG_CENTRE_X - RIG_VIEW.x) * RIG_SCALE;
+/** Px from his paws down to the bottom of his box, so the drawn paws land on the road's middle. */
+const OBIE_UNDER_FEET = (RIG_VIEW.y + RIG_VIEW.h - RIG_FEET_Y) * RIG_SCALE;
 /** Pale footprints ahead: one per diary still to write, up to MAX_GHOSTS. */
 const GHOST = 11;
 const MAX_GHOSTS = 5;
@@ -241,22 +242,20 @@ export async function ObieWalk({
             );
           })}
 
-          {/* Obie, at the front. The drawing faces left and the road runs
-              right, so the wrapper mirrors him; the walk itself only moves
-              background-position, which the mirror does not touch. */}
+          {/* Obie, at the front, facing the way the road runs. */}
           <div className="relative shrink-0" style={{ width: OBIE_W, height: H }}>
             <div
               aria-hidden
               className={`absolute ${plan.legs.length === 0 ? "rounded-l-full" : ""}`}
               style={{ left: 0, right: 0, bottom: ROAD_BOTTOM, height: ROAD_H, background: SEASON_TINT[seasonOf(todayStr)] }}
             />
-            {/* Feet on the middle of the road: the sprite's own bottom margin is
-                subtracted so it is the drawn paws that land, not the image box. */}
+            {/* Feet on the middle of the road. z-10: his head overhangs the
+                road ahead, which comes later in the DOM. */}
             <span
-              className="walk-obie absolute -scale-x-100"
-              style={{ left: (OBIE_W - OBIE_SIZE) / 2, bottom: ROAD_BOTTOM + ROAD_H / 2 - OBIE_MARGIN }}
+              className="walk-obie absolute z-10 block"
+              style={{ left: OBIE_LEFT, bottom: ROAD_BOTTOM + ROAD_H / 2 - OBIE_UNDER_FEET }}
             >
-              <ObieSprite art="walking" frames={2} motion="obie-walk-burst" className="h-14 w-14" />
+              <ObieRig className="block" />
             </span>
           </div>
 

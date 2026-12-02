@@ -696,10 +696,10 @@ ruby rt {
 }
 
 /* ── Obie's walk — see src/components/ObieWalk.tsx ──────────────────────────
-   Nothing here moves. The only motion on the walk is Obie's own one-shot
-   .obie-walk-burst above, which already has its reduced-motion rule. Do not
-   add a loop here: the global reduced-motion guard only shortens durations,
-   so an infinite animation keeps running, just too fast to see.
+   The road holds still. What moves is Obie (ObieRig — see "Obie's rig" below)
+   and, on an arrival, the newest footprint. Every animation here has its own
+   reduced-motion rule: the global guard only shortens durations, so a loop
+   left to it keeps running, just too fast to see.
 
    Season tints are for the road under each diary's footprint, by diary_date.
 
@@ -748,22 +748,18 @@ ruby rt {
 }
 
 /* ── The arrival: a new diary since the last visit — see WalkArrival.tsx ──────
-   WalkArrival sets data-walk-arrive on the walk at most once a day. Two things
-   move, both for 1.2s whatever the count: the newest footprint fades in, and
-   Obie steps forward one footprint's width (22px, STEP in ObieWalk.tsx). The
-   road, the seasons and the destinations hold still — including on the day a
-   destination is reached. Obie's legs are his existing 1.2s walk-burst, which
-   runs on mount, so the stride and the step end together.
-
-   `translate`, not `transform`: the Obie wrapper is mirrored with Tailwind's
-   -scale-x-100, and a transform would be applied inside that mirror and move
-   him backwards. The individual property sits outside it.
+   WalkArrival sets data-walk-arrive on the walk at most once a day. Then, about
+   2s in all whatever the count: Obie walks forward one footprint's width (22px,
+   STEP in ObieWalk.tsx) over 960ms, the newest footprint is stamped at 500ms,
+   and at 1100ms he hops with a fast happy tail. The road, the seasons and the
+   destinations hold still — including on the day a destination is reached.
 
    `both` so the first frame is the starting position — the attribute lands
    before the browser paints, and nothing should flash in its finished place. */
 @keyframes walk-paw-arrive {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+  0%   { opacity: 0; transform: scale(1.6); }
+  60%  { opacity: 1; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes walk-obie-arrive {
@@ -772,19 +768,100 @@ ruby rt {
 }
 
 [data-walk-arrive] .walk-paw-newest {
-  animation: walk-paw-arrive 1200ms ease-out both;
+  animation: walk-paw-arrive 380ms cubic-bezier(0.2, 0.8, 0.3, 1) 500ms both;
 }
 
 [data-walk-arrive] .walk-obie {
-  animation: walk-obie-arrive 1200ms ease-in-out both;
+  animation: walk-obie-arrive 960ms cubic-bezier(0.35, 0.1, 0.45, 1) both;
+}
+
+/* ── Obie's rig — see src/components/ObieRig.tsx ──────────────────────────────
+   Each part has its pivot set inline in scene units, which needs view-box.
+
+   At rest: a blink every few seconds and a slow tail sway.
+
+   Arriving: two strides of 480ms, matching the 960ms move above. Each leg
+   keyframe starts and ends at 0deg, so he sets off from standing and stops
+   standing with no snap. The diagonal pairs (a, b) are half a stride apart;
+   a starts with its foot planted, sweeping back as the ground passes, b starts
+   swinging forward with its foot lifted. Body bob, head nod, ear flop (a beat
+   behind the head) and tail run at the step rate, 240ms. Then the hop, with
+   squash and stretch, and the tail wagging fast before it settles back into
+   its slow sway. */
+.obie-rig-leg, .obie-rig-bob, .obie-rig-head, .obie-rig-ear, .obie-rig-tail,
+.obie-rig-eye, .obie-rig-hopper, .obie-rig-shadow {
+  transform-box: view-box;
+}
+
+.obie-rig-eye { animation: obie-rig-blink 4.2s infinite; }
+.obie-rig-tail { animation: obie-rig-sway 2.6s ease-in-out infinite; }
+
+[data-walk-arrive] .obie-rig-leg-a { animation: obie-rig-leg-a 480ms linear 2; }
+[data-walk-arrive] .obie-rig-leg-b { animation: obie-rig-leg-b 480ms linear 2; }
+[data-walk-arrive] .obie-rig-bob { animation: obie-rig-bob 240ms ease-in-out 4; }
+[data-walk-arrive] .obie-rig-head { animation: obie-rig-nod 240ms ease-in-out 4; }
+[data-walk-arrive] .obie-rig-ear { animation: obie-rig-ear 240ms ease-in-out 40ms 4; }
+[data-walk-arrive] .obie-rig-shadow {
+  animation:
+    obie-rig-shadow 240ms ease-in-out 4,
+    obie-rig-shadow-hop 620ms cubic-bezier(0.3, 0.7, 0.3, 1) 1100ms;
+}
+[data-walk-arrive] .obie-rig-hopper { animation: obie-rig-hop 620ms cubic-bezier(0.3, 0.7, 0.3, 1) 1100ms both; }
+[data-walk-arrive] .obie-rig-tail {
+  animation:
+    obie-rig-wag 240ms ease-in-out 4,
+    obie-rig-wag 170ms ease-in-out 1100ms 5,
+    obie-rig-sway 2.6s ease-in-out 2s infinite;
+}
+
+@keyframes obie-rig-leg-a {
+  0%   { transform: rotate(0deg); }
+  25%  { transform: rotate(-14deg); }
+  50%  { transform: rotate(0deg) translateY(-5px); }
+  75%  { transform: rotate(14deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes obie-rig-leg-b {
+  0%   { transform: rotate(0deg); }
+  12%  { transform: rotate(7deg) translateY(-4px); }
+  25%  { transform: rotate(14deg); }
+  50%  { transform: rotate(0deg); }
+  75%  { transform: rotate(-14deg); }
+  100% { transform: rotate(0deg); }
+}
+@keyframes obie-rig-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.6px); } }
+@keyframes obie-rig-nod { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(1.6deg); } }
+@keyframes obie-rig-ear { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6deg); } }
+@keyframes obie-rig-wag { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-16deg); } 75% { transform: rotate(16deg); } }
+@keyframes obie-rig-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
+@keyframes obie-rig-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.1); } }
+@keyframes obie-rig-shadow { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.93); } }
+@keyframes obie-rig-shadow-hop { 0%, 100% { transform: scaleX(1); } 46% { transform: scaleX(0.75); } }
+@keyframes obie-rig-hop {
+  0%   { transform: none; }
+  18%  { transform: scale(1.07, 0.9); }
+  46%  { transform: translateY(-16px) scale(0.95, 1.06); }
+  74%  { transform: translateY(0) scale(1.08, 0.9); }
+  100% { transform: none; }
 }
 
 /* ⚠️ Written out, not left to the global guard: that one only shortens
-   durations. With motion reduced there is no arrival at all — the footprint is
-   simply there and Obie stands where he ends up. */
+   durations, and the blink and sway are infinite. With motion reduced there
+   is no arrival at all — the footprint is simply there and Obie stands where
+   he ends up — and at rest he holds still. */
 @media (prefers-reduced-motion: reduce) {
   [data-walk-arrive] .walk-paw-newest,
-  [data-walk-arrive] .walk-obie {
+  [data-walk-arrive] .walk-obie,
+  .obie-rig-eye,
+  .obie-rig-tail,
+  [data-walk-arrive] .obie-rig-leg-a,
+  [data-walk-arrive] .obie-rig-leg-b,
+  [data-walk-arrive] .obie-rig-bob,
+  [data-walk-arrive] .obie-rig-head,
+  [data-walk-arrive] .obie-rig-ear,
+  [data-walk-arrive] .obie-rig-shadow,
+  [data-walk-arrive] .obie-rig-hopper,
+  [data-walk-arrive] .obie-rig-tail {
     animation: none;
   }
 }
