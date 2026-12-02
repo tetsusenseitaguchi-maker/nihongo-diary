@@ -21,13 +21,14 @@ import type { CSSProperties } from "react";
  * makes him 56px tall from the top of his head to his paws.
  */
 
-const FUR = "#B5401F";
-const FUR_FAR = "#93321A";
-const FUR_HI = "#C9572F";
-const FUR_DEEP = "#8C2C14";
-const EAR = "#A6391B";
+/** Obie's palette, shared with ObieFront. */
+export const FUR = "#B5401F";
+export const FUR_FAR = "#93321A";
+export const FUR_HI = "#C9572F";
+export const FUR_DEEP = "#8C2C14";
+export const EAR = "#A6391B";
 const EAR_FAR = "#8A2F16";
-const LINE = "#4E2112";
+export const LINE = "#4E2112";
 
 /** The visible box, in scene units: tail tip to far ear, head top to shadow. */
 export const RIG_VIEW = { x: 40, y: 22, w: 144, h: 125 } as const;
@@ -38,13 +39,13 @@ export const RIG_FEET_Y = 141;
 export const RIG_CENTRE_X = 100;
 
 /** [cx, cy, r] for a circle, or [cx, cy, r, rx, ry] for an ellipse. */
-type Part = readonly [number, number, number, number?, number?];
+export type Part = readonly [number, number, number, number?, number?];
 
 /**
  * An ellipse ringed with small circles: a soft, scalloped, fluffy edge.
  * `rot` turns the ring so neighbouring puffs do not line up.
  */
-function fluff(cx: number, cy: number, rx: number, ry: number, n: number, r: number, rot = 0): Part[] {
+export function fluff(cx: number, cy: number, rx: number, ry: number, n: number, r: number, rot = 0): Part[] {
   const out: Part[] = [[cx, cy, Math.min(rx, ry) - 1, rx - 1, ry - 1]];
   for (let k = 0; k < n; k++) {
     const a = rot + (Math.PI * 2 * k) / n;
@@ -70,7 +71,7 @@ function Shape({ part, fill, grow }: { part: Part; fill: string; grow: number })
  * A union of circles with one outline round the outside: every outline shape
  * first, then every fill shape on top, so inner seams never show.
  */
-function Blob({ parts, fill, w = 2 }: { parts: Part[]; fill: string; w?: number }) {
+export function Blob({ parts, fill, w = 2 }: { parts: Part[]; fill: string; w?: number }) {
   return (
     <g>
       {parts.map((p, i) => (
@@ -83,7 +84,7 @@ function Blob({ parts, fill, w = 2 }: { parts: Part[]; fill: string; w?: number 
   );
 }
 
-function Curls({ at, color = FUR_DEEP }: { at: [number, number][]; color?: string }) {
+export function Curls({ at, color = FUR_DEEP }: { at: [number, number][]; color?: string }) {
   return (
     <>
       {at.map(([x, y]) => (
@@ -101,17 +102,17 @@ function Curls({ at, color = FUR_DEEP }: { at: [number, number][]; color?: strin
   );
 }
 
-function Glow({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry: number }) {
+export function Glow({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry: number }) {
   return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={FUR_HI} opacity={0.55} />;
 }
 
 /** A pivot in scene units. transform-box: view-box is set in globals.css. */
-const pivot = (x: number, y: number): CSSProperties => ({ transformOrigin: `${x}px ${y}px` });
+export const pivot = (x: number, y: number): CSSProperties => ({ transformOrigin: `${x}px ${y}px` });
 
 /** A short, chunky leg: two fluffy puffs and a round paw. a / b are the two diagonal pairs. */
-function Leg({ x, pair, fill }: { x: number; pair: "a" | "b"; fill: string }) {
+function Leg({ x, pair, fill, extra = "" }: { x: number; pair: "a" | "b"; fill: string; extra?: string }) {
   return (
-    <g className={`obie-rig-leg obie-rig-leg-${pair}`} style={pivot(x, 110)}>
+    <g className={`obie-rig-leg obie-rig-leg-${pair} ${extra}`} style={pivot(x, 110)}>
       <Blob parts={[[x, 114, 10], [x, 124, 9.5], ...fluff(x + 1.5, 133.5, 10.5, 7.5, 6, 4)]} fill={fill} />
     </g>
   );
@@ -129,6 +130,8 @@ export function ObieRig({ className = "", style }: { className?: string; style?:
       width={Math.round(w * RIG_SCALE)}
       height={Math.round(h * RIG_SCALE)}
       viewBox={`${x} ${y} ${w} ${h}`}
+      // When a caller sizes him into a square box (the dashboard), paws stay on the bottom edge.
+      preserveAspectRatio="xMidYMax meet"
     >
       <ellipse className="obie-rig-shadow" cx={100} cy={143} rx={36} ry={4} fill={LINE} opacity={0.14} style={pivot(100, 143)} />
       <g className="obie-rig-hopper" style={pivot(100, 142)}>
@@ -148,7 +151,7 @@ export function ObieRig({ className = "", style }: { className?: string; style?:
 
         {/* Near legs, in front of the body. */}
         <Leg x={86} pair="b" fill={FUR} />
-        <Leg x={122} pair="a" fill={FUR} />
+        <Leg x={122} pair="a" fill={FUR} extra="obie-rig-leg-front" />
 
         <g className="obie-rig-bob">
           <g className="obie-rig-head" style={pivot(130, 84)}>
