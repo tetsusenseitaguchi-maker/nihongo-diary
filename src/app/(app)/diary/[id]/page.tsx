@@ -30,6 +30,7 @@ import { buildMiniLessonFromAI } from "@/lib/lessons";
 import { getTimezoneFromCookie } from "@/lib/tz-server";
 import { todayInTZ } from "@/lib/date-tz";
 import { SavedArrival } from "@/components/SavedArrival";
+import { currentStreak } from "@/lib/streak";
 
 export const dynamic = "force-dynamic";
 
@@ -249,9 +250,23 @@ export default async function DiaryDetailPage({
     authorProfile?.display_name || authorProfile?.username || "Learner";
   const authorInitials = authorName.slice(0, 2).toUpperCase();
 
+  // Just saved here ("just save" / "ask the community"): the streak for the
+  // badge, by the shared currentStreak — read-only, the same function and
+  // the same 400-day window as the sidebar. Only on that one view.
+  let savedStreak = 0;
+  if (isOwner && justSaved) {
+    const cutoff = new Date(Date.now() - 400 * 86_400_000).toISOString().slice(0, 10);
+    const { data: dateRows } = await supabase
+      .from("diary_entries")
+      .select("diary_date")
+      .eq("user_id", user.id)
+      .gte("diary_date", cutoff);
+    savedStreak = currentStreak((dateRows ?? []).map((r) => r.diary_date as string), todayInTZ(tz));
+  }
+
   return (
     <div className="space-y-6">
-      {isOwner && justSaved && <SavedArrival />}
+      {isOwner && justSaved && <SavedArrival streak={savedStreak} />}
       {/* Back navigation */}
       {isOwner ? (
         <Link
