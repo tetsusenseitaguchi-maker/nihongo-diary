@@ -1,0 +1,82 @@
+import { stripRubyText } from "@/lib/furigana";
+import type { MistakeItem } from "@/lib/types";
+
+/**
+ * Picks Obie's quiz questions (see ObieQuiz) from words and past corrections.
+ * Pure: no I/O, so it can be tested on its own. Random order each call.
+ */
+
+export const QUIZ_COUNT = 3;
+
+export type Question =
+  | { key: string; kind: "meaning"; word: string; choices: string[]; answer: number; note: string }
+  | { key: string; kind: "reading"; word: string; choices: string[]; answer: number; note: string }
+  | { key: string; kind: "natural"; choices: string[]; answer: number; note: string };
+
+function shuffle<T>(xs: T[]): T[] {
+  const a = [...xs];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Four choices: the right one and three others, shuffled. Null if there are not three others. */
+function fourWay(right: string, pool: string[]): { choices: string[]; answer: number } | null {
+  const others = shuffle([...new Set(pool.filter((p) => p && p !== right))]).slice(0, 3);
+  if (others.length < 3) return null;
+  const choices = shuffle([right, ...others]);
+  return { choices, answer: choices.indexOf(right) };
+}
+
+const HAS_KANJI = /[一-鿿々]/;
+
+export interface QuizWord {
+  word: string;
+  reading: string;
+  meaning: string;
+}
+
+export function buildQuestions(words: QuizWord[], mistakes: MistakeItem[], recent: Set<string>): Question[] {
+  const meanings = words.map((w) => w.meaning);
+  const readings = words.map((w) => w.reading);
+  const candidates: Question[] = [];
+
+  for (const w of words) {
+    const m = fourWay(w.meaning, meanings);
+    if (m) candidates.push({ key: `m:${w.word}`, kind: "meaning", word: w.word, ...m, note: `${w.word}（${w.reading}）= ${w.meaning}` });
+    if (HAS_KANJI.test(w.word) && w.reading) {
+      const r = fourWay(w.reading, readings);
+      if (r) candidates.push({ key: `r:${w.word}`, kind: "reading", word: w.word, ...r, note: `${w.word} = ${w.reading}` });
+    }
+  }
+  for (const mk of mistakes) {
+    const before = stripRubyText(mk.before ?? "").trim();
+    const after = stripRubyText(mk.after ?? "").trim();
+    if (!before || !after || before === after || after.length > 40) continue;
+    const choices = shuffle([mk.after, mk.before]);
+    candidates.push({ key: `n:${after}`, kind: "natural", choices, answer: choices.indexOf(mk.after), note: String(mk.note ?? "") });
+  }
+
+  // Not asked recently; one question per word; a mix of kinds where possible.
+  const fresh = shuffle(candidates.filter((q) => !recent.has(q.key)));
+  const pool = fresh.length >= QUIZ_COUNT ? fresh : shuffle(candidates);
+  const picked: Question[] = [];
+  const usedWords = new Set<string>();
+  const kinds = ["natural", "meaning", "reading"] as const;
+  for (let pass = 0; pass < 2 && picked.length < QUIZ_COUNT; pass++) {
+    for (const kind of kinds) {
+      if (picked.length >= QUIZ_COUNT) break;
+      const q = pool.find(
+        (c) => c.kind === kind && !picked.includes(c) && !("word" in c && usedWords.has(c.word)),
+      );
+      if (q) {
+        picked.push(q);
+        if ("word" in q) usedWords.add(q.word);
+      }
+    }
+  }
+  return picked;
+}
+

@@ -1346,3 +1346,18 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @media (prefers-reduced-motion: reduce) {
   .nav-hop, .bell-ring, .badge-pop, .goal-dot-in, .cal-stamp, .stat-rise { animation: none; }
 }
+
+/* ── Obie's quiz — see src/components/ObieQuiz.tsx ───────────────────────────
+   The card rises in; each question flips in; a right answer pops green, a
+   wrong one shakes; the feedback line rises. Obie cheers or tilts his head
+   (the dashboard's acts). Off under reduced motion. */
+.quiz-card-in { animation: quiz-card-in 420ms cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.quiz-q-in { animation: stat-rise 320ms cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.quiz-ok { border-color: var(--color-moss) !important; background: var(--color-mint); animation: chip-pop 380ms cubic-bezier(0.3, 0.7, 0.3, 1); }
+.quiz-ng { border-color: var(--color-apricot) !important; background: color-mix(in srgb, var(--color-apricot) 14%, transparent); animation: quiz-shake 380ms ease-in-out; }
+.quiz-feedback { animation: stat-rise 280ms ease-out both; }
+@keyframes quiz-card-in { 0% { transform: translateY(16px) scale(0.97); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes quiz-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@media (prefers-reduced-motion: reduce) {
+  .quiz-card-in, .quiz-q-in, .quiz-ok, .quiz-ng, .quiz-feedback { animation: none; }
+}

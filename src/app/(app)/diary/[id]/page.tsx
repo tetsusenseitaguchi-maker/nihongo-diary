@@ -266,7 +266,7 @@ export default async function DiaryDetailPage({
 
   return (
     <div className="space-y-6">
-      {isOwner && justSaved && <SavedArrival streak={savedStreak} />}
+      {isOwner && justSaved && <SavedArrival streak={savedStreak} diaryId={id} />}
       {/* Back navigation */}
       {isOwner ? (
         <Link

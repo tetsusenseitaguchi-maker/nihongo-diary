@@ -22,6 +22,7 @@ import { TrainDiagram } from "@/components/TrainDiagram";
 import { HintsSection } from "@/components/HintsSection";
 import { SavedWordsRow, type SavedWord } from "@/components/SavedWordsRow";
 import { SaveCelebration } from "@/components/SaveCelebration";
+import { ObieQuiz } from "@/components/ObieQuiz";
 import { WordLookup } from "@/components/WordLookup";
 import { setDraftInProgress } from "@/lib/push-tap";
 import { DictationLink } from "@/components/DictationLink";
@@ -2006,6 +2007,11 @@ export default function WritePage() {
             {savedEntryId && hasDictation(result.natural) && (
               <DictationLink diaryId={savedEntryId} />
             )}
+
+            {/* Obie's quiz: a few quick questions from earlier diaries and the
+                vocabulary book, once this diary is stored. Renders nothing
+                when there is nothing to ask. */}
+            {savedEntryId && <ObieQuiz key={savedEntryId} excludeDiaryId={savedEntryId} />}
 
             {/* Revise & recheck — rewrite the diary and get lightweight diff feedback */}
             <div className="rounded-[var(--radius-card)] border border-line bg-paper p-6 shadow-card">
