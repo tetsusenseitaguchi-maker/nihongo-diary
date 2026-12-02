@@ -2,15 +2,28 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Card, Badge } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { DeleteDiaryButton } from "@/components/DeleteDiaryButton";
 import { DictationLink } from "@/components/DictationLink";
 import { hasDictation } from "@/lib/dictation";
 import { TagChips } from "@/components/TagChips";
-import { formatLong } from "@/lib/dates";
-import { useT } from "@/contexts/locale";
+import { useLocale, useT } from "@/contexts/locale";
 import type { ReactNode } from "react";
+
+/** Entries in order, split into runs of the same month ("YYYY-MM"). */
+function groupByMonth<T extends { diary_date: string }>(rows: T[]): [string, T[]][] {
+  const out: [string, T[]][] = [];
+  for (const r of rows) {
+    const k = r.diary_date.slice(0, 7);
+    if (out.length && out[out.length - 1][0] === k) out[out.length - 1][1].push(r);
+    else out.push([k, [r]]);
+  }
+  return out;
+}
+
+function monthTitle(monthKey: string, locale: string): string {
+  return new Date(`${monthKey}-01T00:00:00Z`).toLocaleDateString(locale, { year: "numeric", month: "long", timeZone: "UTC" });
+}
 
 function AttachmentDot({ icon }: { icon: ReactNode }) {
   return (
@@ -39,6 +52,7 @@ export function DiaryHistoryList({ initialEntries }: { initialEntries: Entry[] }
   const [entries, setEntries] = useState<Entry[]>(initialEntries);
   const [filterTag, setFilterTag] = useState<string | null>(null);
   const t = useT();
+  const { locale } = useLocale();
 
   const allTags = Array.from(new Set(entries.flatMap((e) => e.tags ?? [])));
   const displayed = filterTag
@@ -50,7 +64,7 @@ export function DiaryHistoryList({ initialEntries }: { initialEntries: Entry[] }
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {/* Tag filter bar */}
       {allTags.length > 0 && (
         <div className="flex flex-wrap gap-1.5 pb-1">
@@ -84,69 +98,72 @@ export function DiaryHistoryList({ initialEntries }: { initialEntries: Entry[] }
           #{filterTag} のタグが付いた日記はありません。
         </p>
       )}
-      {displayed.map((entry) => (
-        <Card key={entry.id} className="flex items-center gap-5 p-5 transition-shadow hover:shadow-lift">
-          {/* Clickable area → diary detail */}
-          <Link href={`/diary/${entry.id}`} className="group flex min-w-0 flex-1 items-center gap-5">
-            <div className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-mint">
-              <span className="font-jp text-xl font-bold text-pine">
-                {new Date(entry.diary_date + "T00:00:00").getDate()}
-              </span>
-              <span className="text-[10px] font-semibold uppercase text-muted">
-                {new Date(entry.diary_date + "T00:00:00").toLocaleDateString("en-US", { month: "short" })}
-              </span>
-            </div>
-            <div className="min-w-0 flex-1">
-              {entry.title && (
-                <p className="mb-0.5 truncate text-[13px] font-bold text-pine group-hover:text-moss-600">
-                  {entry.title}
-                </p>
-              )}
-              <p className={`mb-1 truncate font-jp text-[15px] group-hover:text-pine ${entry.title ? "text-ink/60" : "text-ink"}`}>
-                {entry.original_text}
-              </p>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs text-muted">{formatLong(entry.diary_date)}</span>
-                {entry.level && <Badge tone="sand">{entry.level}</Badge>}
-                {entry.correction_style && <Badge tone="moss">{entry.correction_style}</Badge>}
-                {entry.seeking_peer_correction ? (
-                  <span className="rounded-full border border-moss/40 bg-mint/40 px-2 py-0.5 text-[10px] font-medium text-pine">
-                    {t("diary.seekingCorrection")}
-                  </span>
-                ) : entry.corrected_japanese == null ? (
-                  <span className="rounded-full border border-line bg-paper/80 px-2 py-0.5 text-[10px] font-medium text-muted">
-                    {t("diary.noCorrectionYet")}
-                  </span>
-                ) : null}
-                {entry.image_path && <AttachmentDot icon={<Icon.camera className="h-2.5 w-2.5" />} />}
-                {entry.audio_path && <AttachmentDot icon={<Icon.mic className="h-2.5 w-2.5" />} />}
-              </div>
-              {(entry.tags ?? []).length > 0 && (
-                <div className="mt-1">
-                  <TagChips tags={entry.tags ?? []} />
-                </div>
-              )}
-            </div>
-            <Icon.arrow className="h-5 w-5 shrink-0 text-moss-600 transition-transform group-hover:translate-x-1" />
-          </Link>
+      {/* Grouped by month, each month one list: date, the diary, its status
+          on the right — the same row as "recent diaries" on the home screen. */}
+      {groupByMonth(displayed).map(([monthKey, rows]) => (
+        <section key={monthKey} aria-label={monthTitle(monthKey, locale)}>
+          <h2 className="mb-1 px-1 pt-2 font-serif text-base font-bold text-pine">{monthTitle(monthKey, locale)}</h2>
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-paper">
+            {rows.map((entry) => {
+              const d = new Date(entry.diary_date + "T00:00:00Z");
+              return (
+                <li key={entry.id} className="flex items-center gap-2 pr-2">
+                  <Link href={`/diary/${entry.id}`} className="group flex min-w-0 flex-1 items-center gap-4 py-3 pl-4">
+                    <span className="w-10 shrink-0 text-center leading-tight">
+                      <span className="block font-serif text-xl font-bold text-pine">{d.getUTCDate()}</span>
+                      <span className="text-[11px] text-muted">{d.toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" })}</span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      {entry.title && (
+                        <span className="block truncate text-sm font-bold text-pine group-hover:underline">{entry.title}</span>
+                      )}
+                      <span className={`block truncate font-jp text-[15px] ${entry.title ? "text-ink/70" : "text-ink"} group-hover:text-pine`}>
+                        {entry.original_text}
+                      </span>
+                      <span className="mt-1 flex flex-wrap items-center gap-1.5">
+                        {entry.seeking_peer_correction ? (
+                          <span className="rounded-full bg-apricot/15 px-2 py-0.5 text-[11px] font-bold text-ink/80">
+                            {t("diary.seekingCorrection")}
+                          </span>
+                        ) : entry.corrected_japanese == null ? (
+                          <span className="rounded-full bg-sand px-2 py-0.5 text-[11px] font-semibold text-ink/75">
+                            {t("dashboard.today.saved")}
+                          </span>
+                        ) : (
+                          <span className="rounded-full bg-mint px-2 py-0.5 text-[11px] font-bold text-pine">
+                            {t("dashboard.today.corrected")}
+                          </span>
+                        )}
+                        {entry.level && <span className="text-[11px] text-muted">{entry.level}</span>}
+                        {entry.image_path && <AttachmentDot icon={<Icon.camera className="h-2.5 w-2.5" />} />}
+                        {entry.audio_path && <AttachmentDot icon={<Icon.mic className="h-2.5 w-2.5" />} />}
+                        {(entry.tags ?? []).length > 0 && <TagChips tags={entry.tags ?? []} />}
+                      </span>
+                    </span>
+                  </Link>
 
-          {/* Outside the Link, and for the same reason it is: an <a> cannot
-              contain another <a>. This is the "come back to it later" way in —
-              a diary is worth dictating once it is no longer fresh. */}
-          {hasDictation(entry.natural_japanese) && (
-            <div className="shrink-0">
-              <DictationLink diaryId={entry.id} variant="row" />
-            </div>
-          )}
+                  {/* Outside the Link, and for the same reason it is: an <a>
+                      cannot contain another <a>. The "come back to it later"
+                      way into dictation. */}
+                  {hasDictation(entry.natural_japanese) && (
+                    <div className="shrink-0">
+                      <DictationLink diaryId={entry.id} variant="row" />
+                    </div>
+                  )}
 
-          {/* Delete button — outside the Link so clicks don't navigate */}
-          <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
-            <DeleteDiaryButton
-              diaryId={entry.id}
-              onDeleted={() => setEntries((prev) => prev.filter((e) => e.id !== entry.id))}
-            />
-          </div>
-        </Card>
+                  {/* Delete — outside the Link so clicks don't navigate */}
+                  <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
+                    <DeleteDiaryButton
+                      iconOnly
+                      diaryId={entry.id}
+                      onDeleted={() => setEntries((prev) => prev.filter((e) => e.id !== entry.id))}
+                    />
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       ))}
     </div>
   );

@@ -82,7 +82,8 @@ export function HistoryWithTabs({
           </p>
         </div>
         {tab === "diary" && (
-          <LinkButton href="/write">
+          // Small and secondary: the ✏️ in the bottom nav is the main way in.
+          <LinkButton href="/write" variant="secondary" size="sm">
             <Icon.pen className="h-4 w-4" /> {t("history.writeDiary")}
           </LinkButton>
         )}

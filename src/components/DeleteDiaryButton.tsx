@@ -10,7 +10,7 @@ interface Props {
   onDeleted?: () => void;
 }
 
-export function DeleteDiaryButton({ diaryId, redirectAfter = false, onDeleted }: Props) {
+export function DeleteDiaryButton({ diaryId, redirectAfter = false, onDeleted, iconOnly = false }: Props & { iconOnly?: boolean }) {
   const [showConfirm, setShowConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -46,13 +46,17 @@ export function DeleteDiaryButton({ diaryId, redirectAfter = false, onDeleted }:
       <button
         type="button"
         onClick={() => { setError(null); setShowConfirm(true); }}
-        className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink/60 transition-colors hover:border-apricot/50 hover:text-apricot"
+        className={
+          iconOnly
+            ? "grid h-10 w-10 place-items-center rounded-full text-ink/45 transition-colors hover:bg-apricot/10 hover:text-apricot"
+            : "inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink/60 transition-colors hover:border-apricot/50 hover:text-apricot"
+        }
         aria-label={t("delete.aria")}
       >
         <svg className="h-3.5 w-3.5" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
           <path d="M2 4h12M5 4V2h6v2M6 7v5M10 7v5M3 4l1 9a1 1 0 001 1h6a1 1 0 001-1l1-9" />
         </svg>
-        {t("delete.button")}
+        {!iconOnly && t("delete.button")}
       </button>
 
       {/* Error (shown outside modal, e.g. after modal closes on error) */}
