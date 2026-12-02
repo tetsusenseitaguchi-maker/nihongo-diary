@@ -11,6 +11,7 @@ import { activityMessage, relativeTime, type ActivityRow } from "@/lib/activity"
 import { countryFlag } from "@/lib/countryFlag";
 import { ObieSleeping } from "@/components/ObieSleeping";
 import { StreakFlame } from "@/components/StreakFlame";
+import { diaryHeadline } from "@/lib/diary-headline";
 import { useT } from "@/contexts/locale";
 
 export type FeedItem = {
@@ -47,6 +48,7 @@ export type FeedItem = {
 /** Exported so the Discovery timeline renders the identical card. */
 export function FeedCard({ item }: { item: FeedItem }) {
   const t = useT();
+  const [open, setOpen] = useState(false);
   const isDiary =
     item.activityType === "wrote_diary" || item.activityType === "shared_diary";
   const isPublicDiary = isDiary && item.diaryIsPublic && !!item.diaryEntryId;
@@ -116,17 +118,46 @@ export function FeedCard({ item }: { item: FeedItem }) {
 
         {!isDiary && <p className="mt-2 text-sm text-ink/75">{activityMessage(activityRow)}</p>}
 
-        {/* Public diary: the diary itself, straight on the card. The whole
-            block opens it. */}
+        {/* Public diary: just its headline — the title, or the first
+            sentence. Tapping it opens the text below, with the way into the
+            diary; a wall of someone else's Japanese is too much at a glance,
+            above all for a beginner. */}
         {isPublicDiary && (item.diaryTitle || item.diarySnippet) && (
-          <Link href={`/diary/${item.diaryEntryId}`} className="group mt-3 block">
-            {item.diaryTitle && (
-              <p className="font-serif text-base font-bold text-pine group-hover:underline">{item.diaryTitle}</p>
-            )}
-            {item.diarySnippet && (
-              <p className="mt-1 font-jp text-[15px] leading-relaxed text-ink line-clamp-3">
-                {item.diarySnippet}
-              </p>
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              className="group flex w-full items-start gap-2 text-left"
+            >
+              <span className="min-w-0 flex-1 font-serif text-base font-bold leading-snug text-pine group-hover:underline">
+                {diaryHeadline(item.diaryTitle, item.diarySnippet)}
+              </span>
+              <svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className={`mt-1 h-4 w-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </button>
+            {open && (
+              <div className="quiz-q-in mt-1.5">
+                {item.diarySnippet && (
+                  <p className="font-jp text-[15px] leading-relaxed text-ink line-clamp-4">{item.diarySnippet}</p>
+                )}
+                <Link
+                  href={`/diary/${item.diaryEntryId}`}
+                  className="mt-1.5 inline-block text-sm font-semibold text-moss-600 hover:text-pine"
+                >
+                  {t("feed.readDiary")}
+                </Link>
+              </div>
             )}
             {(item.diaryTags.length > 0 || item.seekingPeerCorrection || !item.hasCorrectionResult) && (
               <div className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -142,7 +173,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
                 {item.diaryTags.length > 0 && <TagChips tags={item.diaryTags} />}
               </div>
             )}
-          </Link>
+          </div>
         )}
       </div>
 

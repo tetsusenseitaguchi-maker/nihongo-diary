@@ -22,6 +22,8 @@ import { WeeklyGoalCard, type WeekDay } from "@/components/WeeklyGoalCard";
 import { DashboardQuizButton } from "@/components/DashboardQuizButton";
 import { promptForDate } from "@/lib/writing-prompts";
 import { countryFlag } from "@/lib/countryFlag";
+import { diaryHeadline } from "@/lib/diary-headline";
+import { TodayDiaryToggle } from "@/components/TodayDiaryToggle";
 import { DailyRecapOverlay } from "@/components/DailyRecapOverlay";
 
 export const dynamic = "force-dynamic";
@@ -87,12 +89,14 @@ export default async function DashboardPage() {
       // natural_japanese is appended, never in place of anything: one absent
       // column errors the whole query, and that is how every user once became
       // Free. It feeds hasDictation() for the audio announcement's "try it".
+      // title is appended the same way: the headline the home screen shows in
+      // place of the full text (the history page selects it too).
       //
       // ⚠️ No .limit(), and Obie's walk depends on that: it draws one footprint
       // per row returned, so a limit here would stop the road at that number.
       // Give the walk its own count before ever adding one.
       .select(
-        "id, diary_date, original_text, corrected_japanese, english_explanation, level, correction_style, natural_japanese",
+        "id, diary_date, original_text, corrected_japanese, english_explanation, level, correction_style, natural_japanese, title",
       )
       .eq("user_id", user.id)
       .order("diary_date", { ascending: false })
@@ -291,7 +295,7 @@ export default async function DashboardPage() {
   if (followIds.length > 0) {
     const { data: posts } = await supabase
       .from("diary_entries")
-      .select("id, user_id, original_text")
+      .select("id, user_id, original_text, title")
       .in("user_id", followIds)
       .eq("is_public", true)
       .order("created_at", { ascending: false })
@@ -306,7 +310,7 @@ export default async function DashboardPage() {
       const name = (a?.display_name || a?.username || "Learner") as string;
       return {
         id: p.id as string,
-        text: (p.original_text as string) ?? "",
+        text: diaryHeadline(p.title as string | null, p.original_text as string | null),
         name,
         initials: name.slice(0, 2).toUpperCase(),
         flag: countryFlag(a?.country as string | null),
@@ -369,7 +373,10 @@ export default async function DashboardPage() {
                 {stats.today.level && <span className="text-xs text-muted">{stats.today.level}</span>}
               </div>
               <div className="mt-3 flex items-end gap-3">
-                <p className="genkou-lines min-w-0 flex-1 font-jp text-[15px] text-ink line-clamp-4">{stats.today.original_text}</p>
+                <TodayDiaryToggle
+                  headline={diaryHeadline(stats.today.title, stats.today.original_text)}
+                  text={stats.today.original_text}
+                />
                 <DashboardObie mood={obie} todayStr={todayStr} />
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
@@ -470,7 +477,7 @@ export default async function DashboardPage() {
                             {d.toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" })}
                           </span>
                         </span>
-                        <span className="min-w-0 flex-1 truncate font-jp text-sm text-ink group-hover:text-pine">{e.original_text}</span>
+                        <span className="min-w-0 flex-1 truncate font-jp text-sm text-ink group-hover:text-pine">{diaryHeadline(e.title, e.original_text)}</span>
                         <span
                           className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                             e.corrected_japanese ? "bg-mint text-pine" : "bg-sand text-ink/80"
