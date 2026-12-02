@@ -11,6 +11,7 @@ import { ManageSubscriptionButton } from "@/components/ManageSubscriptionButton"
 import { DeleteAccountButton } from "@/components/DeleteAccountButton";
 import { DiscoveryOptOutToggle } from "@/components/DiscoveryOptOutToggle";
 import { DailyReviewPushToggle } from "@/components/DailyReviewPushToggle";
+import { SoundEffectsToggle } from "@/components/SoundEffectsToggle";
 import { WebPushToggle } from "@/components/WebPushToggle";
 import { RestorePurchasesButton } from "@/components/RestorePurchasesButton";
 import { computeStats, type DiaryRow } from "@/lib/diary";
@@ -185,6 +186,15 @@ export default async function ProfilePage() {
           {t("profile.language.desc")}
         </p>
         <LanguageSelector initialLanguage={profile?.preferred_language ?? "en"} />
+      </Card>
+
+      {/* Sound effects — per device, stored in the browser (see lib/sfx.ts).
+          Next to language because both are about how the app feels on this
+          screen, not about other people or messages. */}
+      <Card className="p-6">
+        <h2 className="mb-1 font-serif text-lg font-bold text-pine">🔈 {t("profile.sound.heading")}</h2>
+        <p className="mb-3 text-sm text-muted">{t("profile.sound.desc")}</p>
+        <SoundEffectsToggle />
       </Card>
 
       {/* Privacy settings */}

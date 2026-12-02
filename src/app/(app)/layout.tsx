@@ -15,6 +15,7 @@ import { ObieNotificationSyncer } from "@/components/ObieNotificationSyncer";
 import { PushRegistrar } from "@/components/PushRegistrar";
 import { RevenueCatInit } from "@/components/RevenueCatInit";
 import { NativeGate } from "@/components/NativeGate";
+import { SoundUnlock } from "@/components/SoundUnlock";
 import { createClient } from "@/lib/supabase/server";
 import { LocaleProvider } from "@/contexts/locale";
 import { TourProvider } from "@/contexts/tour";
@@ -92,6 +93,7 @@ export default async function AppLayout({
       <TourProvider>
         <TourGuide />
         <TimezoneSyncer />
+        <SoundUnlock />
         <InvitePendingHandler />
         <InstallPromptBanner />
         {userId && <ObieNotificationSyncer userId={userId} />}

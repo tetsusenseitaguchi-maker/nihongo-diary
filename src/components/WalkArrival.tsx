@@ -5,6 +5,15 @@ import { hasSeenRecapToday } from "@/lib/daily-recap/seen";
 import { hasSeenTour } from "@/lib/tour/seen";
 import { useTour } from "@/contexts/tour";
 import { getClientTZ, todayInTZ } from "@/lib/date-tz";
+import { playWalkArrival } from "@/lib/sfx";
+
+/** The arrival's sound goes with the arrival — never on its own. */
+function arriveWithSound(el: HTMLDivElement | null): void {
+  el?.setAttribute("data-walk-arrive", "");
+  playWalkArrival({
+    reducedMotion: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true,
+  });
+}
 
 /**
  * The one moment Obie's walk moves: the newest footprint fades in and Obie
@@ -170,7 +179,7 @@ export function WalkArrival({
   useLayoutEffect(() => {
     const mode = new URLSearchParams(window.location.search).get("walk");
     if (mode === "replay") {
-      ref.current?.setAttribute("data-walk-arrive", "");
+      arriveWithSound(ref.current);
       return;
     }
 
@@ -211,7 +220,7 @@ export function WalkArrival({
       return;
     }
 
-    if (play) ref.current?.setAttribute("data-walk-arrive", "");
+    if (play) arriveWithSound(ref.current);
     writeSeen({ total, playedOn: play ? todayStr : (seen?.playedOn ?? null) });
     writeLast(decision);
     // Once per mount: this is about how the page was arrived at, not about
