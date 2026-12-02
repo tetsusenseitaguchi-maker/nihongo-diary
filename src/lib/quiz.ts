@@ -1,12 +1,12 @@
-import { parseRubySegments, stripRubyText, vocabWordText } from "@/lib/furigana";
-import type { MistakeItem } from "@/lib/types";
+import { parseRubySegments, vocabWordText } from "@/lib/furigana";
 
 /**
  * Picks Obie's quiz questions (see ObieQuiz) from words and past corrections.
  * Pure: no I/O, so it can be tested on its own. Random order each call.
  */
 
-export const QUIZ_COUNT = 3;
+/** 2026-12-02: five questions a round (was three). */
+export const QUIZ_COUNT = 5;
 
 export type Question =
   | { key: string; kind: "meaning"; word: string; display: string; choices: string[]; answer: number; note: string }
@@ -45,7 +45,6 @@ export interface QuizWord {
  */
 export function buildQuestions(
   words: QuizWord[],
-  mistakes: MistakeItem[],
   recent: Set<string>,
   count: number = QUIZ_COUNT,
   onlyFresh = false,
@@ -63,26 +62,16 @@ export function buildQuestions(
     // kanji readings (Tetsu's call). The "reading" kind stays in the type so
     // old keys in localStorage still parse.
   }
-  for (const mk of mistakes) {
-    const before = stripRubyText(mk.before ?? "").trim();
-    const after = stripRubyText(mk.after ?? "").trim();
-    if (!before || !after || before === after || after.length > 40) continue;
-    // Both choices carry furigana. The corrected version is stored with its
-    // readings and the learner's original without, so the original borrows
-    // the corrected version's readings for the same kanji — furigana on one
-    // choice only would give the answer away.
-    const right = mk.after;
-    const wrong = withBorrowedReadings(mk.before, mk.after);
-    const choices = shuffle([right, wrong]);
-    candidates.push({ key: `n:${after}`, kind: "natural", choices, answer: choices.indexOf(right), note: String(mk.note ?? "") });
-  }
+  // 2026-12-02: meaning questions only (Tetsu's call). The kanji-reading
+  // and "which is natural?" kinds are no longer built; they stay in the
+  // Question type so old keys in localStorage still parse.
 
   // Not asked recently; one question per word; a mix of kinds where possible.
   const fresh = shuffle(candidates.filter((q) => !recent.has(q.key)));
   const pool = onlyFresh || fresh.length >= count ? fresh : shuffle(candidates);
   const picked: Question[] = [];
   const usedWords = new Set<string>();
-  const kinds = ["natural", "meaning"] as const;
+  const kinds = ["meaning"] as const;
   // Alternate the kinds; enough passes to fill `count` even when only one
   // kind has questions (a learner with saved words but no corrections yet).
   for (let pass = 0; pass < count && picked.length < count; pass++) {

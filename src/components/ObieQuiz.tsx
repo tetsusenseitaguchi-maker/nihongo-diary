@@ -110,7 +110,7 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
         for (const m of (d.key_mistakes as MistakeItem[] | null) ?? []) if (m) mistakes.push(m);
       }
       poolRef.current = { words: [...words.values()], mistakes };
-      const qs = buildQuestions([...words.values()], mistakes, new Set(readRecent()));
+      const qs = buildQuestions([...words.values()], new Set(readRecent()));
       qs.forEach((q) => askedRef.current.add(q.key));
       if (qs.length > 0) writeRecent([...readRecent(), ...qs.map((q) => q.key)]);
       setQuestions(qs);
@@ -147,7 +147,7 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
     const pool = poolRef.current;
     if (!pool) return;
     const recent = new Set([...readRecent(), ...askedRef.current]);
-    const qs = buildQuestions(pool.words, pool.mistakes, recent, MORE_COUNT, true);
+    const qs = buildQuestions(pool.words, recent, MORE_COUNT, true);
     if (qs.length === 0) {
       setNoMore(true);
       return;
