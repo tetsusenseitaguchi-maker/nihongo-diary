@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { REACTIONS } from "@/lib/activity";
+import { PoppingEmoji, useReactionPop } from "@/components/ReactionPop";
 
 export function ReactionBar({
   activityId,
@@ -16,6 +17,7 @@ export function ReactionBar({
   const [counts, setCounts] = useState<Record<string, number>>(initialCounts);
   const [mine, setMine] = useState<string[]>(initialMine);
   const [busy, setBusy] = useState<string | null>(null);
+  const [pop, firePop] = useReactionPop();
 
   async function toggle(type: string) {
     if (busy) return;
@@ -56,7 +58,10 @@ export function ReactionBar({
         return (
           <button
             key={r.type}
-            onClick={() => toggle(r.type)}
+            onClick={() => {
+              if (!active) firePop(r.type);
+              toggle(r.type);
+            }}
             disabled={busy === r.type}
             className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
               active
@@ -64,9 +69,13 @@ export function ReactionBar({
                 : "border-line bg-paper text-ink/70 hover:border-moss/40 hover:bg-mint/40"
             }`}
           >
-            <span>{r.emoji}</span>
+            <PoppingEmoji emoji={r.emoji} popKey={pop?.type === r.type ? pop.n : null} />
             {r.label}
-            {count > 0 && <span className={active ? "text-moss-600" : "text-muted"}>{count}</span>}
+            {count > 0 && (
+              <span key={count} className={`${active ? "text-moss-600" : "text-muted"} ${pop?.type === r.type ? "react-count" : ""}`}>
+                {count}
+              </span>
+            )}
           </button>
         );
       })}

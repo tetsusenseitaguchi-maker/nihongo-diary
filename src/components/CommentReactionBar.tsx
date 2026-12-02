@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { COMMENT_REACTIONS } from "@/lib/activity";
+import { PoppingEmoji, useReactionPop } from "@/components/ReactionPop";
 
 /**
  * Emoji reactions for a single comment.
@@ -22,6 +23,7 @@ export function CommentReactionBar({
   const [counts, setCounts] = useState<Record<string, number>>(initialCounts);
   const [mine, setMine] = useState<string | null>(initialMine);
   const [busy, setBusy] = useState(false);
+  const [pop, firePop] = useReactionPop();
 
   async function toggle(type: string) {
     if (busy) return;
@@ -73,7 +75,10 @@ export function CommentReactionBar({
           <button
             key={r.type}
             type="button"
-            onClick={() => toggle(r.type)}
+            onClick={() => {
+              if (!active) firePop(r.type);
+              toggle(r.type);
+            }}
             disabled={busy}
             aria-pressed={active}
             className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-semibold transition-colors disabled:opacity-60 ${
@@ -82,9 +87,11 @@ export function CommentReactionBar({
                 : "border-line bg-paper text-ink/70 hover:border-moss/40 hover:bg-mint/40"
             }`}
           >
-            <span className="text-sm leading-none">{r.emoji}</span>
+            <PoppingEmoji emoji={r.emoji} popKey={pop?.type === r.type ? pop.n : null} className="text-sm leading-none" />
             {count > 0 && (
-              <span className={active ? "text-moss-600" : "text-muted"}>{count}</span>
+              <span key={count} className={`${active ? "text-moss-600" : "text-muted"} ${pop?.type === r.type ? "react-count" : ""}`}>
+                {count}
+              </span>
             )}
           </button>
         );

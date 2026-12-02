@@ -1164,3 +1164,86 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
     animation: none !important;
   }
 }
+
+/* ── Streak flame — see src/components/StreakFlame.tsx ───────────────────────
+   On the correction screen's streak badge. It flares up as it appears (with
+   five sparks), then flickers: the body sways a little, the yellow core
+   breathes. The number beside it ticks up from yesterday's count at 650ms
+   (CorrectionTopBlock) and pops as it lands. */
+.streak-flame-body, .streak-flame-core, .streak-spark { transform-box: fill-box; transform-origin: 50% 100%; }
+.streak-spark { transform-origin: 50% 50%; }
+
+.streak-flame-body { animation: streak-flicker 1.6s ease-in-out infinite; }
+.streak-flame-core { animation: streak-core 1.1s ease-in-out infinite; }
+.streak-flame-burst .streak-flame-body {
+  animation:
+    streak-flare 700ms cubic-bezier(0.3, 0.7, 0.3, 1) both,
+    streak-flicker 1.6s ease-in-out 700ms infinite;
+}
+.streak-spark { opacity: 0; animation: streak-spark 700ms ease-out 450ms both; }
+.streak-num-pop { display: inline-block; animation: streak-num-pop 420ms cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+
+@keyframes streak-flicker {
+  0%, 100% { transform: rotate(-2deg) scale(1, 1); }
+  35%      { transform: rotate(2.5deg) scale(0.97, 1.05); }
+  70%      { transform: rotate(-1deg) scale(1.02, 0.97); }
+}
+@keyframes streak-core { 0%, 100% { transform: scale(1); } 50% { transform: scale(0.9, 1.08); } }
+@keyframes streak-flare {
+  0%   { transform: scale(0.3); opacity: 0; }
+  45%  { transform: scale(1.35, 1.45); opacity: 1; }
+  70%  { transform: scale(0.92, 0.9); }
+  100% { transform: scale(1); }
+}
+@keyframes streak-spark {
+  0%   { opacity: 0; transform: translate(0, 0) scale(0.6); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1); }
+}
+@keyframes streak-num-pop {
+  0%   { transform: translateY(6px) scale(0.85); opacity: 0.3; }
+  55%  { transform: translateY(-2px) scale(1.12); opacity: 1; }
+  100% { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .streak-flame-body, .streak-flame-core, .streak-flame-burst .streak-flame-body,
+  .streak-spark, .streak-num-pop {
+    animation: none;
+  }
+  .streak-spark { opacity: 0; }
+}
+
+/* ── Reaction pop — see src/components/ReactionPop.tsx ───────────────────────
+   Adding a reaction: the emoji squashes, springs up and settles; six dots fly
+   out from it and fade; the count nudges up. Under half a second, once per
+   tap. Taking a reaction back does not pop. */
+.react-pop { animation: react-pop 460ms cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.react-count { display: inline-block; animation: react-count 360ms cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.react-burst > span {
+  position: absolute;
+  left: -2px;
+  top: -2px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--color-apricot);
+  opacity: 0;
+  animation: react-dot 520ms ease-out 60ms both;
+}
+.react-burst > span:nth-child(even) { background: var(--color-moss); }
+@keyframes react-pop {
+  0%   { transform: scale(0.7); }
+  40%  { transform: scale(1.45) rotate(-8deg); }
+  70%  { transform: scale(0.92) rotate(3deg); }
+  100% { transform: none; }
+}
+@keyframes react-count { 0% { transform: translateY(5px); opacity: 0.2; } 100% { transform: none; opacity: 1; } }
+@keyframes react-dot {
+  0%   { opacity: 1; transform: rotate(var(--a)) translateX(4px) scale(1); }
+  100% { opacity: 0; transform: rotate(var(--a)) translateX(16px) scale(0.5); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .react-pop, .react-count, .react-burst > span { animation: none; }
+  .react-burst { display: none; }
+}
