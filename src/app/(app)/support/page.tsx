@@ -14,6 +14,7 @@ import { MiniLessonReview } from "@/components/MiniLessonReview";
 import { NativeGate } from "@/components/NativeGate";
 import { createClient } from "@/lib/supabase/client";
 import { normalizePlan, limitsFor, type Plan } from "@/lib/plans";
+import { ObieFront } from "@/components/ObieFront";
 import { useT, useLocale } from "@/contexts/locale";
 
 type Tab = "templates" | "ideas" | "lessons" | "review";
@@ -91,13 +92,7 @@ export default function SupportPage() {
               A drop-shadow puts it back in CSS, following the alpha silhouette.
               A cream tile behind him was the other candidate and reads as a
               sticker pasted on: too much contrast against this green. */}
-          <Image
-            src="/obie/obie-sitting.webp"
-            alt=""
-            width={96}
-            height={96}
-            className="h-24 w-24 shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]"
-          />
+          <ObieFront className="obie-act-rest h-24 w-24 shrink-0 drop-shadow-[0_4px_10px_rgba(0,0,0,0.45)]" />
           <div>
             <Badge tone="apricot" className="mb-2">
               <Icon.sparkle className="h-3.5 w-3.5" /> {t("support.obieSays")}

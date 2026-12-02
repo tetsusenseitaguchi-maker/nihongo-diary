@@ -27,7 +27,7 @@ export const FUR_FAR = "#93321A";
 export const FUR_HI = "#C9572F";
 export const FUR_DEEP = "#8C2C14";
 export const EAR = "#A6391B";
-const EAR_FAR = "#8A2F16";
+export const EAR_FAR = "#8A2F16";
 export const LINE = "#4E2112";
 
 /** The visible box, in scene units: tail tip to far ear, head top to shadow. */

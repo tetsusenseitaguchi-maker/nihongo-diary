@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import { Card, LinkButton } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { DiaryHistoryList } from "@/components/DiaryHistoryList";
 import { VocabularyList } from "@/components/VocabularyList";
 import { WeeklyReport } from "@/components/WeeklyReport";
 import { GrammarReviewList } from "@/components/GrammarReviewList";
+import { ObieWriting } from "@/components/ObieWriting";
 import { useT } from "@/contexts/locale";
 
 interface Entry {
@@ -144,14 +144,7 @@ export function HistoryWithTabs({
                   alt="" because the heading and body underneath already say
                   this in words; a described illustration would say it a third
                   time to a screen reader. */}
-              <Image
-                src="/obie/obie-writing.webp"
-                alt=""
-                width={120}
-                height={120}
-                className="obie-settle-in h-30 w-30"
-                priority
-              />
+              <ObieWriting className="obie-settle-in h-30 w-30" />
               <p className="font-serif text-lg font-bold text-pine">
                 {t("history.emptyTitle")}
               </p>

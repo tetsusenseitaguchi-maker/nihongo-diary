@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import Image from "next/image";
 import { Card } from "@/components/ui";
 import { Avatar } from "@/components/ObiePhoto";
 import { ReactionBar } from "@/components/ReactionBar";
 import { TagChips } from "@/components/TagChips";
 import { activityMessage, relativeTime, type ActivityRow } from "@/lib/activity";
 import { countryFlag } from "@/lib/countryFlag";
+import { ObieSleeping } from "@/components/ObieSleeping";
 import { useT } from "@/contexts/locale";
 
 export type FeedItem = {
@@ -304,14 +304,7 @@ export function FeedTimeline({
             why a loop is right here and nowhere else.
             alt="" as with the history empty state: the heading and the line
             under it already carry the meaning. */}
-        <Image
-          src="/obie/obie-sleeping.webp"
-          alt=""
-          width={120}
-          height={120}
-          className="obie-breathe h-30 w-30"
-          priority
-        />
+        <ObieSleeping className="mx-auto h-30 w-40" />
         <p className="font-serif text-lg font-bold text-pine">{t("feed.empty")}</p>
         <p className="mx-auto max-w-sm text-sm text-ink/70">{t("feed.emptyDesc")}</p>
       </Card>

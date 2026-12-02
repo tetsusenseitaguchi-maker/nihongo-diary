@@ -1275,3 +1275,45 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   .value-flip, .prompt-flip, .dice-roll, .chip-pop, .check-draw path { animation: none; }
   .switch-thumb { transition: none; }
 }
+
+/* ── Obie asleep / Obie writing — see ObieSleeping.tsx, ObieWriting.tsx ──────
+   The empty feed and the empty history. Asleep: a slow breath, an ear that
+   twitches now and then, three z's drifting up in turn. Writing: the pencil
+   scribbles for a moment every few seconds and a line of ink draws itself.
+   These are loops — both are quiet screens a learner rests on — and each has
+   its own reduced-motion rule. */
+.obie-sleep-body, .obie-sleep-head, .obie-sleep-ear, .obie-write-pencil { transform-box: view-box; }
+.obie-sleep-body { animation: obie-sleep-breathe 4.5s ease-in-out infinite; }
+.obie-sleep-head { animation: obie-sleep-head 4.5s ease-in-out infinite; }
+.obie-sleep-ear { animation: obie-front-twitch 9s ease-in-out infinite; }
+.obie-sleep-z { opacity: 0; animation: obie-sleep-z 2.7s ease-out infinite; }
+.obie-write-pencil { animation: obie-write 3.2s ease-in-out infinite; }
+.obie-write-line { stroke-dasharray: 1; animation: obie-write-line 3.2s ease-in-out infinite; }
+
+@keyframes obie-sleep-breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.015, 1.04); } }
+@keyframes obie-sleep-head { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
+@keyframes obie-sleep-z {
+  0%   { opacity: 0; transform: translate(0, 4px); }
+  25%  { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(6px, -10px); }
+}
+@keyframes obie-write {
+  0%, 55%, 100% { transform: rotate(0); }
+  60% { transform: rotate(-6deg) translate(-1px, 0); }
+  65% { transform: rotate(4deg) translate(1px, 0); }
+  70% { transform: rotate(-5deg) translate(-1px, 0); }
+  75% { transform: rotate(3deg); }
+  80% { transform: rotate(0); }
+}
+@keyframes obie-write-line {
+  0%, 55% { stroke-dashoffset: 1; }
+  80%, 92% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obie-sleep-body, .obie-sleep-head, .obie-sleep-ear, .obie-sleep-z,
+  .obie-write-pencil, .obie-write-line { animation: none; }
+  .obie-sleep-z { opacity: 0.7; }
+  .obie-write-line { stroke-dashoffset: 0; }
+}

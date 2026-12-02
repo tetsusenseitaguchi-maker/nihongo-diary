@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Blob, Curls, EAR, FUR, FUR_FAR, FUR_HI, Glow, LINE, fluff, pivot } from "@/components/ObieRig";
 
 /**
@@ -41,15 +41,29 @@ function Ear({ side }: { side: "l" | "r" }) {
   );
 }
 
-export function ObieFront({ className = "", style }: { className?: string; style?: CSSProperties }) {
+/** The whole dog, or just his head for a round avatar (ObiePhoto). */
+const VIEW = { full: "0 0 160 170", face: "36 22 88 88" } as const;
+
+export function ObieFront({
+  className = "",
+  style,
+  crop = "full",
+  children,
+}: {
+  className?: string;
+  style?: CSSProperties;
+  crop?: keyof typeof VIEW;
+  /** Drawn in front of him, inside the hop — a prop such as ObieWriting's notebook. */
+  children?: ReactNode;
+}) {
   return (
     <svg
       aria-hidden
       focusable="false"
       className={`obie-front ${className}`}
       style={{ overflow: "visible", ...style }}
-      viewBox="0 0 160 170"
-      preserveAspectRatio="xMidYMax meet"
+      viewBox={VIEW[crop]}
+      preserveAspectRatio={crop === "face" ? "xMidYMid slice" : "xMidYMax meet"}
     >
       <ellipse className="obie-front-shadow" cx={80} cy={157} rx={40} ry={4.5} fill={LINE} opacity={0.14} style={pivot(80, 157)} />
       <g className="obie-front-hopper" style={pivot(80, 156)}>
@@ -109,6 +123,7 @@ export function ObieFront({ className = "", style }: { className?: string; style
           <Ear side="l" />
           <Ear side="r" />
         </g>
+        {children}
       </g>
     </svg>
   );

@@ -8,7 +8,7 @@ import { FeedTimeline, type FeedItem } from "@/components/FeedTimeline";
 import { DiscoveryTimeline } from "@/components/DiscoveryTimeline";
 import { DiscoveryIntroModal } from "@/components/DiscoveryIntroModal";
 import { FeedTabs } from "@/components/FeedTabs";
-import { ObieSprite } from "@/components/ObieSprite";
+import { ObieFront } from "@/components/ObieFront";
 import { UserSearch } from "@/components/UserSearch";
 import { getServerT } from "@/lib/i18n-server";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
@@ -296,7 +296,7 @@ export default async function FeedPage({
               in it. Applying it per tab rather than only to Following keeps him
               from blinking out on a tab switch. */}
           {discoveryItems.length > 0 && (
-            <ObieSprite art="tailwag" frames={2} motion="obie-wag-loop" className="h-14 w-14 shrink-0" />
+            <ObieFront className="obie-act-wag h-14 w-14 shrink-0" />
           )}
         </div>
 
@@ -531,7 +531,7 @@ export default async function FeedPage({
             guard against. Being short by construction means it holds whether he
             is there or not. */}
         {initialItems.length > 0 && (
-          <ObieSprite art="tailwag" frames={2} motion="obie-wag-loop" className="h-14 w-14 shrink-0" />
+          <ObieFront className="obie-act-wag h-14 w-14 shrink-0" />
         )}
       </div>
 
