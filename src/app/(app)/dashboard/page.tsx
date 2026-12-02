@@ -429,7 +429,28 @@ export default async function DashboardPage() {
           ) : (
             /* ── Today, not yet written: the one thing to do ── */
             <section aria-label={t("dashboard.todayDiary")} className="relative overflow-hidden rounded-[var(--radius-card)] bg-pine p-5 text-cream sm:p-7">
-              <div aria-hidden className="genkou-grid absolute inset-0" />
+              {/* The learner's own profile picture as the backdrop, blown up and
+                  blurred into colour, so this card is theirs rather than a
+                  generic green panel (2026-12-03, replacing the grid texture).
+                  A pine wash on top keeps the cream text readable whatever the
+                  photo is. Without a picture: plain pine with a soft moss glow. */}
+              {profile?.avatar_url ? (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={profile.avatar_url}
+                    alt=""
+                    aria-hidden
+                    className="today-backdrop pointer-events-none absolute inset-0 h-full w-full object-cover blur-xl saturate-[1.3]"
+                  />
+                  <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-pine/30 via-pine/45 to-pine/80" />
+                </>
+              ) : (
+                <div
+                  aria-hidden
+                  className="absolute inset-0 bg-[radial-gradient(120%_90%_at_100%_0%,rgb(110_150_120/0.45),transparent_60%)]"
+                />
+              )}
               <div className="relative flex items-end gap-3">
                 <div className="min-w-0 flex-1">
                   <p className="text-xs text-cream/70">{t("dashboard.todayDiary")}</p>

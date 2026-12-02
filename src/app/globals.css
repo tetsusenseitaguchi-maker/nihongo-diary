@@ -1580,3 +1580,8 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @keyframes tour-step-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: none; } }
 .tour-flow-item { animation: tour-flow-in 420ms var(--motion-spring) both; animation-delay: calc(var(--i, 0) * 140ms + 200ms); }
 @keyframes tour-flow-in { from { opacity: 0; transform: translateY(8px) scale(0.9); } to { opacity: 1; transform: none; } }
+
+/* Home "today" card: the profile-photo backdrop drifts very slowly. */
+.today-backdrop { transform: scale(1.5); animation: today-drift 24s ease-in-out infinite alternate; }
+@keyframes today-drift { from { transform: scale(1.5) translate(0, 0); } to { transform: scale(1.6) translate(-3%, 2%); } }
+@media (prefers-reduced-motion: reduce) { .today-backdrop { animation: none; } }
