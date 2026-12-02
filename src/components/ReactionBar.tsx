@@ -9,10 +9,13 @@ export function ReactionBar({
   activityId,
   initialCounts,
   initialMine,
+  compact = false,
 }: {
   activityId: string;
   initialCounts: Record<string, number>;
   initialMine: string[];
+  /** Emoji and count only (the label goes to title / aria-label) — the feed. */
+  compact?: boolean;
 }) {
   const [counts, setCounts] = useState<Record<string, number>>(initialCounts);
   const [mine, setMine] = useState<string[]>(initialMine);
@@ -51,7 +54,7 @@ export function ReactionBar({
   }
 
   return (
-    <div className="mt-3 flex flex-wrap gap-2">
+    <div className="flex flex-wrap gap-2">
       {REACTIONS.map((r) => {
         const active = mine.includes(r.type);
         const count = counts[r.type] ?? 0;
@@ -63,14 +66,17 @@ export function ReactionBar({
               toggle(r.type);
             }}
             disabled={busy === r.type}
-            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
+            aria-label={compact ? r.label : undefined}
+            aria-pressed={active}
+            title={compact ? r.label : undefined}
+            className={`inline-flex items-center gap-1.5 rounded-full border text-xs font-semibold transition-colors ${compact ? "h-8 px-2.5" : "px-3 py-1.5"} ${
               active
                 ? "border-moss/50 bg-mint text-pine"
                 : "border-line bg-paper text-ink/70 hover:border-moss/40 hover:bg-mint/40"
             }`}
           >
             <PoppingEmoji emoji={r.emoji} popKey={pop?.type === r.type ? pop.n : null} />
-            {r.label}
+            {!compact && r.label}
             {count > 0 && (
               <span key={count} className={`${active ? "text-moss-600" : "text-muted"} ${pop?.type === r.type ? "react-count" : ""}`}>
                 {count}

@@ -316,12 +316,6 @@ export default async function FeedPage({
 
           <div className="space-y-4">
             <UserSearch />
-            <Card accent="none" className="gloss-green p-5">
-              <p className="font-jp text-sm font-medium text-cream">
-                毎日(まいにち)ちょっとずつ、いっしょに。
-              </p>
-              <p className="mt-0.5 text-xs text-cream/75">👍 💪 🔥 🎉</p>
-            </Card>
           </div>
         </div>
       </div>
@@ -553,17 +547,25 @@ export default async function FeedPage({
             push the column past the screen — the same shape fixed on the
             dashboard. Nothing looks wrong today because the names are short;
             that is what makes it worth pinning down now. */}
-        <div className="min-w-0 space-y-4">
+        {/* On a phone this comes BEFORE the timeline (order-first): after it,
+            it sat under a list that keeps loading and was never reached.
+            There the suggestions scroll sideways as small cards, so the
+            timeline still starts near the top; on wide screens it is the
+            right-hand rail it always was. */}
+        <div className="order-first min-w-0 space-y-4 lg:order-none">
           <UserSearch />
-          <Card className="p-5">
+          <Card className="p-4 lg:p-5">
             <h2 className="mb-1 font-serif text-lg font-bold text-pine">{t("feed.findLearners")}</h2>
             <p className="mb-3 text-xs text-muted">{t("feed.findLearnersDesc")}</p>
             {suggestions.length === 0 ? (
               <p className="py-4 text-center text-sm text-muted">{t("feed.noSuggestions")}</p>
             ) : (
-              <ul className="space-y-3">
+              <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:block lg:space-y-3 lg:overflow-visible lg:px-0 lg:pb-0">
                 {suggestions.map((p) => (
-                  <li key={p.id} className="flex items-center gap-3">
+                  <li
+                    key={p.id}
+                    className="flex w-36 shrink-0 flex-col items-center gap-2 rounded-2xl border border-line p-3 text-center lg:w-auto lg:flex-row lg:gap-3 lg:rounded-none lg:border-0 lg:p-0 lg:text-left"
+                  >
                     {p.avatar_url ? (
                       <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -572,7 +574,7 @@ export default async function FeedPage({
                     ) : (
                       <Avatar initials={initialsOf(p)} size={36} />
                     )}
-                    <div className="min-w-0 flex-1">
+                    <div className="w-full min-w-0 lg:w-auto lg:flex-1">
                       {p.username ? (
                         <Link
                           href={`/profile/${p.username}`}
@@ -592,12 +594,6 @@ export default async function FeedPage({
             )}
           </Card>
 
-          <Card accent="none" className="gloss-green p-5">
-            <p className="font-jp text-sm font-medium text-cream">
-              毎日(まいにち)ちょっとずつ、いっしょに。
-            </p>
-            <p className="mt-0.5 text-xs text-cream/75">👍 💪 🔥 🎉</p>
-          </Card>
         </div>
       </div>
     </div>

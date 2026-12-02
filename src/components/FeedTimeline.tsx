@@ -10,6 +10,7 @@ import { TagChips } from "@/components/TagChips";
 import { activityMessage, relativeTime, type ActivityRow } from "@/lib/activity";
 import { countryFlag } from "@/lib/countryFlag";
 import { ObieSleeping } from "@/components/ObieSleeping";
+import { StreakFlame } from "@/components/StreakFlame";
 import { useT } from "@/contexts/locale";
 
 export type FeedItem = {
@@ -60,10 +61,12 @@ export function FeedCard({ item }: { item: FeedItem }) {
   };
 
   return (
-    <Card className="overflow-hidden p-0">
+    <Card accent="none" className="overflow-hidden p-0">
       <div className="p-4">
-        {/* Header: avatar + name + badges + time */}
-        <div className="flex items-start gap-3">
+        {/* Header: one line of who and when. The streak is a small figure
+            beside the name; "wrote a diary" is left unsaid on a diary card
+            and kept for the other kinds of activity. */}
+        <div className="flex items-center gap-3">
           <Link
             href={item.authorUsername ? `/profile/${item.authorUsername}` : "#"}
             className="shrink-0"
@@ -73,88 +76,78 @@ export function FeedCard({ item }: { item: FeedItem }) {
               <img
                 src={item.authorAvatar}
                 alt={item.authorName}
-                className="h-11 w-11 rounded-full object-cover ring-2 ring-mint"
+                className="h-10 w-10 rounded-full object-cover"
               />
             ) : (
               <Avatar
                 initials={item.authorName.slice(0, 2).toUpperCase()}
-                size={44}
+                size={40}
               />
             )}
           </Link>
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <div className="flex flex-wrap items-center gap-x-1.5">
               {item.authorUsername ? (
                 <Link
                   href={`/profile/${item.authorUsername}`}
-                  className="font-semibold text-ink hover:text-pine"
+                  className="truncate font-semibold text-ink hover:text-pine"
                 >
                   {item.authorName}
                 </Link>
               ) : (
-                <span className="font-semibold text-ink">{item.authorName}</span>
+                <span className="truncate font-semibold text-ink">{item.authorName}</span>
               )}
               {countryFlag(item.authorCountry) && (
                 <span className="text-sm leading-none">{countryFlag(item.authorCountry)}</span>
               )}
-              {/* Streak badge */}
               {item.streak >= 2 && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-apricot/15 px-2 py-0.5 text-[11px] font-bold text-apricot">
-                  🔥 {item.streak}
-                  {t("common.days")}
-                </span>
-              )}
-              {/* Monthly count badge */}
-              {item.monthlyCount >= 3 && (
-                <span className="inline-flex items-center gap-0.5 rounded-full bg-mint px-2 py-0.5 text-[11px] font-semibold text-pine">
-                  📅 {t("feed.monthlyCount", { n: item.monthlyCount })}
+                <span
+                  className="inline-flex items-center gap-0.5 text-xs font-semibold text-ink/70"
+                  title={`${item.streak}${t("common.days")}`}
+                >
+                  <StreakFlame className="h-3.5 w-3.5" />
+                  {item.streak}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-sm text-ink/70">
-              {activityMessage(activityRow)}
-            </p>
-            <p className="mt-0.5 text-xs text-muted">{relativeTime(item.createdAt)}</p>
+            <p className="text-xs text-muted">{relativeTime(item.createdAt)}</p>
           </div>
         </div>
 
-        {/* Public diary: snippet */}
+        {!isDiary && <p className="mt-2 text-sm text-ink/75">{activityMessage(activityRow)}</p>}
+
+        {/* Public diary: the diary itself, straight on the card. The whole
+            block opens it. */}
         {isPublicDiary && (item.diaryTitle || item.diarySnippet) && (
-          <Link
-            href={`/diary/${item.diaryEntryId}`}
-            className="mt-3 block rounded-xl bg-mint/40 px-4 py-3 transition-colors hover:bg-mint/60 active:bg-mint/80"
-          >
-            {item.diaryTags.length > 0 && (
-              <div className="mb-1.5">
-                <TagChips tags={item.diaryTags} />
-              </div>
-            )}
+          <Link href={`/diary/${item.diaryEntryId}`} className="group mt-3 block">
             {item.diaryTitle && (
-              <p className="mb-1 text-sm font-bold text-pine">{item.diaryTitle}</p>
+              <p className="font-serif text-base font-bold text-pine group-hover:underline">{item.diaryTitle}</p>
             )}
             {item.diarySnippet && (
-              <p className="font-jp text-sm leading-relaxed text-ink/80 line-clamp-3">
+              <p className="mt-1 font-jp text-[15px] leading-relaxed text-ink line-clamp-3">
                 {item.diarySnippet}
               </p>
             )}
-            {item.seekingPeerCorrection ? (
-              <span className="mt-2 inline-block rounded-full border border-moss/40 bg-mint/40 px-2.5 py-0.5 text-[11px] font-medium text-pine">
-                {t("feed.seekingCorrection")}
-              </span>
-            ) : !item.hasCorrectionResult ? (
-              <span className="mt-2 inline-block rounded-full border border-line bg-paper/80 px-2.5 py-0.5 text-[11px] font-medium text-muted">
-                {t("feed.noCorrectionYet")}
-              </span>
-            ) : null}
-            <p className="mt-1.5 text-xs font-semibold text-moss-600">
-              {t("feed.readDiary")}
-            </p>
+            {(item.diaryTags.length > 0 || item.seekingPeerCorrection || !item.hasCorrectionResult) && (
+              <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                {item.seekingPeerCorrection ? (
+                  <span className="rounded-full bg-apricot/15 px-2.5 py-0.5 text-[11px] font-bold text-ink/80">
+                    {t("feed.seekingCorrection")}
+                  </span>
+                ) : !item.hasCorrectionResult ? (
+                  <span className="rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-semibold text-ink/70">
+                    {t("feed.noCorrectionYet")}
+                  </span>
+                ) : null}
+                {item.diaryTags.length > 0 && <TagChips tags={item.diaryTags} />}
+              </div>
+            )}
           </Link>
         )}
       </div>
 
       {/* Reaction + comment row */}
-      <div className="border-t border-line bg-paper/60 px-4 py-3">
+      <div className="flex flex-wrap items-center gap-2 border-t border-line px-4 py-2.5">
         {/* Never falsy on Following — every item there came from an activity
             row. The guard is for Discovery, where a diary may have none. */}
         {item.activityId && (
@@ -162,14 +155,18 @@ export function FeedCard({ item }: { item: FeedItem }) {
             activityId={item.activityId}
             initialCounts={item.reactionCounts}
             initialMine={item.myReactions}
+            compact
           />
         )}
         {isPublicDiary && item.diaryEntryId && (
           <Link
             href={`/diary/${item.diaryEntryId}#comments`}
-            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-paper px-3 py-1.5 text-xs font-semibold text-ink/70 transition-colors hover:border-moss/40 hover:bg-mint/40"
+            className="press-in ml-auto inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-paper px-3 text-xs font-semibold text-ink/70 transition-colors hover:border-moss/40 hover:bg-mint/40"
           >
-            💬 {t("feed.comment")}
+            <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M5 18l-1 3 4-2h9a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7a3 3 0 0 0 1 3z" />
+            </svg>
+            {t("feed.comment")}
           </Link>
         )}
       </div>
