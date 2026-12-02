@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { SaveCelebration } from "@/components/SaveCelebration";
 import { StreakBadge } from "@/components/StreakBadge";
 import { ObieQuiz } from "@/components/ObieQuiz";
+import { ObieReaction } from "@/components/ObieReaction";
 
 /**
  * The save celebration on /diary/[id], for the saves that land there:
@@ -19,7 +20,7 @@ import { ObieQuiz } from "@/components/ObieQuiz";
  * not router.replace, which would fetch the page again — so a reload, a share
  * or going back later does not celebrate a second time.
  */
-export function SavedArrival({ streak, diaryId }: { streak: number; diaryId: string }) {
+export function SavedArrival({ streak, diaryId, text = "" }: { streak: number; diaryId: string; text?: string }) {
   useEffect(() => {
     const url = new URL(window.location.href);
     if (!url.searchParams.has("saved")) return;
@@ -29,6 +30,7 @@ export function SavedArrival({ streak, diaryId }: { streak: number; diaryId: str
   return (
     <>
       <SaveCelebration />
+      <ObieReaction text={text} />
       <StreakBadge key={streak} days={streak} />
       <ObieQuiz excludeDiaryId={diaryId} />
     </>

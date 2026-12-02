@@ -22,6 +22,7 @@ import { TrainDiagram } from "@/components/TrainDiagram";
 import { HintsSection } from "@/components/HintsSection";
 import { SavedWordsRow, type SavedWord } from "@/components/SavedWordsRow";
 import { SaveCelebration } from "@/components/SaveCelebration";
+import { ObieReaction } from "@/components/ObieReaction";
 import { ObieQuiz } from "@/components/ObieQuiz";
 import { WriteBuddy } from "@/components/WriteBuddy";
 import { WordLookup } from "@/components/WordLookup";
@@ -1073,6 +1074,8 @@ export default function WritePage() {
           savedEntryId and sets it again — gets its own run rather than a node
           that has already finished playing. */}
       {savedEntryId && <SaveCelebration key={savedEntryId} />}
+      {/* …and then answers what the diary was about (ObieReaction). */}
+      {savedEntryId && <ObieReaction key={`r-${savedEntryId}`} text={text} />}
       {/* One quiet row: what this page is, and how many corrections are
           left today. The plan pill used to be its own full-width band
           above the notebook; on a phone that and the 3xl title pushed the
