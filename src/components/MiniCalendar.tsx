@@ -128,7 +128,11 @@ export function MiniCalendar({
               };
 
               return (
-                <td key={ci} style={tdStyle}>
+                <td
+                  key={ci}
+                  style={isActive ? { ...tdStyle, animationDelay: `${cell.day * 18}ms` } : tdStyle}
+                  className={isActive ? "cal-stamp" : undefined}
+                >
                   {href ? (
                     <Link
                       href={href}

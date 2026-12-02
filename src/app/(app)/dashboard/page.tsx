@@ -398,13 +398,13 @@ export default async function DashboardPage() {
               <div className="grid grid-cols-2 divide-x divide-line">
                 <div className="pr-4">
                   <p className="text-xs font-semibold text-muted">{t("dashboard.cumulative.daysLabel")}</p>
-                  <p className="mt-2 font-serif text-3xl font-bold text-pine">{stats.totalDays}</p>
+                  <p className="stat-rise mt-2 font-serif text-3xl font-bold text-pine">{stats.totalDays}</p>
                 </div>
                 <div className="pl-4">
                   <p className="text-xs font-semibold text-muted">{t("dashboard.cumulative.charsLabel")}</p>
                   {/* Explicit locale: this renders on the server, whose own
                       locale is not the learner's and is not worth inheriting. */}
-                  <p className="mt-2 font-serif text-3xl font-bold text-pine">{totalChars.toLocaleString("en-US")}</p>
+                  <p className="stat-rise mt-2 font-serif text-3xl font-bold text-pine" style={{ animationDelay: "120ms" }}>{totalChars.toLocaleString("en-US")}</p>
                 </div>
               </div>
               {/* Cumulative, never an average — the count of diaries behind the

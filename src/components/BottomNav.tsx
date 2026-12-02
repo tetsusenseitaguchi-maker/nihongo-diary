@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { renderIcon } from "@/components/icons";
@@ -19,6 +20,15 @@ const MOB_KEYS: Record<string, string> = {
 
 export function BottomNav() {
   const pathname = usePathname();
+  // The icon of a tab that has just become active hops once. Not on first
+  // paint: the nav lives in the layout, so this only turns true after the
+  // first route change.
+  const navigated = useRef(false);
+  const firstPath = useRef(pathname);
+  useEffect(() => {
+    if (pathname !== firstPath.current) navigated.current = true;
+  }, [pathname]);
+  const hop = navigated.current || pathname !== firstPath.current;
   const t = useT();
   const onTabClick = useTabTransition();
 
@@ -56,7 +66,9 @@ export function BottomNav() {
                   active ? "text-pine" : "text-muted"
                 }`}
               >
-                {renderIcon(item.icon, "h-5 w-5")}
+                <span key={active ? "on" : "off"} className={`inline-block ${active && hop ? "nav-hop" : ""}`}>
+                  {renderIcon(item.icon, "h-5 w-5")}
+                </span>
                 {label}
               </Link>
             </li>

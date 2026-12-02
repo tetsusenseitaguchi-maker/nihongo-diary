@@ -45,6 +45,13 @@ export function NotificationBell({ userId }: { userId: string }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   const unread = items.filter((n) => !n.is_read).length;
+  // Ring when the unread count rises (new notifications arriving), never on
+  // the way down. The first load counts as arriving.
+  const prevUnread = useRef(0);
+  const rang = unread > prevUnread.current;
+  useEffect(() => {
+    prevUnread.current = unread;
+  }, [unread]);
 
   async function load() {
     try {
@@ -155,9 +162,11 @@ export function NotificationBell({ userId }: { userId: string }) {
         aria-label={t("notification.title")}
         className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line bg-paper transition-colors hover:border-moss"
       >
-        <Icon.bell className="h-5 w-5 text-ink/70" />
+        <span key={rang ? `ring${unread}` : "still"} className={`inline-block ${rang ? "bell-ring" : ""}`}>
+          <Icon.bell className="h-5 w-5 text-ink/70" />
+        </span>
         {unread > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-apricot px-0.5 text-[10px] font-bold leading-none text-cream">
+          <span key={unread} className="badge-pop absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-apricot px-0.5 text-[10px] font-bold leading-none text-cream">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

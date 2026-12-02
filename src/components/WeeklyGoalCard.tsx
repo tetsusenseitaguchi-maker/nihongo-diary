@@ -141,8 +141,9 @@ export function WeeklyGoalCard({
                 <span
                   key={i}
                   className={`h-3 w-3 shrink-0 rounded-full ${
-                    i < filled ? "bg-pine" : "border border-line bg-paper"
+                    i < filled ? "goal-dot-in bg-pine" : "border border-line bg-paper"
                   }`}
+                  style={i < filled ? { animationDelay: `${150 + i * 90}ms` } : undefined}
                 />
               ))}
             </div>
