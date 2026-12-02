@@ -66,7 +66,7 @@ export interface TourStepDef {
 }
 
 /**
- * Exactly TOUR_STEP_COUNT (7) entries — see @/lib/tour/state. Changing the
+ * TOUR_STEP_COUNT in @/lib/tour/state is this list's length. Changing the
  * list means bumping TOUR_VERSION there so saved states are discarded.
  */
 export const TOUR_SCENARIO: TourStepDef[] = [
@@ -137,7 +137,10 @@ export const TOUR_SCENARIO: TourStepDef[] = [
     route: "/feed",
     // Falls back to the page heading when the timeline is empty and the
     // timeline element is not rendered at all.
-    anchors: ["feed-timeline", "feed-heading"],
+    // The first diary card, so the bubble points at one real entry instead of
+    // a timeline taller than the screen; then an empty feed's card; then the
+    // heading, which every version of the page has (Following and Discovery).
+    anchors: ["feed-first", "feed-empty", "feed-heading"],
     mode: "point",
     titleKey: "tour.feed.title",
     descKey: "tour.feed.desc",

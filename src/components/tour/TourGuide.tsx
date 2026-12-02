@@ -22,7 +22,11 @@ import { TourSampleSheet, sampleSheetHeight } from "./TourSampleSheet";
 const PAD = 8;
 /** A page can still be mounting right after a navigation — keep looking. */
 const LOCATE_RETRY_MS = 100;
-const LOCATE_MAX_TRIES = 20;
+/* 80 × 100ms = 8s. It was 2s, and /feed — the heaviest page in the app — can
+   take longer than that on a phone: the tour had given up and dropped to a
+   centred bubble by the time the feed arrived, which looked like the tour
+   breaking off halfway (2026-12-03). */
+const LOCATE_MAX_TRIES = 80;
 /** Breather between the dashboard appearing and the tour taking it over. */
 const AUTO_START_DELAY_MS = 800;
 

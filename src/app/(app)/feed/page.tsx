@@ -288,7 +288,7 @@ export default async function FeedPage({
         <div className="flex items-end justify-between gap-3">
           <div>
             <p className="text-sm font-medium text-muted">{t("discovery.subtitle")}</p>
-            <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight text-pine">
+            <h1 data-tour="feed-heading" className="mt-1 font-serif text-2xl font-bold tracking-tight text-pine">
               {t("feed.title")}
             </h1>
           </div>

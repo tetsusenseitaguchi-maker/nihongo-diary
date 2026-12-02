@@ -1,3 +1,5 @@
+import { TOUR_SCENARIO } from "./steps";
+
 /**
  * Storage layer for the interactive onboarding tour.
  *
@@ -20,11 +22,19 @@
 
 export const TOUR_STATE_KEY = "nihongo-diary-tour-state";
 
-/** Bump when the step list changes so stale saved states are discarded. */
-export const TOUR_VERSION = 1;
+/** Bump when the step list changes so stale saved states are discarded.
+ *  2: the "walk" step was added after welcome (2026-12-03). */
+export const TOUR_VERSION = 2;
 
-/** welcome → write button → editor → correction → feed tab → feed → done */
-export const TOUR_STEP_COUNT = 7;
+/**
+ * welcome → walk → write button → editor → correction → feed tab → feed → done
+ *
+ * Taken from the step list itself. It used to be a hand-written 7, and when
+ * the walk step made it eight, the provider's "step >= count → stop" ended
+ * the tour on the feed step, before "done" — the tour cutting off at the
+ * feed (2026-12-03).
+ */
+export const TOUR_STEP_COUNT = TOUR_SCENARIO.length;
 
 /** A tour left sitting in a background tab this long is treated as abandoned. */
 export const TOUR_TTL_MS = 60 * 60 * 1000;

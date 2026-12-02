@@ -324,7 +324,7 @@ export function FeedTimeline({
 
   if (items.length === 0) {
     return (
-      <Card className="flex flex-col items-center gap-3 p-8 text-center">
+      <Card tour="feed-empty" className="flex flex-col items-center gap-3 p-8 text-center">
         {/* This state had no illustration at all, and it is one every new
             learner reaches: the feed is built from people you follow, and on
             day one you follow nobody. Obie asleep says the same thing the
@@ -342,9 +342,16 @@ export function FeedTimeline({
 
   return (
     <div className="space-y-4" data-tour="feed-timeline">
-      {items.map((item) => (
-        <FeedCard key={item.activityId} item={item} />
-      ))}
+      {items.map((item, i) =>
+        i === 0 ? (
+          // The tour's feed step points here (lib/tour/steps.ts).
+          <div key={item.activityId} data-tour="feed-first">
+            <FeedCard item={item} />
+          </div>
+        ) : (
+          <FeedCard key={item.activityId} item={item} />
+        ),
+      )}
       {hasMore && (
         <button
           onClick={loadMore}

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { hasSeenDiscoveryIntro, markDiscoveryIntroSeen } from "@/lib/discovery/seen";
 import { useT } from "@/contexts/locale";
+import { useTour } from "@/contexts/tour";
 
 /**
  * One-time announcement that Discovery exists, and that public entries can now
@@ -27,12 +28,18 @@ import { useT } from "@/contexts/locale";
 export function DiscoveryIntroModal() {
   const t = useT();
   const [open, setOpen] = useState(false);
+  const { isActive: touring } = useTour();
 
+  // Not while the guided tour is on screen: the tour's feed step lands here,
+  // and a second full-screen sheet under its mask (with the page's scrolling
+  // locked) got in its way. Not marked as seen either, so it shows on the
+  // next visit instead.
   useEffect(() => {
+    if (touring) return;
     if (hasSeenDiscoveryIntro()) return;
     markDiscoveryIntroSeen();
     setOpen(true);
-  }, []);
+  }, [touring]);
 
   useEffect(() => {
     if (!open) return;
