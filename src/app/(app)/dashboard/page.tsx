@@ -24,6 +24,7 @@ import { promptForDate } from "@/lib/writing-prompts";
 import { countryFlag } from "@/lib/countryFlag";
 import { diaryHeadline } from "@/lib/diary-headline";
 import { TodayDiaryToggle } from "@/components/TodayDiaryToggle";
+import { LastWeekCard } from "@/components/LastWeekCard";
 import { DailyRecapOverlay } from "@/components/DailyRecapOverlay";
 
 export const dynamic = "force-dynamic";
@@ -279,6 +280,37 @@ export default async function DashboardPage() {
   // The same prompt /write opens with today (promptForDate on the learner's day).
   const prompt = promptForDate(todayStr);
 
+  // ── Last week, on the first two days of this one ─────────────────────────
+  // Same week as the weekly goal (WEEK_TZ). Days, diaries and characters come
+  // from `entries`; saved words are one count on vocabulary_entries. Only
+  // worked out, and only shown, on Monday and Tuesday, and only if the
+  // learner wrote at all last week — an empty week gets no report card.
+  const lastWeekStart = (() => {
+    const d = utc(weekStart);
+    d.setUTCDate(d.getUTCDate() - 7);
+    return d.toISOString().slice(0, 10);
+  })();
+  const weekdayIndex = (utc(todayInTZ(WEEK_TZ)).getUTCDay() + 6) % 7; // Monday = 0
+  const lastWeekEntries = entries.filter((e) => e.diary_date >= lastWeekStart && e.diary_date < weekStart);
+  let lastWeek: { days: number; diaries: number; chars: number; words: number } | null = null;
+  if (weekdayIndex <= 1 && lastWeekEntries.length > 0) {
+    const { count } = await supabase
+      .from("vocabulary_entries")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", `${lastWeekStart}T00:00:00+09:00`)
+      .lt("created_at", `${weekStart}T00:00:00+09:00`);
+    lastWeek = {
+      days: new Set(lastWeekEntries.map((e) => e.diary_date)).size,
+      diaries: lastWeekEntries.length,
+      chars: lastWeekEntries.reduce(
+        (n, e) => n + [...(e.original_text ?? "")].filter((c) => !/[\s\u200b-\u200d\ufeff]/u.test(c)).length,
+        0,
+      ),
+      words: count ?? 0,
+    };
+  }
+
   // ── From people you follow: their two newest public diaries ──────────────
   // Read only. Blocks in either direction are left out, as the feed does.
   const [{ data: followRows }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
@@ -354,6 +386,7 @@ export default async function DashboardPage() {
           the wider view on the right (calendar, people you follow, totals). */}
       <div className="grid gap-7 lg:grid-cols-12 lg:items-start">
         <div className="min-w-0 space-y-6 lg:col-span-7">
+          {lastWeek && <LastWeekCard weekKey={lastWeekStart} {...lastWeek} />}
           {stats.today ? (
             /* ── Today, written: the diary itself on lined paper ── */
             <section aria-label={t("dashboard.todayDiary")} className="rounded-[22px] border border-line bg-paper p-5 sm:p-6">
