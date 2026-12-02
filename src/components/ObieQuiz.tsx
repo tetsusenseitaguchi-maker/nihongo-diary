@@ -172,7 +172,9 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
           <p className="text-xs font-semibold text-muted">{t(`quiz.prompt.${q.kind}`)}</p>
           {q.kind !== "natural" && (
             <p className="text-center font-jp text-3xl font-bold text-pine">
-              {q.kind === "reading" ? stripRubyText(q.word) : <Furigana text={q.word} />}
+              {/* The reading question shows the bare word — its reading is the
+                  answer. The meaning question shows it with furigana. */}
+              {q.kind === "reading" ? stripRubyText(q.word) : <Furigana text={q.display} />}
             </p>
           )}
           <div className="grid gap-2">
@@ -189,10 +191,8 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
                     q.kind === "meaning" ? "" : "font-jp"
                   } ${state}`}
                 >
-                  {/* Plain text for the two-way choice: the corrected version is stored
-                      with readings and the learner's original without, and
-                      furigana on one of the two would give the answer away. */}
-                  {q.kind === "natural" ? stripRubyText(c) : c}
+                  {/* Both choices carry furigana (lib/quiz.ts, withBorrowedReadings). */}
+                  {q.kind === "natural" ? <Furigana text={c} /> : c}
                 </button>
               );
             })}
@@ -206,7 +206,7 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
             >
               <span aria-hidden>{lastOk ? "🎉" : "💡"}</span>
               <span>
-                <b>{lastOk ? t("quiz.correct") : t("quiz.wrong")}</b> {q.note}
+                <b>{lastOk ? t("quiz.correct") : t("quiz.wrong")}</b> <Furigana text={q.note} className="font-jp" />
               </span>
             </div>
           )}

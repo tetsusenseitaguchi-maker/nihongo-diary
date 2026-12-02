@@ -1,4 +1,4 @@
-import { stripRubyText } from "@/lib/furigana";
+import { parseRubySegments, stripRubyText, vocabWordText } from "@/lib/furigana";
 import type { MistakeItem } from "@/lib/types";
 
 /**
@@ -9,7 +9,7 @@ import type { MistakeItem } from "@/lib/types";
 export const QUIZ_COUNT = 3;
 
 export type Question =
-  | { key: string; kind: "meaning"; word: string; choices: string[]; answer: number; note: string }
+  | { key: string; kind: "meaning"; word: string; display: string; choices: string[]; answer: number; note: string }
   | { key: string; kind: "reading"; word: string; choices: string[]; answer: number; note: string }
   | { key: string; kind: "natural"; choices: string[]; answer: number; note: string };
 
@@ -45,18 +45,26 @@ export function buildQuestions(words: QuizWord[], mistakes: MistakeItem[], recen
 
   for (const w of words) {
     const m = fourWay(w.meaning, meanings);
-    if (m) candidates.push({ key: `m:${w.word}`, kind: "meaning", word: w.word, ...m, note: `${w.word}（${w.reading}）= ${w.meaning}` });
+    // display: the word with its reading as furigana, for the question.
+    const display = vocabWordText(w.word, w.reading);
+    if (m) candidates.push({ key: `m:${w.word}`, kind: "meaning", word: w.word, display, ...m, note: `${display} = ${w.meaning}` });
     if (HAS_KANJI.test(w.word) && w.reading) {
       const r = fourWay(w.reading, readings);
-      if (r) candidates.push({ key: `r:${w.word}`, kind: "reading", word: w.word, ...r, note: `${w.word} = ${w.reading}` });
+      if (r) candidates.push({ key: `r:${w.word}`, kind: "reading", word: w.word, ...r, note: `${vocabWordText(w.word, w.reading)} = ${w.reading}` });
     }
   }
   for (const mk of mistakes) {
     const before = stripRubyText(mk.before ?? "").trim();
     const after = stripRubyText(mk.after ?? "").trim();
     if (!before || !after || before === after || after.length > 40) continue;
-    const choices = shuffle([mk.after, mk.before]);
-    candidates.push({ key: `n:${after}`, kind: "natural", choices, answer: choices.indexOf(mk.after), note: String(mk.note ?? "") });
+    // Both choices carry furigana. The corrected version is stored with its
+    // readings and the learner's original without, so the original borrows
+    // the corrected version's readings for the same kanji — furigana on one
+    // choice only would give the answer away.
+    const right = mk.after;
+    const wrong = withBorrowedReadings(mk.before, mk.after);
+    const choices = shuffle([right, wrong]);
+    candidates.push({ key: `n:${after}`, kind: "natural", choices, answer: choices.indexOf(right), note: String(mk.note ?? "") });
   }
 
   // Not asked recently; one question per word; a mix of kinds where possible.
@@ -80,3 +88,30 @@ export function buildQuestions(words: QuizWord[], mistakes: MistakeItem[], recen
   return picked;
 }
 
+
+/**
+ * `text` with furigana added from `source`: every kanji word that `source`
+ * gives a reading for is written as 漢字(かな) where it appears in `text`.
+ * Text that already carries readings is returned as it is.
+ */
+export function withBorrowedReadings(text: string, source: string): string {
+  if (/<ruby>|[一-鿿々〆ヶ][(（]/.test(text)) return text;
+  const readings = new Map<string, string>();
+  for (const seg of parseRubySegments(source)) {
+    if (seg.type === "ruby" && seg.base && seg.rt) readings.set(seg.base, seg.rt);
+  }
+  if (readings.size === 0) return text;
+  const bases = [...readings.keys()].sort((a, b) => b.length - a.length);
+  let out = "";
+  for (let i = 0; i < text.length; ) {
+    const base = bases.find((b) => text.startsWith(b, i));
+    if (base) {
+      out += `${base}(${readings.get(base)})`;
+      i += base.length;
+    } else {
+      out += text[i];
+      i += 1;
+    }
+  }
+  return out;
+}
