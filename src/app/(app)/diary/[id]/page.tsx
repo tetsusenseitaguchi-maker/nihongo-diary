@@ -319,42 +319,47 @@ export default async function DiaryDetailPage({
         </div>
       )}
 
-      {/* Title row */}
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">
-          {formatLong(entry.diary_date)}
-        </h1>
-        {entry.level && <Badge tone="moss">{entry.level}</Badge>}
-        {entry.correction_style && <Badge tone="sand">{entry.correction_style}</Badge>}
-        {isOwner ? (
-          <span className="ml-auto flex items-center gap-2">
-            <PublicToggle diaryId={id} initialPublic={Boolean(entry.is_public)} />
-            <DeleteDiaryButton diaryId={id} redirectAfter />
-          </span>
-        ) : (
-          <span className="ml-auto">
-            <ReportButton targetType="diary_entry" targetId={id} />
-          </span>
-        )}
-      </div>
-
-      {isOwner && (
-        <p className="-mt-3 text-xs text-muted">
-          {t("diary.publicNote")}
-        </p>
-      )}
-
-      {/* Tags */}
-      {(entry.tags ?? []).length > 0 && (
-        <TagChips tags={entry.tags ?? []} />
-      )}
-
-      {/* Optional title */}
-      {entry.title && (
-        <p className="rounded-2xl bg-mint/40 px-5 py-3 font-serif text-lg font-bold text-pine">
-          {entry.title}
-        </p>
-      )}
+      {/* Header: the date small, the title (or the date) large, its status
+          and tags in one row; the owner's controls on the right. */}
+      <header className="space-y-2">
+        <div className="flex items-start gap-3">
+          <div className="min-w-0 flex-1">
+            {entry.title && <p className="text-sm text-muted">{formatLong(entry.diary_date)}</p>}
+            <h1 className="font-serif text-2xl font-bold leading-snug tracking-tight text-pine">
+              {entry.title || formatLong(entry.diary_date)}
+            </h1>
+          </div>
+          {isOwner ? (
+            <span className="flex shrink-0 items-center gap-1">
+              <PublicToggle diaryId={id} initialPublic={Boolean(entry.is_public)} />
+              <DeleteDiaryButton diaryId={id} redirectAfter iconOnly />
+            </span>
+          ) : (
+            <span className="shrink-0">
+              <ReportButton targetType="diary_entry" targetId={id} />
+            </span>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          {entry.seeking_peer_correction ? (
+            <span className="rounded-full bg-apricot/15 px-2.5 py-0.5 text-[11px] font-bold text-ink/80">
+              {t("diary.seekingCorrection")}
+            </span>
+          ) : entry.corrected_japanese ? (
+            <span className="rounded-full bg-mint px-2.5 py-0.5 text-[11px] font-bold text-pine">
+              {t("dashboard.today.corrected")}
+            </span>
+          ) : (
+            <span className="rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-semibold text-ink/75">
+              {t("dashboard.today.saved")}
+            </span>
+          )}
+          {entry.level && <Badge tone="moss">{entry.level}</Badge>}
+          {entry.correction_style && <Badge tone="sand">{entry.correction_style}</Badge>}
+          {(entry.tags ?? []).length > 0 && <TagChips tags={entry.tags ?? []} />}
+        </div>
+        {isOwner && <p className="text-xs text-muted">{t("diary.publicNote")}</p>}
+      </header>
 
       {/* Location pins */}
       {places.length > 0 && (
@@ -404,11 +409,7 @@ export default async function DiaryDetailPage({
         // Owner: full correction result with explanation, mistakes, vocabulary, etc.
         entry.corrected_japanese ? (
           <>
-            <div className="flex items-center gap-2">
-              <span>🌸</span>
-              <h2 className="font-serif text-xl font-bold text-pine">添削結果</h2>
-              <span className="text-sm font-medium text-muted">{t("write.resultTitle")}</span>
-            </div>
+            <h2 className="font-serif text-xl font-bold text-pine">{t("write.resultTitle")}</h2>
             {/* Six flags, not the seven /write passes. nextSteps is omitted
                 on purpose — the prop's own docs say it belongs to the screen
                 where the learner has just been handed the correction, and
