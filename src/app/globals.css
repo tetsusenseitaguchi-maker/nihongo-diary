@@ -1402,3 +1402,23 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   .obie-rig-walk-loop .obie-rig-head, .obie-rig-walk-loop .obie-rig-ear, .obie-rig-walk-loop .obie-rig-tail,
   .replay-pop { animation: none; }
 }
+
+/* ── A new place reached — see src/components/PlaceReached.tsx ───────────────
+   The picture springs up, confetti falls once. Off under reduced motion. */
+.place-pop { animation: place-pop 700ms cubic-bezier(0.3, 0.7, 0.3, 1) 150ms both; }
+.place-confetti { opacity: 0; animation: place-confetti 1800ms ease-in both; }
+@keyframes place-pop {
+  0%   { transform: scale(0.3) rotate(-8deg); opacity: 0; }
+  55%  { transform: scale(1.12) rotate(3deg); opacity: 1; }
+  80%  { transform: scale(0.96); }
+  100% { transform: none; }
+}
+@keyframes place-confetti {
+  0%   { opacity: 0; transform: translate(0, -10px) rotate(0); }
+  10%  { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--drift), 320px) rotate(540deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .place-pop, .place-confetti { animation: none; }
+  .place-confetti { display: none; }
+}

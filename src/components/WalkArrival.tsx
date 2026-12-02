@@ -6,8 +6,13 @@ import { hasSeenTour } from "@/lib/tour/seen";
 import { useTour } from "@/contexts/tour";
 import { getClientTZ, todayInTZ } from "@/lib/date-tz";
 import { playWalkArrival } from "@/lib/sfx";
+import { PlaceReached } from "@/components/PlaceReached";
+import type { ReplayPlace } from "@/components/WalkReplay";
 
 /** The arrival's sound goes with the arrival — never on its own. */
+/** After the arrival step (about 2s), the place reached today, if any. */
+const PLACE_DELAY_MS = 2100;
+
 function arriveWithSound(el: HTMLDivElement | null): void {
   el?.setAttribute("data-walk-arrive", "");
   playWalkArrival({
@@ -165,21 +170,29 @@ function useRenderedByNavigation(): boolean {
 export function WalkArrival({
   total,
   todayStr,
+  reached = null,
   children,
 }: {
   total: number;
   todayStr: string;
+  /**
+   * The place this diary count lands on exactly, or null. When the arrival
+   * plays and this is set, PlaceReached follows it.
+   */
+  reached?: ReplayPlace | null;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const byNavigation = useRenderedByNavigation();
   const { isActive: tourRunning } = useTour();
   const [debug, setDebug] = useState<string | null>(null);
+  const [showPlace, setShowPlace] = useState(false);
 
   useLayoutEffect(() => {
     const mode = new URLSearchParams(window.location.search).get("walk");
     if (mode === "replay") {
       arriveWithSound(ref.current);
+      if (reached) window.setTimeout(() => setShowPlace(true), PLACE_DELAY_MS);
       return;
     }
 
@@ -220,7 +233,10 @@ export function WalkArrival({
       return;
     }
 
-    if (play) arriveWithSound(ref.current);
+    if (play) {
+      arriveWithSound(ref.current);
+      if (reached) window.setTimeout(() => setShowPlace(true), PLACE_DELAY_MS);
+    }
     writeSeen({ total, playedOn: play ? todayStr : (seen?.playedOn ?? null) });
     writeLast(decision);
     // Once per mount: this is about how the page was arrived at, not about
@@ -231,6 +247,7 @@ export function WalkArrival({
   return (
     <div ref={ref}>
       {children}
+      {showPlace && reached && <PlaceReached place={reached} onClose={() => setShowPlace(false)} />}
       {debug && (
         <pre className="mx-3 mb-3 overflow-x-auto whitespace-pre-wrap break-all rounded-lg bg-sand/60 p-2 font-mono text-[10px] leading-snug text-ink/80">
           {debug}

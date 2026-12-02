@@ -179,7 +179,15 @@ export async function ObieWalk({
 
       {/* The only client code in the walk: decides once, on arrival, whether
           the newest footprint and Obie play their 1.2s step. */}
-      <WalkArrival total={plan.total} todayStr={todayStr}>
+      <WalkArrival
+        total={plan.total}
+        todayStr={todayStr}
+        reached={(() => {
+          // The place today's count lands on exactly — celebrated after the step.
+          const d = plan.legs.find((l) => l.reached?.at === plan.total)?.reached;
+          return d ? { at: d.at, name: d.name, art: walkArtFor(d.slug) } : null;
+        })()}
+      >
       <div
         role="region"
         aria-label={t("dashboard.walk.scrollLabel")}
