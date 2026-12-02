@@ -25,6 +25,8 @@ import { countryFlag } from "@/lib/countryFlag";
 import { diaryHeadline } from "@/lib/diary-headline";
 import { TodayDiaryToggle } from "@/components/TodayDiaryToggle";
 import { LastWeekCard } from "@/components/LastWeekCard";
+import { OnThisDayCard } from "@/components/OnThisDayCard";
+import { onThisDay } from "@/lib/on-this-day";
 import { DailyRecapOverlay } from "@/components/DailyRecapOverlay";
 
 export const dynamic = "force-dynamic";
@@ -128,6 +130,8 @@ export default async function DashboardPage() {
   const entries = (data ?? []) as DiaryRow[];
   const { year, month, day: today, dateStr: todayStr } = nowInTZ(tz);
   const stats = computeStats(entries, todayStr);
+  // A diary from exactly a week / month / … ago, when there is one.
+  const thatDay = onThisDay(todayStr, entries);
 
   /**
    * Everything the learner has ever written, in characters.
@@ -457,6 +461,15 @@ export default async function DashboardPage() {
             </section>
           )}
 
+          {thatDay && (
+            <OnThisDayCard
+              id={thatDay.entry.id}
+              label={t(`dashboard.onThisDay.${thatDay.ago}`)}
+              headline={diaryHeadline(thatDay.entry.title ?? null, thatDay.entry.original_text ?? null)}
+              snippet={thatDay.entry.title ? (thatDay.entry.original_text ?? "") : ""}
+              readLabel={t("dashboard.onThisDay.read")}
+            />
+          )}
           <WeeklyGoalCard
             userId={user.id}
             initialTarget={weeklyTarget}
