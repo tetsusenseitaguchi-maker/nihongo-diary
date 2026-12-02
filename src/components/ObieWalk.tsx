@@ -152,6 +152,10 @@ export async function ObieWalk({
             places={plan.legs.flatMap((l) => (l.reached ? [{ at: l.reached.at, name: l.reached.name, art: walkArtFor(l.reached.slug) }] : []))}
             next={plan.next ? { at: plan.next.at, name: plan.next.name, art: walkArtFor(plan.next.slug) } : null}
           />
+          {/* Every place as a stamp — see /stamps. */}
+          <Link href="/stamps" className="rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-moss-600 hover:border-moss hover:text-pine">
+            {t("stamps.open")}
+          </Link>
         </div>
         <p className="text-xs text-ink/70">
           {/* No number at zero — the same rule as the cumulative card: a
