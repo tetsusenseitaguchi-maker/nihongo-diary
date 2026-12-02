@@ -23,6 +23,7 @@ import { HintsSection } from "@/components/HintsSection";
 import { SavedWordsRow, type SavedWord } from "@/components/SavedWordsRow";
 import { SaveCelebration } from "@/components/SaveCelebration";
 import { ObieQuiz } from "@/components/ObieQuiz";
+import { WriteBuddy } from "@/components/WriteBuddy";
 import { WordLookup } from "@/components/WordLookup";
 import { setDraftInProgress } from "@/lib/push-tap";
 import { DictationLink } from "@/components/DictationLink";
@@ -1506,10 +1507,16 @@ export default function WritePage() {
                     threshold, because the row is justify-between and the
                     "load a sample" button on the right would slide across to
                     fill the gap the moment the counter vanished. */}
-                <span className={`text-sm ${overLimit ? "font-semibold text-apricot" : "text-muted"}`}>
-                  {showCharCap
-                    ? t("write.charCount", { len, max: maxChars })
-                    : t("write.charCountPlain", { len })}
+                {/* Obie keeps the learner company beside the count — see
+                    WriteBuddy. Wrapped with the count so the row's
+                    justify-between still has exactly two children. */}
+                <span className="inline-flex items-center gap-2">
+                  <WriteBuddy len={len} />
+                  <span className={`text-sm ${overLimit ? "font-semibold text-apricot" : "text-muted"}`}>
+                    {showCharCap
+                      ? t("write.charCount", { len, max: maxChars })
+                      : t("write.charCountPlain", { len })}
+                  </span>
                 </span>
                 {/*
                   Loading the sample replaces the whole editor — it is a
