@@ -1143,6 +1143,7 @@
   "streak.dayOne": "Day 1!",
   "streak.days": "{n} days in a row!",
   "streak.toNext": "{n} more to {m} days",
+  "streak.milestone": "{n}-day streak!",
   "streak.dayCount": "{n} days",
   "notification.streak.title": "🔥 {n}-day streak",
   "notification.streak.body": "Today is still empty. One sentence keeps it going.",
