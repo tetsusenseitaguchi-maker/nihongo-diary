@@ -1,28 +1,27 @@
-import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { Card, LinkButton } from "@/components/ui";
-import { Icon, renderIcon } from "@/components/icons";
+import { Card } from "@/components/ui";
+import { Icon } from "@/components/icons";
 import { MiniCalendar } from "@/components/MiniCalendar";
-import { Furigana, NoRuby } from "@/components/Furigana";
+import { Furigana } from "@/components/Furigana";
 import { Avatar } from "@/components/ObiePhoto";
 import { DashboardObie } from "@/components/DashboardObie";
-import { StreakFlame } from "@/components/StreakFlame";
 import { ObieWalk } from "@/components/ObieWalk";
 import { obieMood } from "@/lib/obie-mood";
-import { templates } from "@/lib/mock-data";
 import { computeStats, type DiaryRow } from "@/lib/diary";
-import { daysToNextMilestone } from "@/lib/streak";
-import { monthLabel, formatShort } from "@/lib/dates";
-import { getServerT } from "@/lib/i18n-server";
+import { monthLabel } from "@/lib/dates";
+import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
 import { getTimezoneFromCookie } from "@/lib/tz-server";
 import { nowInTZ, previousDay, todayInTZ, startOfWeek } from "@/lib/date-tz";
 import { isNativeRequest } from "@/lib/native";
 import { hasDictation } from "@/lib/dictation";
 import { AudioIntroModal } from "@/components/AudioIntroModal";
 import { WebPushBanner } from "@/components/WebPushBanner";
-import { WeeklyGoalCard } from "@/components/WeeklyGoalCard";
+import { WeeklyGoalCard, type WeekDay } from "@/components/WeeklyGoalCard";
+import { DashboardQuizButton } from "@/components/DashboardQuizButton";
+import { promptForDate } from "@/lib/writing-prompts";
+import { countryFlag } from "@/lib/countryFlag";
 import { DailyRecapOverlay } from "@/components/DailyRecapOverlay";
 
 export const dynamic = "force-dynamic";
@@ -124,8 +123,6 @@ export default async function DashboardPage() {
   const entries = (data ?? []) as DiaryRow[];
   const { year, month, day: today, dateStr: todayStr } = nowInTZ(tz);
   const stats = computeStats(entries, todayStr);
-  // Same rungs as the badge on the correction result and as the sidebar.
-  const nextMilestone = daysToNextMilestone(stats.currentStreak);
 
   /**
    * Everything the learner has ever written, in characters.
@@ -191,9 +188,6 @@ export default async function DashboardPage() {
 
 
   const displayName = profile?.display_name || profile?.username || "Learner";
-  const avatarUrl = profile?.avatar_url || "";
-  // Same derivation the app header uses, so the two never disagree.
-  const initials = displayName.slice(0, 2).toUpperCase();
   const recent = entries.slice(0, 4);
 
   /**
@@ -256,6 +250,70 @@ export default async function DashboardPage() {
     }
   }
 
+  // ── For the redesigned layout ─────────────────────────────────────────────
+  const locale = await getLocaleFromCookie();
+  const utc = (d: string) => new Date(`${d}T00:00:00Z`);
+  // The seven days of the weekly goal's week (WEEK_TZ, as daysThisWeek), each
+  // marked written or not by diary_date — the same basis as the count.
+  const writtenDates = new Set(entries.map((e) => e.diary_date));
+  const week: WeekDay[] = Array.from({ length: 7 }, (_, i) => {
+    const d = utc(weekStart);
+    d.setUTCDate(d.getUTCDate() + i);
+    const iso = d.toISOString().slice(0, 10);
+    return {
+      label: d.toLocaleDateString(locale, { weekday: "narrow", timeZone: "UTC" }),
+      written: writtenDates.has(iso),
+      today: iso === todayStr,
+    };
+  });
+  const dateLabel = utc(todayStr).toLocaleDateString(locale, {
+    month: "long",
+    day: "numeric",
+    weekday: "long",
+    timeZone: "UTC",
+  });
+  // The same prompt /write opens with today (promptForDate on the learner's day).
+  const prompt = promptForDate(todayStr);
+
+  // ── From people you follow: their two newest public diaries ──────────────
+  // Read only. Blocks in either direction are left out, as the feed does.
+  const [{ data: followRows }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
+    supabase.from("follows").select("following_id").eq("follower_id", user.id).limit(500),
+    supabase.from("blocks").select("blocked_id").eq("blocker_id", user.id),
+    supabase.from("blocks").select("blocker_id").eq("blocked_id", user.id),
+  ]);
+  const blocked = new Set<string>([
+    ...(blockedByMe ?? []).map((r) => r.blocked_id as string),
+    ...(blockedMe ?? []).map((r) => r.blocker_id as string),
+  ]);
+  const followIds = (followRows ?? []).map((r) => r.following_id as string).filter((id) => !blocked.has(id));
+  let community: { id: string; text: string; name: string; initials: string; flag: string }[] = [];
+  if (followIds.length > 0) {
+    const { data: posts } = await supabase
+      .from("diary_entries")
+      .select("id, user_id, original_text")
+      .in("user_id", followIds)
+      .eq("is_public", true)
+      .order("created_at", { ascending: false })
+      .limit(2);
+    const authorIds = [...new Set((posts ?? []).map((p) => p.user_id as string))];
+    const { data: authors } = authorIds.length
+      ? await supabase.from("profiles").select("id, display_name, username, country").in("id", authorIds)
+      : { data: [] as { id: string; display_name: string | null; username: string | null; country: string | null }[] };
+    const byId = new Map((authors ?? []).map((a) => [a.id as string, a]));
+    community = (posts ?? []).map((p) => {
+      const a = byId.get(p.user_id as string);
+      const name = (a?.display_name || a?.username || "Learner") as string;
+      return {
+        id: p.id as string,
+        text: (p.original_text as string) ?? "",
+        name,
+        initials: name.slice(0, 2).toUpperCase(),
+        flag: countryFlag(a?.country as string | null),
+      };
+    });
+  }
+
   return (
     <div className="space-y-5">
       {/* One-time, and it holds its own screen back until the tour has been
@@ -280,422 +338,224 @@ export default async function DashboardPage() {
           query above; no select is widened for it. */}
       <WebPushBanner hasWritten={entries.length > 0} />
 
-      {/* Hero + stats */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <Card accent="none" className="relative overflow-hidden p-0 lg:col-span-7">
-          <div className="flex h-full flex-col justify-between gap-6 bg-sage/60 p-7 sm:flex-row sm:items-center">
-            <div className="max-w-xs">
-              <p className="font-jp text-sm font-semibold text-moss-600">おかえり、{displayName}さん 🌸</p>
-              <h1 className="mt-1 font-serif text-3xl font-bold leading-[1.15] text-pine">
-                {t("dashboard.tagline")}
-              </h1>
-              <p className="mt-3 text-sm text-ink/70">
-                <Furigana text="小(ちい)さな一歩(いっぽ)を、毎日(まいにち)。" />
-              </p>
-              {/* The streak, in the hero — the same number the stat card below
-                  has always carried, moved to where the eye lands first and to
-                  where it is still visible on a phone (the sidebar that used to
-                  be its home is hidden below lg, which is every iOS learner).
-                  stats is already computed, so this costs no query.
+      {/* Date and greeting. The learner's photo lives in the top bar, so it
+          is not repeated here. */}
+      <header className="px-1">
+        <p className="text-sm text-muted">{dateLabel}</p>
+        <h1 className="font-serif text-2xl font-bold text-pine">{t("dashboard.greeting", { name: displayName })}</h1>
+      </header>
 
-                  Nothing is drawn at zero: a 0 next to a flame is a scolding,
-                  and the learner who most needs the CTA below is exactly the
-                  one it would be scolding. */}
-              {stats.currentStreak > 0 && (
-                <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <span className="inline-flex items-center gap-1.5 text-[17px] font-bold text-pine">
-                    <StreakFlame className="h-6 w-6 shrink-0 self-center" />
-                    {stats.currentStreak === 1
-                      ? t("streak.dayOne")
-                      : t("streak.days", { n: stats.currentStreak })}
-                  </span>
-                  {nextMilestone && (
-                    <span className="text-xs text-ink/65">
-                      {t("streak.toNext", { n: nextMilestone.remaining, m: nextMilestone.next })}
-                    </span>
+      {/* One column on a phone; on a wide screen the day's work on the left
+          (today, the week, yesterday's sentence, the walk, recent diaries) and
+          the wider view on the right (calendar, people you follow, totals). */}
+      <div className="grid gap-7 lg:grid-cols-12 lg:items-start">
+        <div className="min-w-0 space-y-6 lg:col-span-7">
+          {stats.today ? (
+            /* ── Today, written: the diary itself on lined paper ── */
+            <section aria-label={t("dashboard.todayDiary")} className="rounded-[22px] border border-line bg-paper p-5 sm:p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${
+                    stats.today.corrected_japanese ? "bg-mint text-pine" : "bg-sand text-ink/80"
+                  }`}
+                >
+                  {stats.today.corrected_japanese && (
+                    <svg aria-hidden viewBox="0 0 24 24" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M5 12.5l4.5 4L19 7" />
+                    </svg>
                   )}
-                </p>
-              )}
-              {/* data-tour: the tour spotlights this CTA. Three separate
-                  a[href="/write"] elements live on this page, so the anchor
-                  says which one is meant. */}
-              <LinkButton href="/write" className="mt-5" data-tour="write-cta">
-                <Icon.pen className="h-4 w-4" /> {t("dashboard.writeCTA")}
-              </LinkButton>
-            </div>
-            {/* Obie and the learner, side by side and doing different jobs.
-                Obie changes with the day; the frame next to him is the
-                learner's own and still opens the photo form. */}
-            <div className="flex shrink-0 items-center gap-3 self-center sm:gap-4">
-              <DashboardObie mood={obie} todayStr={todayStr} />
-              <Link
-                href="/profile-setup"
-                className="group relative h-32 w-32 shrink-0 overflow-hidden rounded-2xl bg-paper/70 ring-1 ring-line sm:h-40 sm:w-40"
-                aria-label={t("dashboard.changePhoto")}
-              >
-                {avatarUrl ? (
-                  <Image src={avatarUrl} alt={displayName} fill className="object-cover" sizes="(min-width: 640px) 160px, 128px" />
-                ) : (
-                  /* Was /obie.png. The frame is the learner's, so its empty
-                     state should stand in for them and not put a second Obie
-                     a few pixels from the first. Initials are what the header
-                     and the feed already show for a missing photo, so this is
-                     the app's own answer rather than a new one. */
-                  <span className="grid h-full w-full place-items-center">
-                    <Avatar initials={initials} size={64} />
-                  </span>
-                )}
-                <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1 bg-pine/70 py-1.5 text-[11px] font-semibold text-cream opacity-0 transition-opacity group-hover:opacity-100">
-                  <Icon.camera className="h-3.5 w-3.5" /> {t("dashboard.changePhoto")}
+                  {stats.today.corrected_japanese ? t("dashboard.today.corrected") : t("dashboard.today.saved")}
                 </span>
-              </Link>
-            </div>
-          </div>
-        </Card>
-
-        <div className="grid grid-cols-2 gap-4 lg:col-span-5">
-          <StatCard
-            icon="book"
-            label={t("dashboard.stats.total")}
-            value={stats.total}
-            sub={<Furigana text="これまで合計(ごうけい)" />}
-          />
-          <StatCard
-            icon="calendar"
-            label={t("dashboard.stats.thisMonth")}
-            value={stats.thisMonthCount}
-            sub={`${stats.monthDelta >= 0 ? "+" : ""}${stats.monthDelta}`}
-            subAccent
-          />
-          {/* ── Obie's walk ─────────────────────────────────────────────
-              Directly under Total Diaries, because the walk moves by that
-              same number — one footprint per diary, in total, not the streak
-              (the 🔥 stays in the hero). Here it is also where a learner with
-              a single diary meets it, above the day's review cards.
-
-              Shown from zero diaries, without a number. id and diary_date
-              only, oldest first. min-w-0 because the road is far wider than
-              the card and scrolls inside it. */}
-          <ObieWalk
-            steps={entries.map(({ id, diary_date }) => ({ id, diary_date })).reverse()}
-            todayStr={todayStr}
-            className="col-span-2 min-w-0"
-          />
-          {/* ── What has piled up ────────────────────────────────────────
-              The third card, full width under the two counts it belongs with:
-              Total Diaries counts entries, This Month counts entries in a
-              window, and this one counts the two things that only ever go up.
-
-              Two figures in one card rather than two cards, because they are
-              one idea — days and characters are the same pile measured twice —
-              and because a fourth card would push the streak onto a third row.
-
-              Absent below the threshold (see CUMULATIVE_MIN_DAYS), and when it
-              is absent the grid is exactly the three-card layout it was before:
-              two halves, then the streak across the bottom. Nothing reflows. */}
-          {showCumulative && (
-            <Card accent="apricot" className="col-span-2 p-4">
-              <div className="grid grid-cols-2 divide-x divide-line">
-                <div className="pr-4">
-                  <p className="text-xs font-semibold text-muted">{t("dashboard.cumulative.daysLabel")}</p>
-                  <p className="stat-rise mt-2 font-serif text-3xl font-bold text-pine">{stats.totalDays}</p>
-                </div>
-                <div className="pl-4">
-                  <p className="text-xs font-semibold text-muted">{t("dashboard.cumulative.charsLabel")}</p>
-                  {/* Explicit locale: this renders on the server, whose own
-                      locale is not the learner's and is not worth inheriting. */}
-                  <p className="stat-rise mt-2 font-serif text-3xl font-bold text-pine" style={{ animationDelay: "120ms" }}>{totalChars.toLocaleString("en-US")}</p>
-                </div>
+                {stats.today.level && <span className="text-xs text-muted">{stats.today.level}</span>}
               </div>
-              {/* Cumulative, never an average — the count of diaries behind the
-                  two totals, so the numbers read as a pile rather than a rate. */}
-              <p className="mt-2 text-xs text-muted">{t("dashboard.cumulative.daysSub", { n: stats.total })}</p>
-            </Card>
+              <div className="mt-3 flex items-end gap-3">
+                <p className="genkou-lines min-w-0 flex-1 font-jp text-[15px] text-ink line-clamp-4">{stats.today.original_text}</p>
+                <DashboardObie mood={obie} todayStr={todayStr} />
+              </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  href={`/diary/${stats.today.id}`}
+                  className="press-in flex h-12 flex-1 items-center justify-center rounded-full bg-pine px-5 font-bold text-cream transition-colors hover:bg-pine/90"
+                >
+                  {stats.today.corrected_japanese ? t("dashboard.today.seeCorrection") : t("dashboard.today.open")}
+                </Link>
+                <DashboardQuizButton todayId={stats.today.id} className="flex-1" />
+              </div>
+            </section>
+          ) : (
+            /* ── Today, not yet written: the one thing to do ── */
+            <section aria-label={t("dashboard.todayDiary")} className="relative overflow-hidden rounded-[22px] bg-pine p-5 text-cream sm:p-7">
+              <div aria-hidden className="genkou-grid absolute inset-0" />
+              <div className="relative flex items-end gap-3">
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-cream/70">{t("dashboard.todayDiary")}</p>
+                  <h2 className="mt-1 font-serif text-[26px] font-bold leading-snug text-balance text-cream sm:text-3xl">
+                    {t("dashboard.today.headline")}
+                  </h2>
+                </div>
+                <DashboardObie mood={obie} todayStr={todayStr} />
+              </div>
+              {prompt && (
+                <Link
+                  href="/write"
+                  className="relative mt-4 block rounded-2xl border border-cream/15 bg-cream/10 px-4 py-3 transition-colors hover:bg-cream/15"
+                >
+                  <span className="block text-[11px] text-cream/70">{t("dashboard.today.prompt")}</span>
+                  <span className="block font-jp text-[15px] font-medium text-cream">
+                    <Furigana text={prompt.jp} />
+                  </span>
+                </Link>
+              )}
+              {/* data-tour: the tour spotlights this CTA. */}
+              <Link
+                href="/write"
+                data-tour="write-cta"
+                className="press-in relative mt-4 flex h-[52px] items-center justify-center gap-2 rounded-full bg-cream text-base font-bold text-pine transition-colors hover:bg-paper"
+              >
+                <Icon.pen className="h-5 w-5" /> {t("dashboard.writeCTA")}
+              </Link>
+            </section>
           )}
 
-          {/* ── The week, and the streak under it ────────────────────────
-              This replaces the full-width streak StatCard rather than joining
-              it: the grid keeps its three rows, and the streak keeps its place
-              on the page at a smaller size.
-
-              The swap is the point of the feature. A streak breaks the first
-              day you miss; a week does not — miss Tuesday and Thursday still
-              gets you there. Measured across 883 active user-weeks, 57.4% are a
-              single day and only 28.3% reach three, so a number that assumes
-              daily writing is, for most learners, a number that is broken.
-
-              stats.currentStreak is read and drawn smaller. Nothing in
-              lib/streak.ts or layout.tsx's inline copy is touched. */}
           <WeeklyGoalCard
             userId={user.id}
             initialTarget={weeklyTarget}
             daysThisWeek={daysThisWeek}
             currentStreak={stats.currentStreak}
+            week={week}
           />
-        </div>
-      </div>
 
-      {/* ── Yesterday's sentence ──────────────────────────────────────────
-          Directly under the hero and across the full width, because it is the
-          one thing on this page that expires: tomorrow the sentence is a day
-          older and the spacing this is built on has gone. Absent on most
-          visits, so it costs the usual layout nothing. */}
-      {reviewDiaryId && (
-        <Card accent="none" className="border-moss/20 bg-mint/30 p-5">
-          <div className="flex flex-wrap items-center gap-4">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-paper text-pine">
-              <Icon.speaker className="h-6 w-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="font-serif text-lg font-bold text-pine">
-                {t("dashboard.review.title")}
-              </h2>
-              <p className="mt-0.5 text-sm text-ink/70">
-                {reviewIsSecondTime
-                  ? t("dashboard.review.bodyAgain")
-                  : t("dashboard.review.bodyFirst")}
-              </p>
-              {/* Only when today is still blank. The loop is dictation first,
-                  then today's diary, and naming the next step is most of what
-                  makes it a loop rather than two features. A quiet link, not a
-                  second button — the hero already has the loud one. */}
-              {!stats.today && (
-                <Link
-                  href="/write"
-                  className="mt-1 inline-block text-xs font-semibold text-moss-600 hover:text-pine"
-                >
-                  {t("dashboard.review.thenWrite")}
-                </Link>
-              )}
-            </div>
-            <LinkButton href={`/dictation/${reviewDiaryId}`} size="sm" className="shrink-0">
-              <Icon.arrow className="h-4 w-4" /> {t("dashboard.review.cta")}
-            </LinkButton>
-          </div>
-        </Card>
-      )}
+          {/* Yesterday's sentence: the one thing here that expires, so it sits
+              right under the week. Absent on most visits. */}
+          {reviewDiaryId && (
+            <Link
+              href={`/dictation/${reviewDiaryId}`}
+              className="press-in flex items-center gap-3 rounded-2xl bg-mint/60 px-4 py-3 transition-colors hover:bg-mint"
+            >
+              <Icon.speaker className="h-6 w-6 shrink-0 text-moss-600" />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-pine">{t("dashboard.review.title")}</span>
+                <span className="block text-xs text-ink/75">
+                  {reviewIsSecondTime ? t("dashboard.review.bodyAgain") : t("dashboard.review.bodyFirst")}
+                </span>
+              </span>
+              <Icon.arrow className="h-4 w-4 shrink-0 text-muted" />
+            </Link>
+          )}
 
+          {/* ── Obie's walk ───────────────────────────────────────────────
+              One footprint per diary, in total. id and diary_date only,
+              oldest first. min-w-0 because the road scrolls inside it. */}
+          <ObieWalk
+            steps={entries.map(({ id, diary_date }) => ({ id, diary_date })).reverse()}
+            todayStr={todayStr}
+            className="min-w-0"
+          />
 
-      {/* Main + rail */}
-      <div className="grid gap-5 lg:grid-cols-12">
-        <div className="min-w-0 space-y-5 lg:col-span-7">
-          <div className="grid gap-5 md:grid-cols-2">
-            {/* Today's diary */}
-            <Card className="flex flex-col p-5">
-              <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.todayDiary")}</h2>
-              {stats.today ? (
-                <>
-                  <div className="mt-3 flex gap-2 text-xs">
-                    {stats.today.level && (
-                      <span className="rounded-full bg-mint px-2.5 py-1 font-semibold text-pine">{stats.today.level}</span>
-                    )}
-                    {stats.today.correction_style && (
-                      <span className="rounded-full bg-sand px-2.5 py-1 font-semibold text-ink/70">{stats.today.correction_style}</span>
-                    )}
-                  </div>
-                  <div className="genkou-soft mt-3 flex-1 rounded-xl border border-line p-3">
-                    <p className="font-jp text-sm leading-relaxed text-ink line-clamp-4">{stats.today.original_text}</p>
-                  </div>
-                  <Link href={`/diary/${stats.today.id}`} className="mt-3 text-right text-sm font-semibold text-moss-600 hover:text-pine">
-                    {t("dashboard.seeCorrection")}
-                  </Link>
-                </>
-              ) : (
-                <div className="mt-3 flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-line py-8 text-center">
-                  <span className="text-2xl">🌸</span>
-                  <p className="text-sm text-ink/70">
-                    <Furigana text="今日(きょう)の日記(にっき)はまだです。" />
-                    <br />
-                    <span className="text-muted">{t("dashboard.noEntry")}</span>
-                  </p>
-                  <LinkButton href="/write" size="sm">
-                    <Icon.pen className="h-4 w-4" /> {t("dashboard.writeCTA")}
-                  </LinkButton>
-                </div>
-              )}
-            </Card>
-
-            {/* AI feedback */}
-            <Card className="flex flex-col bg-mint/30 p-5">
-              <h2 className="flex items-center gap-1.5 font-serif text-lg font-bold text-pine">
-                <Icon.sparkle className="h-4 w-4 text-moss" /> {t("dashboard.aiFeedback")}
-              </h2>
-              {stats.today?.corrected_japanese ? (
-                <>
-                  <div className="mt-3 rounded-xl bg-paper p-3">
-                    <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-moss-600">
-                      {t("dashboard.correctedLabel")} · <Furigana text="直(なお)した日本語(にほんご)" />
-                    </p>
-                    <p className="font-jp text-sm leading-relaxed text-ink"><Furigana text={stats.today.corrected_japanese} /></p>
-                  </div>
-                  {stats.today.english_explanation && (
-                    <div className="mt-3">
-                      <p className="mb-1 text-[11px] font-bold uppercase tracking-wide text-moss-600">{t("dashboard.explanationLabel")}</p>
-                      {/* Read straight off the diary row, so it never becomes a
-                          Correction and the PlainText brand never sees it. Same
-                          column as correction.explanation, and stored rows can
-                          carry <ruby> the prompts no longer allow. */}
-                      <p className="line-clamp-3 text-sm leading-relaxed text-ink/75"><NoRuby text={stats.today.english_explanation} /></p>
-                    </div>
-                  )}
-                  <Link href={`/diary/${stats.today.id}`} className="mt-auto pt-3 text-right text-sm font-semibold text-moss-600 hover:text-pine">
-                    {t("dashboard.seeDetails")}
-                  </Link>
-                </>
-              ) : (
-                <p className="mt-3 flex flex-1 items-center justify-center text-center text-sm text-ink/60">
-                  {t("dashboard.emptyFeedback")}
-                </p>
-              )}
-            </Card>
-          </div>
-
-          {/* Templates + Feed */}
-          <div className="grid gap-5 md:grid-cols-2">
-            {/* min-w-0: this card holds `truncate` text, whose min-content is
-                the whole line — a grid item defaults to min-width:auto, so
-                that width became the track's floor and both cards in the row
-                rendered wider than the screen (427px against 343px at 375px
-                wide). The inner min-w-0 on the flex row cannot prevent it:
-                min-width:0 permits shrinking inside a container that already
-                has a width, and does nothing about the intrinsic width the
-                item hands upward. The card itself has to be allowed to
-                shrink; then truncate does its job. */}
-            <Card className="min-w-0 p-5">
-              <div className="mb-3 flex items-center justify-between">
-                <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.templates")}</h2>
-                <Link href="/support" className="text-xs font-semibold text-moss-600 hover:text-pine">{t("common.seeAll")}</Link>
-              </div>
-              <ul className="space-y-1">
-                {templates.slice(0, 4).map((tmpl) => (
-                  <li key={tmpl.id}>
-                    <Link href="/write" className="flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-mint/50">
-                      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-mint text-pine">#</span>
-                      <span className="min-w-0 flex-1">
-                        {/* ここは ruby を含む truncate。省略位置が熟語の直前に来ると、
-                            base（漢字）が切られて rt（ふりがな）だけが省略記号の上に
-                            残る。日本語学習アプリなので、読みだけが浮いた状態は
-                            学習者に誤読を与える。文言を長くする / 表示件数を増やす
-                            ときは 320px で必ず目視すること。
-
-                            現在表示している4件はどの幅でもその位置に来ないため、
-                            実際には発生していない（320px で省略されるのは4件目だが、
-                            ルビが先頭の 今日 だけなので安全）。 */}
-                        <span className="block truncate font-jp text-sm font-medium text-ink"><Furigana text={tmpl.starter} /></span>
-                        <span className="block truncate text-xs text-muted">{tmpl.description}</span>
-                      </span>
-                      <Icon.arrow className="h-4 w-4 shrink-0 text-muted" />
-                    </Link>
-                  </li>
-                ))}
+          {/* Recent diaries */}
+          <section aria-label={t("dashboard.recentDiaries")}>
+            <SectionHead title={t("dashboard.recentDiaries")} href="/history" link={t("common.seeAll")} />
+            {recent.length === 0 ? (
+              <p className="py-4 text-sm text-muted">{t("dashboard.noRecent")}</p>
+            ) : (
+              <ul className="divide-y divide-line border-t border-line">
+                {recent.map((e) => {
+                  const d = utc(e.diary_date);
+                  return (
+                    <li key={e.id}>
+                      <Link href={`/diary/${e.id}`} className="group flex items-center gap-4 py-3">
+                        <span className="w-10 shrink-0 text-center leading-tight">
+                          <span className="block font-serif text-xl font-bold text-pine">{d.getUTCDate()}</span>
+                          <span className="text-[11px] text-muted">
+                            {d.toLocaleDateString(locale, { weekday: "short", timeZone: "UTC" })}
+                          </span>
+                        </span>
+                        <span className="min-w-0 flex-1 truncate font-jp text-sm text-ink group-hover:text-pine">{e.original_text}</span>
+                        <span
+                          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                            e.corrected_japanese ? "bg-mint text-pine" : "bg-sand text-ink/80"
+                          }`}
+                        >
+                          {e.corrected_japanese ? t("dashboard.today.corrected") : t("dashboard.today.saved")}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
-            </Card>
-
-            {/* Feed card — min-w-0 for the same reason, though nothing in it
-                is nowrap today. It shares the single track with the card
-                above, so whichever of the two refuses to shrink sets the
-                width of both. */}
-            <Card accent="none" className="flex min-w-0 flex-col border-moss/20 bg-sage/30 p-5">
-              <div className="mb-3">
-                <span className="text-2xl">🌱</span>
-                <h2 className="mt-2 font-serif text-lg font-bold text-pine">{t("dashboard.feedSection")}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-ink/70">
-                  <span className="font-jp"><Furigana text="他(ほか)の学習者(がくしゃ)の日記(にっき)を読(よ)んで、つながろう。" /></span>
-                  <span className="mt-1 block text-muted">{t("dashboard.feedDesc")}</span>
-                </p>
-              </div>
-              <div className="mt-auto">
-                <Link
-                  href="/feed"
-                  className="flex items-center justify-center gap-2 rounded-full border border-moss/40 bg-paper px-4 py-2.5 text-sm font-semibold text-pine transition-colors hover:border-moss hover:bg-mint/50"
-                >
-                  {t("dashboard.feedButton")} <Icon.arrow className="h-4 w-4" />
-                </Link>
-              </div>
-            </Card>
-          </div>
+            )}
+          </section>
         </div>
 
-        {/* Right rail */}
-        <div className="min-w-0 space-y-5 lg:col-span-5">
-          <Card className="p-5">
+        <aside className="min-w-0 space-y-6 lg:col-span-5">
+          {/* The month, on wide screens only. On a phone the week strip above
+              carries the same thing, and the full calendar is one tap away. */}
+          <Card className="hidden p-5 lg:block">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.calendar")}</h2>
               <span className="text-sm font-medium text-muted">{monthLabel(year, month)}</span>
             </div>
             <MiniCalendar year={year} month={month} activeDays={stats.activeDaysThisMonth} today={today} />
-
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
-              <span className="flex items-center gap-1.5 text-sm font-medium text-ink/80">
-                <Icon.flame className="h-4 w-4 text-apricot" /> {stats.currentStreak} <Furigana text="日(にち)" />
-              </span>
+            <div className="mt-3 border-t border-line pt-3 text-right">
               <Link href="/calendar" className="text-sm font-semibold text-moss-600 hover:text-pine">{t("dashboard.seeCalendar")}</Link>
             </div>
           </Card>
 
-          {/* Recent diaries */}
-          <Card className="p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.recentDiaries")}</h2>
-              <Link href="/history" className="text-xs font-semibold text-moss-600 hover:text-pine">{t("common.seeAll")}</Link>
-            </div>
-            {recent.length === 0 ? (
-              <p className="py-4 text-center text-sm text-muted">
-                <Furigana text="まだ日記(にっき)がありません。" /><br />{t("dashboard.noRecent")}
-              </p>
+          {/* People you follow: their newest public diaries, or the way to
+              find some. Real diaries rather than a description of the feed. */}
+          <section aria-label={t("dashboard.community.title")}>
+            <SectionHead title={t("dashboard.community.title")} href="/feed" link={t("dashboard.community.cta")} />
+            {community.length === 0 ? (
+              <p className="border-t border-line py-3 text-sm text-ink/75">{t("dashboard.community.empty")}</p>
             ) : (
-              <ul className="divide-y divide-line">
-                {recent.map((e) => (
-                  <li key={e.id}>
-                    <Link href={`/diary/${e.id}`} className="group flex items-center gap-3 py-3">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-mint text-[11px] font-bold text-pine">
-                        {formatShort(e.diary_date)}
+              <ul className="divide-y divide-line border-t border-line">
+                {community.map((c) => (
+                  <li key={c.id}>
+                    <Link href={`/diary/${c.id}`} className="group flex items-center gap-3 py-3">
+                      <Avatar initials={c.initials} size={36} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-bold text-pine">
+                          {c.name} {c.flag && <span aria-hidden>{c.flag}</span>}
+                        </span>
+                        <span className="block truncate font-jp text-sm text-ink group-hover:text-pine">{c.text}</span>
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-jp text-sm text-ink group-hover:text-pine">{e.original_text}</span>
-                      {e.level && <span className="shrink-0 rounded-full bg-sand px-2 py-0.5 text-xs font-semibold text-ink/70">{e.level}</span>}
                     </Link>
                   </li>
                 ))}
               </ul>
             )}
-          </Card>
-        </div>
+          </section>
+
+          {/* Totals — only from three days written; see CUMULATIVE_MIN_DAYS. */}
+          {showCumulative && (
+            <section aria-label={t("dashboard.cumulative.daysLabel")} className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl bg-sand/70 px-4 py-3">
+                <p className="text-xs text-ink/75">{t("dashboard.cumulative.daysLabel")}</p>
+                <p className="stat-rise font-serif text-[26px] font-bold text-pine">{stats.totalDays}</p>
+              </div>
+              <div className="rounded-2xl bg-sand/70 px-4 py-3">
+                <p className="text-xs text-ink/75">{t("dashboard.cumulative.charsLabel")}</p>
+                {/* Explicit locale: this renders on the server. */}
+                <p className="stat-rise font-serif text-[26px] font-bold text-pine" style={{ animationDelay: "120ms" }}>
+                  {totalChars.toLocaleString("en-US")}
+                </p>
+              </div>
+            </section>
+          )}
+        </aside>
       </div>
     </div>
   );
 }
 
-function StatCard({
-  icon,
-  label,
-  value,
-  sub,
-  subAccent,
-  iconTint = "moss",
-  className = "",
-}: {
-  icon: string;
-  label: string;
-  value: string | number;
-  sub: React.ReactNode;
-  subAccent?: boolean;
-  iconTint?: "moss" | "apricot";
-  className?: string;
-}) {
+/** A section title with its "see all" link on the right. */
+function SectionHead({ title, href, link }: { title: string; href: string; link: string }) {
   return (
-    <Card accent={iconTint === "apricot" ? "apricot" : "pine"} className={`p-4 ${className}`}>
-      <div className="flex items-start justify-between">
-        <p className="text-xs font-semibold text-muted">{label}</p>
-        <span
-          className={`grid h-8 w-8 place-items-center rounded-full ${
-            iconTint === "apricot" ? "bg-apricot/15 text-apricot" : "bg-mint text-moss-600"
-          }`}
-        >
-          {renderIcon(icon, "h-4 w-4")}
-        </span>
-      </div>
-      <p className="mt-2 font-serif text-3xl font-bold text-pine">{value}</p>
-      <p className={`mt-0.5 text-xs ${subAccent ? "font-semibold text-moss-600" : "text-muted"}`}>{sub}</p>
-    </Card>
+    <div className="mb-2 flex items-baseline justify-between px-1">
+      <h2 className="font-serif text-lg font-bold text-pine">{title}</h2>
+      <Link href={href} className="text-sm font-semibold text-moss-600 hover:text-pine">
+        {link}
+      </Link>
+    </div>
   );
 }

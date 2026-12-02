@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Card } from "@/components/ui";
 import { WEEKLY_GOAL_ANCHOR_ID } from "@/components/DailyRecapOverlay";
-import { Icon } from "@/components/icons";
+import { StreakFlame } from "@/components/StreakFlame";
 import { useT } from "@/contexts/locale";
 
 /**
- * 「今週は何日書くか」。ダッシュボードの主役で、ストリークはその下の1行。
+ * 「今週は何日書くか」。ダッシュボードの「今日」のすぐ下の、今週7日の列。
+ *
+ * 7つの丸は今週書いた日（diary_date）。その下に、週目標の残り日数（主役）と
+ * ストリーク（脇役）を1行で。週の始まりと各日の書いた/書いていないは
+ * サーバー（dashboard/page.tsx）が数えて渡す。ここは描くだけ。
  *
  * ── なぜ週目標が大きく、ストリークが小さいのか ──────────────────
  * ストリークは1日休んだ瞬間に折れる。週目標は折れない — 火曜に休んでも
@@ -43,11 +46,19 @@ import { useT } from "@/contexts/locale";
 /** アプリが出す選択肢。DB の CHECK は 1..7 と広い（週2日を足す余地）。 */
 const GOAL_OPTIONS = [3, 5, 7] as const;
 
+export interface WeekDay {
+  /** 曜日の1文字（学習者の言語で）。 */
+  label: string;
+  written: boolean;
+  today: boolean;
+}
+
 export function WeeklyGoalCard({
   userId,
   initialTarget,
   daysThisWeek,
   currentStreak,
+  week,
 }: {
   userId: string;
   /** weekly_goals.target_days。行が無ければ null = 未設定。 */
@@ -56,6 +67,8 @@ export function WeeklyGoalCard({
   daysThisWeek: number;
   /** 表示のみ。計算には一切関与しない。 */
   currentStreak: number;
+  /** 今週の7日、週の始まりから。 */
+  week: WeekDay[];
 }) {
   const t = useT();
   const [target, setTarget] = useState<number | null>(initialTarget);
@@ -83,30 +96,21 @@ export function WeeklyGoalCard({
     setStatus("idle");
   }
 
-  // ドットは目標のぶんだけ並べ、達成ぶんを塗る。超過は塗り切りで止める —
-  // 目標より多く書いた週に「4/3日」と出すのは、約束を守った人に算数の
-  // 違和感を渡すことになる。
-  const filled = target ? Math.min(daysThisWeek, target) : 0;
-
-  const streakLine = (
-    <div className="mt-3 flex items-center gap-1.5 border-t border-line pt-2 text-xs text-muted">
-      <Icon.flame className="h-3.5 w-3.5 text-apricot" />
-      <span>{t("weeklyGoal.streak", { n: currentStreak })}</span>
-    </div>
-  );
+  const remaining = target ? Math.max(0, target - daysThisWeek) : 0;
 
   const chooser = (
-    <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("weeklyGoal.chooseAria")}>
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("weeklyGoal.chooseAria")}>
+      <span className="text-sm text-ink/75">{t("dashboard.week.setGoal")}</span>
       {GOAL_OPTIONS.map((n) => (
         <button
           key={n}
           type="button"
           disabled={status === "saving"}
           onClick={() => pick(n)}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`press-in rounded-full px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
             n === target
               ? "bg-pine text-cream"
-              : "border border-line bg-paper text-ink/70 hover:border-moss hover:text-pine"
+              : "border border-line bg-paper text-ink/75 hover:border-moss hover:text-pine"
           }`}
         >
           {n === 7 ? t("weeklyGoal.everyDay") : t("weeklyGoal.nDays", { n })}
@@ -116,48 +120,64 @@ export function WeeklyGoalCard({
   );
 
   return (
-    <Card accent="apricot" className="col-span-2 p-4" id={WEEKLY_GOAL_ANCHOR_ID}>
-      {target === null || editing ? (
-        <>
-          <p className="font-serif text-base font-bold text-pine">{t("weeklyGoal.setTitle")}</p>
-          <p className="mt-0.5 text-xs text-muted">{t("weeklyGoal.setBody")}</p>
-          {chooser}
-        </>
-      ) : (
-        <>
-          <div className="flex items-start justify-between gap-2">
-            <p className="text-xs font-semibold text-muted">{t("weeklyGoal.title")}</p>
+    <section id={WEEKLY_GOAL_ANCHOR_ID} aria-label={t("dashboard.week.title")} className="px-1">
+      {/* The week, one column a day. A written day is a filled dot with a
+          tick (popping in one after another), today is ringed, the rest are a
+          dashed outline — days still open, not days missed. */}
+      <ol className="grid grid-cols-7 gap-1">
+        {week.map((d, i) => (
+          <li key={i} className="flex flex-col items-center gap-1.5">
+            <span className={`text-xs ${d.today ? "font-bold text-pine" : "text-muted"}`}>{d.label}</span>
+            <span
+              className={`grid h-8 w-8 place-items-center rounded-full border-2 ${
+                d.written
+                  ? `goal-dot-in ${d.today ? "border-pine bg-pine" : "border-moss bg-moss"}`
+                  : d.today
+                    ? "border-pine bg-paper"
+                    : "border-dashed border-line"
+              }`}
+              style={d.written ? { animationDelay: `${120 + i * 70}ms` } : undefined}
+            >
+              {d.written && (
+                <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--color-cream)" }}>
+                  <path d="M5 12.5l4.5 4L19 7" />
+                </svg>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        {currentStreak > 0 ? (
+          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-pine">
+            <StreakFlame className="h-5 w-5 shrink-0" />
+            {t("dashboard.week.streak", { n: currentStreak })}
+          </span>
+        ) : (
+          <span />
+        )}
+        {target === null || editing ? null : (
+          <span className="flex items-center gap-2 text-sm text-ink/75">
+            {remaining === 0
+              ? t("dashboard.week.goalMet")
+              : remaining === 1
+                ? t("dashboard.week.toGoalOne")
+                : t("dashboard.week.toGoal", { n: remaining })}
             <button
               type="button"
               onClick={() => setEditing(true)}
-              className="shrink-0 text-xs font-semibold text-moss-600 hover:text-pine"
+              className="text-xs font-semibold text-moss-600 hover:text-pine"
             >
               {t("weeklyGoal.change")}
             </button>
-          </div>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <div className="flex items-center gap-1.5" aria-hidden>
-              {Array.from({ length: target }, (_, i) => (
-                <span
-                  key={i}
-                  className={`h-3 w-3 shrink-0 rounded-full ${
-                    i < filled ? "goal-dot-in bg-pine" : "border border-line bg-paper"
-                  }`}
-                  style={i < filled ? { animationDelay: `${150 + i * 90}ms` } : undefined}
-                />
-              ))}
-            </div>
-            <p className="font-serif text-3xl font-bold leading-none text-pine">
-              {daysThisWeek}
-              <span className="text-lg">{t("weeklyGoal.outOf", { n: target })}</span>
-            </p>
-          </div>
-        </>
-      )}
+          </span>
+        )}
+      </div>
+      {(target === null || editing) && <div className="mt-3">{chooser}</div>}
       {status === "error" && (
         <p className="mt-2 text-xs font-semibold text-red-600">{t("weeklyGoal.saveError")}</p>
       )}
-      {streakLine}
-    </Card>
+    </section>
   );
 }
