@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { SeasonHead, SeasonNeck } from "@/components/ObieSeason";
 
 /**
  * Obie on the walk, drawn as vector parts instead of a two-frame sprite.
@@ -163,6 +164,7 @@ export function ObieRig({ className = "", style }: { className?: string; style?:
             <Blob parts={[[128, 84, 12], [144, 84, 11], [154, 80, 8]]} fill={FUR} />
             <path d="M116 84 Q134 97 156 85" fill="none" stroke={LINE} strokeWidth={8.6} strokeLinecap="round" />
             <path d="M116 84 Q134 97 156 85" fill="none" stroke="#2E6B47" strokeWidth={5} strokeLinecap="round" />
+            <SeasonNeck view="side" />
             <Blob parts={fluff(138, 56, 28, 27, 16, 7, 0.1)} fill={FUR} />
             <Glow cx={132} cy={40} rx={13} ry={6} />
             <Curls at={[[126, 38], [140, 34], [120, 54]]} />
@@ -196,6 +198,7 @@ export function ObieRig({ className = "", style }: { className?: string; style?:
               <Glow cx={113} cy={57} rx={5} ry={7} />
               <Curls at={[[111, 64], [116, 74]]} color="#7E2A12" />
             </g>
+            <SeasonHead view="side" />
           </g>
         </g>
       </g>
