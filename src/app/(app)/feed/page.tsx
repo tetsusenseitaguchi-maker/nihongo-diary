@@ -328,7 +328,8 @@ export default async function FeedPage({
     );
   }
 
-  // Compute 60-day window for streak calculation
+  // A 62-day window of diary dates for the streak and monthly count — streaks
+  // that run past it are completed below.
   const since = new Date();
   since.setDate(since.getDate() - 62);
   const sinceStr = since.toISOString().slice(0, 10);
@@ -383,6 +384,41 @@ export default async function FeedPage({
       streak: computeStreak(unique),
       monthlyCount: countThisMonth(unique),
     };
+  }
+
+  // The window above caps every streak at about 62 days: a learner who has
+  // written every day for longer runs off its oldest edge. For just those
+  // learners — streak unbroken back to the window's first day — fetch the
+  // older dates and count again with the same computeStreak. The window is
+  // not widened for everyone because PostgREST returns at most 1000 rows per
+  // request by default, and a wider shared query would be cut off silently.
+  // One request per capped learner, each with its own 1000-row allowance.
+  const DAY_MS = 86_400_000;
+  const sinceMs = new Date(sinceStr + "T00:00:00").getTime();
+  const capped = feedUserIds.filter((uid) => {
+    const unique = Array.from(new Set(datesByUser.get(uid) ?? [])).sort().reverse();
+    const streak = userStats[uid]?.streak ?? 0;
+    if (streak === 0 || streak !== unique.length) return false;
+    const oldest = new Date(unique[unique.length - 1] + "T00:00:00").getTime();
+    return oldest - sinceMs <= DAY_MS;
+  });
+  if (capped.length > 0) {
+    const older = await Promise.all(
+      capped.map((uid) =>
+        supabase
+          .from("diary_entries")
+          .select("diary_date")
+          .eq("user_id", uid)
+          .lt("diary_date", sinceStr)
+          .order("diary_date", { ascending: false })
+          .limit(1000),
+      ),
+    );
+    capped.forEach((uid, i) => {
+      const all = [...(datesByUser.get(uid) ?? []), ...(older[i].data ?? []).map((r) => r.diary_date as string)];
+      const unique = Array.from(new Set(all)).sort().reverse();
+      userStats[uid] = { ...userStats[uid], streak: computeStreak(unique) };
+    });
   }
 
   // Fetch reactions and diary snippets for the first page of activities
