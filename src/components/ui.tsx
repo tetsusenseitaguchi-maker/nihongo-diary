@@ -46,7 +46,7 @@ export function Button({
         ripple(e);
         onPointerDown?.(e);
       }}
-      className={`ripple-container inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-60 ${variantClass[variant]} ${sizeClass[size]} ${className}`}
+      className={`ripple-container press-in inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-60 ${variantClass[variant]} ${sizeClass[size]} ${className}`}
       {...rest}
     >
       {children}
@@ -68,7 +68,7 @@ export function LinkButton({
       href={href}
       ref={ref}
       onPointerDown={onPointerDown}
-      className={`ripple-container inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all ${variantClass[variant]} ${sizeClass[size]} ${className}`}
+      className={`ripple-container press-in inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all ${variantClass[variant]} ${sizeClass[size]} ${className}`}
       {...rest}
     >
       {children}

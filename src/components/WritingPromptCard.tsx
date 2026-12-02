@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { Furigana } from "@/components/Furigana";
 import { Icon } from "@/components/icons";
 import { useT } from "@/contexts/locale";
@@ -31,6 +31,10 @@ export function WritingPromptCard({
   const [exampleOpen, setExampleOpen] = useState(false);
   const examplePanelId = `${baseId}-example`;
   const exampleHeaderId = `${baseId}-example-header`;
+  // 🎲: the die spins and the new prompt flips in. Not on first paint — only
+  // once "another" has been pressed.
+  const firstPrompt = useRef(prompt.jp);
+  const [rolls, setRolls] = useState(0);
 
   return (
     <div className="mb-4 rounded-xl border border-line bg-sand/40 p-3">
@@ -39,18 +43,23 @@ export function WritingPromptCard({
           <p className="text-[10px] font-bold uppercase tracking-wide text-muted">
             {t("write.prompt.title")}
           </p>
-          <p className="mt-1 font-jp text-base font-semibold leading-relaxed text-pine">
-            <Furigana text={prompt.jp} />
-          </p>
-          <p className="mt-0.5 text-xs text-muted">{prompt.en}</p>
+          <div key={prompt.jp} className={firstPrompt.current !== prompt.jp ? "prompt-flip" : ""}>
+            <p className="mt-1 font-jp text-base font-semibold leading-relaxed text-pine">
+              <Furigana text={prompt.jp} />
+            </p>
+            <p className="mt-0.5 text-xs text-muted">{prompt.en}</p>
+          </div>
         </div>
         {onAnother && (
           <button
             type="button"
-            onClick={onAnother}
-            className="shrink-0 rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-moss-600 transition-colors hover:border-moss hover:text-pine"
+            onClick={() => {
+              setRolls((n) => n + 1);
+              onAnother();
+            }}
+            className="press-in shrink-0 rounded-full border border-line bg-paper px-2.5 py-1 text-[11px] font-semibold text-moss-600 transition-colors hover:border-moss hover:text-pine"
           >
-            🎲 <span className="hidden sm:inline">{t("write.prompt.another")}</span>
+            <span key={rolls} className={`inline-block ${rolls > 0 ? "dice-roll" : ""}`}>🎲</span> <span className="hidden sm:inline">{t("write.prompt.another")}</span>
           </button>
         )}
       </div>

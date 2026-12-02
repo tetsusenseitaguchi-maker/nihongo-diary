@@ -25,9 +25,9 @@ export function StreakFlame({ className = "", burst = false }: { className?: str
             className="streak-spark"
             cx={16}
             cy={20}
-            r={1.6}
+            r={2.3}
             fill={i % 2 ? "#F4B23E" : "#E8743B"}
-            style={{ ["--sx" as string]: `${x - 16}px`, ["--sy" as string]: `${y - 20}px`, animationDelay: `${i * 30}ms` }}
+            style={{ ["--sx" as string]: `${(x - 16) * 1.9}px`, ["--sy" as string]: `${(y - 20) * 1.6}px`, animationDelay: `${i * 30}ms` }}
           />
         ))}
       <g className="streak-flame-body">

@@ -132,7 +132,7 @@ export function WebPushToggle() {
             }`}
           >
             <span
-              className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-paper shadow transition-transform ${
+              className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-paper shadow switch-thumb ${
                 subscribed ? "translate-x-6" : "translate-x-0"
               }`}
             />

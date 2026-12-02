@@ -206,16 +206,19 @@ function Selector({
   value: string;
   onClick: () => void;
 }) {
+  // The value flips in when it changes — not on first paint.
+  const first = useRef(value);
+  const changed = first.current !== value;
   return (
     <button
       onClick={onClick}
-      className="flex min-w-0 flex-col rounded-xl border border-line bg-paper/80 px-3 py-1.5 text-left transition-colors hover:border-moss"
+      className="press-in flex min-w-0 flex-col rounded-xl border border-line bg-paper/80 px-3 py-1.5 text-left transition-colors hover:border-moss"
     >
       <span className="text-[10px] font-bold uppercase tracking-wide text-muted">
         {label}
       </span>
       <span className="flex items-center gap-1 truncate text-sm font-semibold text-pine">
-        {value} <span className="text-muted">▾</span>
+        <span key={value} className={changed ? "value-flip" : ""}>{value}</span> <span className="text-muted">▾</span>
       </span>
     </button>
   );

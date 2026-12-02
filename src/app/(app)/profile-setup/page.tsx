@@ -27,6 +27,7 @@ export default function ProfileSetupPage() {
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [level, setLevel] = useState("N5");
+  const [levelTouched, setLevelTouched] = useState(false);
   const [bio, setBio] = useState("");
   const [avatarUrl, setAvatarUrl] = useState("");
   const [preferredLang, setPreferredLang] = useState("en");
@@ -244,11 +245,22 @@ export default function ProfileSetupPage() {
                 <button
                   type="button"
                   key={l}
-                  onClick={() => setLevel(l)}
-                  className={`rounded-full px-4 py-1.5 text-sm font-semibold ${
+                  onClick={() => {
+                    setLevel(l);
+                    setLevelTouched(true);
+                  }}
+                  aria-pressed={level === l}
+                  className={`press-in inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-sm font-semibold transition-colors ${
                     level === l ? "bg-pine text-cream" : "bg-mint text-pine hover:bg-moss/20"
-                  }`}
+                  } ${level === l && levelTouched ? "chip-pop" : ""}`}
                 >
+                  {/* A check that draws itself on the chosen level — only
+                      once the learner has chosen, not on first paint. */}
+                  {level === l && (
+                    <svg aria-hidden viewBox="0 0 12 12" className={`h-3 w-3 ${levelTouched ? "check-draw" : ""}`}>
+                      <path d="M2 6.5 L5 9 L10 3" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
+                    </svg>
+                  )}
                   {l}
                 </button>
               ))}
