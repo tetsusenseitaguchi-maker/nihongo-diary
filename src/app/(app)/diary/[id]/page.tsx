@@ -319,26 +319,17 @@ export default async function DiaryDetailPage({
         </div>
       )}
 
-      {/* Header: the date small, the title (or the date) large, its status
-          and tags in one row; the owner's controls on the right. */}
+      {/* Header: the date small, the title (or the date) large and across
+          the full width, then one row of status and tags, then the owner's
+          controls on a row of their own. (The controls once sat beside the
+          title; the public toggle's label is wide, and on a phone it squeezed
+          the title into a column one or two characters wide.) */}
       <header className="space-y-2">
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            {entry.title && <p className="text-sm text-muted">{formatLong(entry.diary_date)}</p>}
-            <h1 className="font-serif text-2xl font-bold leading-snug tracking-tight text-pine">
-              {entry.title || formatLong(entry.diary_date)}
-            </h1>
-          </div>
-          {isOwner ? (
-            <span className="flex shrink-0 items-center gap-1">
-              <PublicToggle diaryId={id} initialPublic={Boolean(entry.is_public)} />
-              <DeleteDiaryButton diaryId={id} redirectAfter iconOnly />
-            </span>
-          ) : (
-            <span className="shrink-0">
-              <ReportButton targetType="diary_entry" targetId={id} />
-            </span>
-          )}
+        <div>
+          {entry.title && <p className="text-sm text-muted">{formatLong(entry.diary_date)}</p>}
+          <h1 className="font-serif text-2xl font-bold leading-snug tracking-tight text-pine">
+            {entry.title || formatLong(entry.diary_date)}
+          </h1>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
           {entry.seeking_peer_correction ? (
@@ -358,6 +349,18 @@ export default async function DiaryDetailPage({
           {entry.correction_style && <Badge tone="sand">{entry.correction_style}</Badge>}
           {(entry.tags ?? []).length > 0 && <TagChips tags={entry.tags ?? []} />}
         </div>
+        {isOwner ? (
+          <div className="flex flex-wrap items-center gap-2 pt-1">
+            <PublicToggle diaryId={id} initialPublic={Boolean(entry.is_public)} />
+            <span className="ml-auto">
+              <DeleteDiaryButton diaryId={id} redirectAfter iconOnly />
+            </span>
+          </div>
+        ) : (
+          <div className="flex justify-end">
+            <ReportButton targetType="diary_entry" targetId={id} />
+          </div>
+        )}
         {isOwner && <p className="text-xs text-muted">{t("diary.publicNote")}</p>}
       </header>
 
