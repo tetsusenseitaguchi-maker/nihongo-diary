@@ -4,7 +4,7 @@ import { useId, useRef, useState } from "react";
 import { Furigana } from "@/components/Furigana";
 import { Icon } from "@/components/icons";
 import { useT } from "@/contexts/locale";
-import type { WritingPrompt } from "@/lib/writing-prompts";
+import { EASY_EXAMPLES, PROMPT_THEMES, themeOf, type PromptTheme, type WritingPrompt } from "@/lib/writing-prompts";
 
 /**
  * "今日のお題" — a single writing prompt shown above the diary editor.
@@ -16,9 +16,12 @@ import type { WritingPrompt } from "@/lib/writing-prompts";
 export function WritingPromptCard({
   prompt,
   onAnother,
+  onTheme,
 }: {
   prompt: WritingPrompt;
   onAnother?: () => void;
+  /** Pick a prompt from this theme. Without it the theme row is not shown. */
+  onTheme?: (theme: PromptTheme) => void;
 }) {
   const t = useT();
   const baseId = useId();
@@ -35,6 +38,10 @@ export function WritingPromptCard({
   // once "another" has been pressed.
   const firstPrompt = useRef(prompt.jp);
   const [rolls, setRolls] = useState(0);
+  // Which example: the short all-kana one first, for beginners.
+  const [level, setLevel] = useState<"easy" | "more">("easy");
+  const easy = EASY_EXAMPLES[prompt.id];
+  const currentTheme = themeOf(prompt.id);
 
   return (
     <div className="mb-4 rounded-xl border border-line bg-sand/40 p-3">
@@ -63,6 +70,28 @@ export function WritingPromptCard({
           </button>
         )}
       </div>
+
+      {/* Themes: choose what kind of thing to write about. Tapping one swaps
+          in a prompt from that theme; the current prompt's theme is marked. */}
+      {onTheme && (
+        <div className="-mx-1 mt-2 flex gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none]">
+          {PROMPT_THEMES.map((th) => (
+            <button
+              key={th.theme}
+              type="button"
+              aria-pressed={currentTheme === th.theme}
+              onClick={() => onTheme(th.theme)}
+              className={`press-in shrink-0 rounded-full border px-2.5 py-1 text-[12px] font-semibold transition-colors ${
+                currentTheme === th.theme
+                  ? "border-pine bg-pine text-cream"
+                  : "border-line bg-paper text-pine hover:border-moss"
+              }`}
+            >
+              <span aria-hidden>{th.emoji}</span> {t(`write.theme.${th.theme}`)}
+            </button>
+          ))}
+        </div>
+      )}
 
       <button
         type="button"
@@ -132,11 +161,33 @@ export function WritingPromptCard({
           {exampleOpen && (
             <div id={examplePanelId} role="region" aria-labelledby={exampleHeaderId}>
               <div className="mt-2 rounded-xl bg-mint/50 px-3 py-2.5">
-                <p className="text-[11px] font-semibold text-moss-600">
-                  {t("support.templateExample")}
-                </p>
-                <Furigana text={prompt.example.jp} className="font-jp text-[15px] text-ink" />
-                <p className="mt-0.5 text-xs text-muted">{prompt.example.en}</p>
+                {/* Two levels: a very short all-kana line, and the fuller one. */}
+                {easy && (
+                  <div className="mb-2 flex gap-1" role="group">
+                    {(["easy", "more"] as const).map((lv) => (
+                      <button
+                        key={lv}
+                        type="button"
+                        aria-pressed={level === lv}
+                        onClick={() => setLevel(lv)}
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                          level === lv ? "bg-pine text-cream" : "bg-paper text-moss-600 hover:text-pine"
+                        }`}
+                      >
+                        {t(lv === "easy" ? "write.prompt.easy" : "write.prompt.more")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <div key={level} className="prompt-flip">
+                  <Furigana
+                    text={easy && level === "easy" ? easy.jp : prompt.example.jp}
+                    className="font-jp text-[15px] text-ink"
+                  />
+                  <p className="mt-0.5 text-xs text-muted">
+                    {easy && level === "easy" ? easy.en : prompt.example.en}
+                  </p>
+                </div>
               </div>
               {/* Why there is no button to put this in the diary. */}
               <p className="mt-1.5 text-[11px] text-muted">{t("write.prompt.exampleNote")}</p>

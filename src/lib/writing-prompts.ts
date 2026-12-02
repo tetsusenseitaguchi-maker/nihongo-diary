@@ -533,3 +533,69 @@ export function randomPromptExcept(currentId: number | undefined): WritingPrompt
   if (pool.length === 0) return WRITING_PROMPTS[0];
   return pool[Math.floor(Math.random() * pool.length)];
 }
+
+/* ── Themes and easy examples (2026-12-02) ─────────────────────────────
+   For beginners: pick what to write about by theme, and see a very short,
+   all-kana example next to the fuller one. Kept outside the prompt objects
+   so the fixed array above (whose order drives the daily prompt) is not
+   touched. Easy examples are spaced between words, like beginners' readers;
+   like `example`, they are models to read and never go into the textarea. */
+
+export type PromptTheme = "food" | "day" | "out" | "feelings" | "hobbies";
+
+export const PROMPT_THEMES: { theme: PromptTheme; emoji: string; ids: number[] }[] = [
+  { theme: "day", emoji: "🕰️", ids: [1, 2, 7, 12, 13, 14, 20, 24, 30] },
+  { theme: "food", emoji: "🍙", ids: [3, 4, 17, 22] },
+  { theme: "out", emoji: "🚶", ids: [5, 15, 19, 23, 28] },
+  { theme: "feelings", emoji: "💭", ids: [6, 11, 16, 25, 26, 29] },
+  { theme: "hobbies", emoji: "📚", ids: [8, 9, 10, 18, 21, 27] },
+];
+
+export function themeOf(id: number | undefined): PromptTheme | null {
+  if (id === undefined) return null;
+  return PROMPT_THEMES.find((t) => t.ids.includes(id))?.theme ?? null;
+}
+
+/** A random prompt in `theme`, other than the current one when possible.
+ *  Event handlers only, like randomPromptExcept. */
+export function randomPromptInTheme(theme: PromptTheme, currentId: number | undefined): WritingPrompt | null {
+  const ids = PROMPT_THEMES.find((t) => t.theme === theme)?.ids ?? [];
+  const pool = WRITING_PROMPTS.filter((p) => ids.includes(p.id) && p.id !== currentId);
+  const all = WRITING_PROMPTS.filter((p) => ids.includes(p.id));
+  const from = pool.length > 0 ? pool : all;
+  return from.length > 0 ? from[Math.floor(Math.random() * from.length)] : null;
+}
+
+/** The short, all-kana example for each prompt id. */
+export const EASY_EXAMPLES: Record<number, { jp: string; en: string }> = {
+  1: { jp: "きょうは こうえんに いきました。", en: "I went to the park today." },
+  2: { jp: "きょうは 7じに おきました。", en: "I got up at 7 today." },
+  3: { jp: "あさ、パンを たべました。", en: "I ate bread in the morning." },
+  4: { jp: "コーヒーを のみました。", en: "I drank coffee." },
+  5: { jp: "スーパーに いきました。", en: "I went to the supermarket." },
+  6: { jp: "ともだちと はなしました。", en: "I talked with a friend." },
+  7: { jp: "きょうは はれでした。", en: "It was sunny today." },
+  8: { jp: "ひらがなを べんきょうしました。", en: "I studied hiragana." },
+  9: { jp: "アニメを みました。", en: "I watched anime." },
+  10: { jp: "Jポップを ききました。", en: "I listened to J-pop." },
+  11: { jp: "さんぽが たのしかったです。", en: "The walk was fun." },
+  12: { jp: "きょうは いそがしかったです。", en: "I was busy today." },
+  13: { jp: "11じに ねます。", en: "I'll go to bed at 11." },
+  14: { jp: "いえで ほんを よみました。", en: "I read a book at home." },
+  15: { jp: "パンを かいました。", en: "I bought bread." },
+  16: { jp: "きょうは げんきです。", en: "I feel good today." },
+  17: { jp: "カレーを つくりました。", en: "I made curry." },
+  18: { jp: "30ぷん べんきょうしました。", en: "I studied for 30 minutes." },
+  19: { jp: "あかい セーターを きました。", en: "I wore a red sweater." },
+  20: { jp: "8じに いえを でました。", en: "I left home at 8." },
+  21: { jp: "カタカナを れんしゅうしました。", en: "I practised katakana." },
+  22: { jp: "ラーメンが おいしかったです。", en: "The ramen was delicious." },
+  23: { jp: "そとを あるきました。", en: "I walked outside." },
+  24: { jp: "しごとを しました。", en: "I worked." },
+  25: { jp: "ねこを みました。うれしかったです。", en: "I saw a cat. It made me happy." },
+  26: { jp: "かんじが むずかしかったです。", en: "Kanji was hard." },
+  27: { jp: "あたらしい カフェに いきました。", en: "I went to a new café." },
+  28: { jp: "あしたは やすみです。", en: "Tomorrow is a day off." },
+  29: { jp: "ともだちに あいました。", en: "I met a friend." },
+  30: { jp: "いい いちにちでした。", en: "It was a good day." },
+};

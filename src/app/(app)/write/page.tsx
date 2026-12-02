@@ -34,7 +34,7 @@ import { shadowingLimitFor } from "@/lib/shadowing-limits";
 import { hasDictation, pickSentence } from "@/lib/dictation";
 import { currentStreak } from "@/lib/streak";
 import type { UsedExpression } from "@/lib/learned-display";
-import { promptForDate, randomPromptExcept, type WritingPrompt } from "@/lib/writing-prompts";
+import { promptForDate, randomPromptExcept, randomPromptInTheme, type WritingPrompt } from "@/lib/writing-prompts";
 import { RECHECK_LIMITS } from "@/lib/recheck-limits";
 import { limitsFor, normalizePlan, PLAN_LABELS, PLAN_LIMITS, type Plan } from "@/lib/plans";
 import { PRESET_TAGS, PRESET_TAG_KEYS } from "@/lib/tags";
@@ -1285,6 +1285,7 @@ export default function WritePage() {
                 <WritingPromptCard
                   prompt={prompt}
                   onAnother={() => setPrompt((p) => randomPromptExcept(p?.id))}
+                  onTheme={(th) => setPrompt((p) => randomPromptInTheme(th, p?.id) ?? p)}
                 />
               )}
 
