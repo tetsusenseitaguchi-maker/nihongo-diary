@@ -78,6 +78,8 @@
   "feed.emptyDesc": "Follow other learners to see their progress here.",
   "feed.loadMore": "Load more",
   "feed.findLearners": "Find learners",
+  "feed.picks.title": "Obie's picks",
+  "feed.picks.desc": "Diaries at your level ({level}) — just right to read.",
   "feed.findLearnersDesc": "Follow people to fill your feed.",
   "feed.noSuggestions": "No one to suggest yet.",
   "feed.readDiary": "Read diary →",

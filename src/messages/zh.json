@@ -78,6 +78,8 @@
   "feed.emptyDesc": "关注其他学习者，在这里看到他们的进步。",
   "feed.loadMore": "加载更多",
   "feed.findLearners": "查找学习者",
+  "feed.picks.title": "Obie 推荐",
+  "feed.picks.desc": "和你同等级（{level}）的日记，读起来刚刚好。",
   "feed.findLearnersDesc": "关注他人来填充你的动态。",
   "feed.noSuggestions": "暂无推荐。",
   "feed.readDiary": "阅读日记 →",

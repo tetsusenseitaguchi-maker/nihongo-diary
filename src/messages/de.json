@@ -78,6 +78,8 @@
   "feed.emptyDesc": "Folge anderen Lernenden, um ihre Fortschritte zu sehen.",
   "feed.loadMore": "Mehr laden",
   "feed.findLearners": "Lernende finden",
+  "feed.picks.title": "Obies Tipps",
+  "feed.picks.desc": "Einträge auf deinem Niveau ({level}) – genau richtig zum Lesen.",
   "feed.findLearnersDesc": "Folge Leuten, um deinen Feed zu füllen.",
   "feed.noSuggestions": "Noch keine Vorschläge.",
   "feed.readDiary": "Tagebuch lesen →",

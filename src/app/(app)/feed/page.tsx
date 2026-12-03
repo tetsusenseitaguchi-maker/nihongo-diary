@@ -11,6 +11,7 @@ import { FeedTabs } from "@/components/FeedTabs";
 import { ObieFront } from "@/components/ObieFront";
 import { UserSearch } from "@/components/UserSearch";
 import { getServerT } from "@/lib/i18n-server";
+import { diaryHeadline } from "@/lib/diary-headline";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { seededShuffle, parseSeed, newSeed } from "@/lib/discovery/shuffle";
 import {
@@ -102,12 +103,15 @@ export default async function FeedPage({
 
   // Who I follow, and who's blocked in either direction — fetched alongside
   // the translations (one round trip instead of two; 2026-12-03 speed pass).
-  const [t, { data: followRows }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
+  const [t, { data: followRows }, { data: blockedByMe }, { data: blockedMe }, { data: myLast }] = await Promise.all([
     getServerT(),
     supabase.from("follows").select("following_id").eq("follower_id", user.id),
     supabase.from("blocks").select("blocked_id").eq("blocker_id", user.id),
     supabase.from("blocks").select("blocker_id").eq("blocked_id", user.id),
+    // The level of my latest diary, for Obie's picks (diaries at my level).
+    supabase.from("diary_entries").select("level").eq("user_id", user.id).order("created_at", { ascending: false }).limit(1),
   ]);
+  const myLevel = (myLast?.[0]?.level as string | null | undefined) ?? null;
   const followingIds = (followRows ?? []).map((r) => r.following_id as string);
   const blockedUserIds = new Set<string>([
     ...(blockedByMe ?? []).map((r) => r.blocked_id as string),
@@ -329,11 +333,13 @@ export default async function FeedPage({
   const sinceStr = since.toISOString().slice(0, 10);
 
   // All parallel fetches
+  const pickSince = new Date(Date.now() - 30 * 86_400_000).toISOString();
   const [
     { data: activityData },
     { data: authorData },
     { data: dateData },
     { data: peopleData },
+    { data: pickRows },
   ] = await Promise.all([
     supabase
       .from("activity_feed")
@@ -358,7 +364,23 @@ export default async function FeedPage({
       : Promise.resolve({ data: [] as { user_id: string; diary_date: string }[] }),
     // People to suggest (not already following)
     supabase.from("profiles").select("id, username, display_name, avatar_url, level").limit(20),
+    // Obie's picks: recent public diaries written at my level, by others.
+    myLevel
+      ? supabase
+          .from("diary_entries")
+          .select("id, user_id, title, original_text, level")
+          .eq("is_public", true)
+          .eq("level", myLevel)
+          .neq("user_id", user.id)
+          .gte("created_at", pickSince)
+          .order("created_at", { ascending: false })
+          .limit(20)
+      : Promise.resolve({ data: [] as { id: string; user_id: string; title: string | null; original_text: string | null; level: string | null }[] }),
   ]);
+  // Three, from people I do not already see in the timeline and have not blocked.
+  const picks = (pickRows ?? [])
+    .filter((d) => !blockedUserIds.has(d.user_id as string) && !followingIds.includes(d.user_id as string))
+    .slice(0, 3);
 
   const activities = (activityData ?? []).slice(0, PAGE_SIZE);
   const hasMore = (activityData ?? []).length > PAGE_SIZE;
@@ -417,8 +439,12 @@ export default async function FeedPage({
     .filter((a) => a.diary_entry_id)
     .map((a) => a.diary_entry_id as string);
 
-  const [older, { data: reactionData }, { data: diaryData }] = await Promise.all([
+  const pickAuthorIds = [...new Set(picks.map((d) => d.user_id as string))];
+  const [older, { data: pickAuthors }, { data: reactionData }, { data: diaryData }] = await Promise.all([
     olderPromise,
+    pickAuthorIds.length
+      ? supabase.from("profiles").select("id, username, display_name").in("id", pickAuthorIds)
+      : Promise.resolve({ data: [] as { id: string; username: string | null; display_name: string | null }[] }),
     activityIds.length
       ? supabase
           .from("reactions")
@@ -556,6 +582,40 @@ export default async function FeedPage({
             timeline still starts near the top; on wide screens it is the
             right-hand rail it always was. */}
         <div className="order-first min-w-0 space-y-4 lg:order-none">
+          {/* Obie's picks: diaries by others at the same level as my latest
+              diary — reading that is just the right difficulty. */}
+          {picks.length > 0 && (
+            <Card accent="none" className="p-4 lg:p-5">
+              <div className="mb-3 flex items-center gap-2">
+                <ObieFront className="h-9 w-auto shrink-0" />
+                <div className="min-w-0">
+                  <h2 className="font-serif text-lg font-bold leading-tight text-pine">{t("feed.picks.title")}</h2>
+                  <p className="text-xs text-muted">{t("feed.picks.desc", { level: myLevel ?? "" })}</p>
+                </div>
+              </div>
+              <ul className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:block lg:space-y-2 lg:overflow-visible lg:px-0 lg:pb-0">
+                {picks.map((d) => {
+                  const a = (pickAuthors ?? []).find((p) => p.id === d.user_id);
+                  return (
+                    <li key={d.id as string} className="w-56 shrink-0 lg:w-auto">
+                      <Link
+                        href={`/diary/${d.id}`}
+                        className="press-in block rounded-2xl border border-line px-3 py-2.5 transition-colors hover:border-moss hover:bg-mint/30"
+                      >
+                        <span className="line-clamp-2 font-jp text-sm font-semibold text-ink">
+                          {diaryHeadline(d.title as string | null, d.original_text as string | null)}
+                        </span>
+                        <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
+                          <span className="truncate">{a?.display_name || a?.username || "Learner"}</span>
+                          <span className="rounded-full bg-mint px-1.5 text-[10px] font-semibold text-pine">{d.level}</span>
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Card>
+          )}
           <UserSearch />
           <Card className="p-4 lg:p-5">
             <h2 className="mb-1 font-serif text-lg font-bold text-pine">{t("feed.findLearners")}</h2>

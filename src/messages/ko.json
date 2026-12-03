@@ -78,6 +78,8 @@
   "feed.emptyDesc": "다른 학습자를 팔로우하면 여기서 진행 상황을 볼 수 있어요.",
   "feed.loadMore": "더 보기",
   "feed.findLearners": "학습자 찾기",
+  "feed.picks.title": "오비의 추천",
+  "feed.picks.desc": "나와 같은 레벨({level})의 일기. 읽기에 딱 좋아요.",
   "feed.findLearnersDesc": "사람들을 팔로우해서 피드를 채워보세요.",
   "feed.noSuggestions": "아직 추천할 사람이 없어요.",
   "feed.readDiary": "일기 읽기 →",

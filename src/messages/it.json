@@ -78,6 +78,8 @@
   "feed.emptyDesc": "Segui altri studenti per vedere i loro progressi qui.",
   "feed.loadMore": "Carica altro",
   "feed.findLearners": "Trova studenti",
+  "feed.picks.title": "I consigli di Obie",
+  "feed.picks.desc": "Diari al tuo livello ({level}): perfetti da leggere.",
   "feed.findLearnersDesc": "Segui persone per riempire il tuo feed.",
   "feed.noSuggestions": "Nessun suggerimento per ora.",
   "feed.readDiary": "Leggi diario →",

@@ -78,6 +78,8 @@
   "feed.emptyDesc": "他の学習者をフォローすると、ここに表示されます。",
   "feed.loadMore": "もっと見る",
   "feed.findLearners": "学習者を探す",
+  "feed.picks.title": "オビのおすすめ",
+  "feed.picks.desc": "あなたと同じレベル（{level}）の日記。読むのにちょうどいい。",
   "feed.findLearnersDesc": "フォローして、フィードを充実させよう。",
   "feed.noSuggestions": "まだ提案できる人がいません。",
   "feed.readDiary": "日記を読む →",
