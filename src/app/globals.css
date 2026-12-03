@@ -1624,3 +1624,24 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 /* "Correcting…" dots while the correction is on its way. */
 .wait-dots::after { content: ""; animation: wait-dots 1.2s steps(4) infinite; }
 @keyframes wait-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+/* ── Photo loading tint ─────────────────────────────────────────────────────
+   Sits BEHIND an <img> (background, not an overlay): once the photo paints,
+   it covers this completely. Until then the box shows a slow sheen instead of
+   white — a large photo on a weak signal can take seconds to arrive. */
+.img-loading {
+  background-color: color-mix(in srgb, var(--color-mint) 45%, transparent);
+  background-image: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.55) 50%, transparent 70%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  /* A few passes, not forever: the sheen keeps repainting behind a photo
+     that has already arrived, and 8 passes (~13 s) outlast any real load. */
+  animation: img-sheen 1.6s ease-in-out 8;
+}
+@keyframes img-sheen {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .img-loading { animation: none; }
+}

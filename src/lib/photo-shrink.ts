@@ -38,15 +38,18 @@
  * bytes stored as image/png.
  */
 
-/** Longest edge after shrinking. 2048 on the long side of a 4:3 photo is
- *  2048×1536 — larger than any place the app shows a diary photo. */
-export const PHOTO_MAX_EDGE = 2048;
+/** Longest edge after shrinking. The largest place a diary photo is shown is
+ *  the diary page, max-w-sm (384 px) — 1152 px on a 3× phone — so 1600 still
+ *  leaves room, and a photo comes out around 250–450 KB instead of ~1 MB.
+ *  (Was 2048 / 0.85 / 2 MB until 2026-12-03: on a weak mobile signal the
+ *  diary page sat on an empty white box while the photo crawled in.) */
+export const PHOTO_MAX_EDGE = 1600;
 
-export const PHOTO_JPEG_QUALITY = 0.85;
+export const PHOTO_JPEG_QUALITY = 0.82;
 
 /** A file at or under this many bytes, whose long edge is also within
  *  PHOTO_MAX_EDGE, is sent as it is. */
-export const PHOTO_PASSTHROUGH_BYTES = 2 * 1024 * 1024;
+export const PHOTO_PASSTHROUGH_BYTES = 1024 * 1024;
 
 /** The browser could not decode the file as an image at all. Distinct from
  *  a canvas failure, which falls back to the original file inside shrinkPhoto. */

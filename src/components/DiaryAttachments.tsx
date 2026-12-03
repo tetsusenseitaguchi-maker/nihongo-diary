@@ -25,7 +25,11 @@ export function DiaryAttachments({
         <img
           src={imageUrl}
           alt="Diary photo"
-          className="w-full max-w-sm rounded-2xl object-cover"
+          decoding="async"
+          // img-loading: a soft moving tint behind the photo, visible only
+          // until its pixels arrive — so a slow photo reads as "loading",
+          // not as an empty white box.
+          className="img-loading w-full max-w-sm rounded-2xl object-cover"
         />
       )}
 
