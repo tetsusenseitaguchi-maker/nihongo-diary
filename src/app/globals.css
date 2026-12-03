@@ -1616,3 +1616,7 @@ html[data-outfit="crown"] .outfit-crown { display: inline; }
 [data-outfit-preview="cap"] .outfit-cap { display: inline !important; }
 [data-outfit-preview="strawhat"] .outfit-strawhat { display: inline !important; }
 [data-outfit-preview="crown"] .outfit-crown { display: inline !important; }
+
+/* "Correcting…" dots while the correction is on its way. */
+.wait-dots::after { content: ""; animation: wait-dots 1.2s steps(4) infinite; }
+@keyframes wait-dots { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }

@@ -23,6 +23,7 @@ import { SavedWordsRow, type SavedWord } from "@/components/SavedWordsRow";
 import { SaveCelebration } from "@/components/SaveCelebration";
 import { ObieReaction } from "@/components/ObieReaction";
 import { GuidedWriter } from "@/components/GuidedWriter";
+import { CorrectionWait } from "@/components/CorrectionWait";
 import { ObiePhoto } from "@/components/ObiePhoto";
 import { ObieQuiz } from "@/components/ObieQuiz";
 import { WriteBuddy } from "@/components/WriteBuddy";
@@ -1896,6 +1897,9 @@ export default function WritePage() {
                   </div>
                 )}
               </div>
+              {/* While the correction is coming: something to read or do. Gone
+                  as soon as the first part of the result streams in. */}
+              {loading && !partialCorrection && <CorrectionWait />}
               {overLimit && (
                 <p className="mt-2 text-right text-sm text-apricot">
                   {t("write.charLimit", { max: maxChars })}
