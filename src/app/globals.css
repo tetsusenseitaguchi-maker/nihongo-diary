@@ -1589,3 +1589,30 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 /* Growth chart bars grow up from the baseline once, left to right. */
 .growth-bar { animation: growth-bar 600ms var(--motion-out) both; animation-delay: calc(var(--i, 0) * 50ms + 150ms); }
 @keyframes growth-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ── Obie's wardrobe ─────────────────────────────────────────────────
+   Every Obie draws every outfit; only one shows. Nothing chosen (or
+   "season"): the seasonal item. "none": nothing. data-outfit-preview on a
+   wardrobe tile forces that tile's Obie to wear its outfit. */
+.outfit { display: none; }
+html:not([data-outfit]) .outfit-season { display: inline; }
+html[data-outfit="bandana"] .outfit-bandana { display: inline; }
+html[data-outfit="blossom"] .outfit-blossom { display: inline; }
+html[data-outfit="beret"] .outfit-beret { display: inline; }
+html[data-outfit="bowtie"] .outfit-bowtie { display: inline; }
+html[data-outfit="scarf"] .outfit-scarf { display: inline; }
+html[data-outfit="leaf"] .outfit-leaf { display: inline; }
+html[data-outfit="cap"] .outfit-cap { display: inline; }
+html[data-outfit="strawhat"] .outfit-strawhat { display: inline; }
+html[data-outfit="crown"] .outfit-crown { display: inline; }
+[data-outfit-preview] .outfit { display: none !important; }
+[data-outfit-preview="season"] .outfit-season { display: inline !important; }
+[data-outfit-preview="bandana"] .outfit-bandana { display: inline !important; }
+[data-outfit-preview="blossom"] .outfit-blossom { display: inline !important; }
+[data-outfit-preview="beret"] .outfit-beret { display: inline !important; }
+[data-outfit-preview="bowtie"] .outfit-bowtie { display: inline !important; }
+[data-outfit-preview="scarf"] .outfit-scarf { display: inline !important; }
+[data-outfit-preview="leaf"] .outfit-leaf { display: inline !important; }
+[data-outfit-preview="cap"] .outfit-cap { display: inline !important; }
+[data-outfit-preview="strawhat"] .outfit-strawhat { display: inline !important; }
+[data-outfit-preview="crown"] .outfit-crown { display: inline !important; }

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
+import { Wardrobe } from "@/components/Wardrobe";
 import { DESTINATIONS } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
 import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
@@ -113,6 +114,9 @@ export default async function StampsPage() {
           );
         })}
       </ol>
+
+      {/* Outfits unlocked by the same places as the stamps. */}
+      <Wardrobe total={total} />
     </div>
   );
 }
