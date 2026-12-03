@@ -64,6 +64,20 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Android shell: no store purchase exists there (see isAndroidAppRequest
+  // in lib/native.ts), so the purchase screens are never shown — any route
+  // that still leads to one lands on the home screen instead.
+  {
+    const ua = request.headers.get("user-agent") ?? "";
+    const toPurchase = path === "/upgrade" || path.startsWith("/upgrade/") || path === "/welcome-plans";
+    if (toPurchase && ua.includes("NihongoDiaryNativeApp") && /Android/i.test(ua)) {
+      const url = request.nextUrl.clone();
+      url.pathname = user ? "/dashboard" : "/login";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+  }
+
   const isProtected = PROTECTED.some((p) => path === p || path.startsWith(p + "/"));
   const isAuthPage = AUTH_PAGES.some((p) => path === p);
 

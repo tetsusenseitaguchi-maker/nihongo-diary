@@ -17,7 +17,7 @@ import { RestorePurchasesButton } from "@/components/RestorePurchasesButton";
 import { computeStats, type DiaryRow } from "@/lib/diary";
 import { getServerT } from "@/lib/i18n-server";
 import { normalizePlan, PLAN_LABELS } from "@/lib/plans";
-import { isNativeRequest } from "@/lib/native";
+import { isAndroidAppRequest, isNativeRequest } from "@/lib/native";
 
 export const dynamic = "force-dynamic";
 
@@ -76,7 +76,7 @@ export default async function ProfilePage() {
     .eq("id", user.id)
     .maybeSingle();
 
-  const [t, isNative] = await Promise.all([getServerT(), isNativeRequest()]);
+  const [t, isNative, isAndroid] = await Promise.all([getServerT(), isNativeRequest(), isAndroidAppRequest()]);
   const name = profile?.display_name || profile?.username || "Learner";
   const initials = name.slice(0, 2).toUpperCase();
 
@@ -139,7 +139,8 @@ export default async function ProfilePage() {
           </p>
           <p className="mt-0.5 text-sm text-muted">{t("upgrade.currentPlan", { plan: PLAN_LABELS[normalizePlan(profile?.plan)] })}</p>
         </div>
-        {profile?.billing_source === "stripe" ? (
+        {/* Android shell: nothing to buy or manage here (see isAndroidAppRequest). */}
+        {isAndroid ? null : profile?.billing_source === "stripe" ? (
           <ManageSubscriptionButton />
         ) : (
           <LinkButton href="/upgrade" size="sm" variant="secondary">
@@ -152,7 +153,7 @@ export default async function ProfilePage() {
           restore without first walking into the purchase screen (App Store
           Review Guideline 3.1.1). Native only; on web there is no App Store
           receipt to restore. */}
-      {isNative && (
+      {isNative && !isAndroid && (
         <Card className="p-5">
           <p className="font-serif font-bold text-pine">{t("iap.restore")}</p>
           <p className="mt-0.5 mb-3 text-sm text-muted">{t("iap.restoreHint")}</p>

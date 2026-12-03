@@ -25,3 +25,16 @@ export async function isNativeRequest(): Promise<boolean> {
   const ua = (await headers()).get("user-agent") ?? "";
   return ua.includes(NATIVE_UA_MARKER);
 }
+
+/**
+ * The Android shell (same marker; the WebView UA also says "Android").
+ * Android has no store purchase yet (no Google Play Billing), and Play
+ * policy forbids pointing to the web checkout instead — so on Android every
+ * purchase surface is simply absent. Display only: plans, counts and
+ * billing logic are untouched, and a learner who subscribed on the web keeps
+ * their plan here.
+ */
+export async function isAndroidAppRequest(): Promise<boolean> {
+  const ua = (await headers()).get("user-agent") ?? "";
+  return ua.includes(NATIVE_UA_MARKER) && /Android/i.test(ua);
+}

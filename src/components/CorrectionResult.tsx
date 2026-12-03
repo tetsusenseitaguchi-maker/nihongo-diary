@@ -395,6 +395,8 @@ export function CorrectionResult({
   }
   const [showVocabUpgrade, setShowVocabUpgrade] = useState(false);
   const [isIosApp, setIsIosApp] = useState(false);
+  /** Android shell: no store purchase there, so no link to the plans screen. */
+  const [isAndroidApp, setIsAndroidApp] = useState(false);
 
   /**
    * Blur every suggestion after the first in its block.
@@ -516,9 +518,11 @@ export function CorrectionResult({
   }
 
   useEffect(() => {
-    type CapWindow = Window & { Capacitor?: { isNativePlatform?: () => boolean } };
-    if ((window as CapWindow).Capacitor?.isNativePlatform?.()) {
+    type CapWindow = Window & { Capacitor?: { isNativePlatform?: () => boolean; getPlatform?: () => string } };
+    const cap = (window as CapWindow).Capacitor;
+    if (cap?.isNativePlatform?.()) {
       setIsIosApp(true);
+      if (cap.getPlatform?.() === "android") setIsAndroidApp(true);
     }
   }, []);
 
@@ -1027,12 +1031,14 @@ export function CorrectionResult({
                   Deliberately still no price here. A hardcoded amount would be
                   wrong in most storefronts and inaccurate under 2.3.1; the one
                   place a price may appear is where it comes from StoreKit. */}
-              <a
-                href="/upgrade"
-                className="gloss-btn shrink-0 rounded-full px-4 py-2 text-xs font-semibold text-cream hover:brightness-105"
-              >
-                {t("locked.upgradeBtn")}
-              </a>
+              {!isAndroidApp && (
+                <a
+                  href="/upgrade"
+                  className="gloss-btn shrink-0 rounded-full px-4 py-2 text-xs font-semibold text-cream hover:brightness-105"
+                >
+                  {t("locked.upgradeBtn")}
+                </a>
+              )}
             </div>
           )}
 
