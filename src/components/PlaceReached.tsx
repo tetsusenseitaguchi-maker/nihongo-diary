@@ -7,6 +7,7 @@ import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
 import { playWalkArrival } from "@/lib/sfx";
 import type { ReplayPlace } from "@/components/WalkReplay";
+import { OUTFITS } from "@/lib/wardrobe";
 
 /**
  * "You reached Ōdōri Park!" — shown once, on the day the diary count lands on
@@ -29,6 +30,7 @@ export function PlaceReached({ place, onClose }: { place: ReplayPlace; onClose: 
   }, [onClose]);
 
   const [before, after = ""] = t("dashboard.walk.arrived").split("{place}");
+  const newOutfit = OUTFITS.find((o) => o.at > 0 && o.at === place.at);
 
   return createPortal(
     <div
@@ -68,6 +70,18 @@ export function PlaceReached({ place, onClose }: { place: ReplayPlace; onClose: 
           {after}
         </p>
         <p className="relative mt-1 text-sm text-ink/75">{t("dashboard.walk.replayNth", { n: place.at })}</p>
+        {/* A place that unlocks an outfit says so, with the way to try it on. */}
+        {newOutfit && (
+          <a
+            href="/stamps#wardrobe"
+            className="press-in relative mt-3 flex items-center justify-center gap-2 rounded-2xl border border-apricot/40 bg-tint-sand px-3 py-2 text-sm font-semibold text-pine"
+          >
+            <span aria-hidden data-outfit-preview={newOutfit.id}>
+              <ObieFront className="h-10 w-auto" />
+            </span>
+            {t("wardrobe.unlocked", { item: t(`wardrobe.item.${newOutfit.id}`) })}
+          </a>
+        )}
         <div className="relative mt-4 flex items-end justify-center gap-3">
           <ObieFront className="obie-act-cheer h-16 w-16" />
           <button

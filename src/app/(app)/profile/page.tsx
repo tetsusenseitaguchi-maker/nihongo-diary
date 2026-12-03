@@ -117,6 +117,7 @@ export default async function ProfilePage() {
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <LinkButton href="/profile-setup" variant="secondary">{t("profile.editProfile")}</LinkButton>
+          <LinkButton href="/stamps#wardrobe" variant="secondary">👕 {t("wardrobe.open")}</LinkButton>
           {profile?.username && (
             <Link href={`/profile/${profile.username}`} className="text-sm font-semibold text-moss-600 hover:text-pine">
               {t("profile.viewPublic")}

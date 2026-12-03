@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { ObieFront } from "@/components/ObieFront";
 import { useT } from "@/contexts/locale";
 import { playPop } from "@/lib/sfx";
-import { OUTFITS, OUTFIT_KEY, type OutfitId } from "@/lib/wardrobe";
+import { OUTFITS, readOutfit, saveOutfit, type OutfitId } from "@/lib/wardrobe";
 
 /**
  * Obie's wardrobe, on the stamp book page: every outfit as a small Obie
@@ -16,28 +16,17 @@ export function Wardrobe({ total }: { total: number }) {
   const [current, setCurrent] = useState<OutfitId>("season");
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(OUTFIT_KEY) as OutfitId | null;
-      if (saved && OUTFITS.some((o) => o.id === saved)) setCurrent(saved);
-    } catch {
-      // stays seasonal
-    }
+    setCurrent(readOutfit());
   }, []);
 
   function wear(id: OutfitId) {
     playPop();
     setCurrent(id);
-    try {
-      window.localStorage.setItem(OUTFIT_KEY, id);
-    } catch {
-      // only for this visit
-    }
-    if (id === "season") delete document.documentElement.dataset.outfit;
-    else document.documentElement.dataset.outfit = id;
+    saveOutfit(id);
   }
 
   return (
-    <section aria-label={t("wardrobe.title")} className="rounded-[var(--radius-card)] border border-line bg-paper p-5 sm:p-7">
+    <section id="wardrobe" aria-label={t("wardrobe.title")} className="scroll-mt-20 rounded-[var(--radius-card)] border border-line bg-paper p-5 sm:p-7">
       <h2 className="font-serif text-xl font-bold text-pine">{t("wardrobe.title")}</h2>
       <p className="mt-1 text-sm text-ink/70">{t("wardrobe.hint")}</p>
       <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">

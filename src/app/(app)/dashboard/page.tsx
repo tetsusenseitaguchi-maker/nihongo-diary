@@ -7,6 +7,7 @@ import { MiniCalendar } from "@/components/MiniCalendar";
 import { Furigana } from "@/components/Furigana";
 import { Avatar } from "@/components/ObiePhoto";
 import { DashboardObie } from "@/components/DashboardObie";
+import { WardrobeHint } from "@/components/WardrobeHint";
 import { ObieWalk } from "@/components/ObieWalk";
 import { obieMood } from "@/lib/obie-mood";
 import { computeStats, type DiaryRow } from "@/lib/diary";
@@ -433,7 +434,17 @@ export default async function DashboardPage() {
                   headline={diaryHeadline(stats.today.title, stats.today.original_text)}
                   text={stats.today.original_text}
                 />
-                <DashboardObie mood={obie} todayStr={todayStr} />
+                <Link
+                  href="/stamps#wardrobe"
+                  aria-label={t("wardrobe.open")}
+                  title={t("wardrobe.open")}
+                  className="press-in relative block shrink-0"
+                >
+                  <DashboardObie mood={obie} todayStr={todayStr} />
+                  {/* Tap Obie → his wardrobe. The badge says so at a glance. */}
+                  <span aria-hidden className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border border-line bg-paper text-xs shadow-card">👕</span>
+                  <WardrobeHint />
+                </Link>
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
@@ -478,7 +489,17 @@ export default async function DashboardPage() {
                     {t("dashboard.today.headline")}
                   </h2>
                 </div>
-                <DashboardObie mood={obie} todayStr={todayStr} />
+                <Link
+                  href="/stamps#wardrobe"
+                  aria-label={t("wardrobe.open")}
+                  title={t("wardrobe.open")}
+                  className="press-in relative block shrink-0"
+                >
+                  <DashboardObie mood={obie} todayStr={todayStr} />
+                  {/* Tap Obie → his wardrobe. The badge says so at a glance. */}
+                  <span aria-hidden className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border border-line bg-paper text-xs shadow-card">👕</span>
+                  <WardrobeHint />
+                </Link>
               </div>
               {prompt && (
                 <Link

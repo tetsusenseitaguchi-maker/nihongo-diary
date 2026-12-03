@@ -1595,16 +1595,20 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
    "season"): the seasonal item. "none": nothing. data-outfit-preview on a
    wardrobe tile forces that tile's Obie to wear its outfit. */
 .outfit { display: none; }
-html:not([data-outfit]) .outfit-season { display: inline; }
-html[data-outfit="bandana"] .outfit-bandana { display: inline; }
-html[data-outfit="blossom"] .outfit-blossom { display: inline; }
-html[data-outfit="beret"] .outfit-beret { display: inline; }
-html[data-outfit="bowtie"] .outfit-bowtie { display: inline; }
-html[data-outfit="scarf"] .outfit-scarf { display: inline; }
-html[data-outfit="leaf"] .outfit-leaf { display: inline; }
-html[data-outfit="cap"] .outfit-cap { display: inline; }
-html[data-outfit="strawhat"] .outfit-strawhat { display: inline; }
-html[data-outfit="crown"] .outfit-crown { display: inline; }
+/* Seasonal by default; hidden once any ancestor (html, or the (app) layout's
+   wrapper rendered from the cookie) names another outfit. */
+.outfit.outfit-season { display: inline; }
+[data-outfit]:not([data-outfit="season"]) .outfit-season { display: none; }
+[data-outfit="season"] .outfit-season { display: inline; }
+[data-outfit="bandana"] .outfit-bandana { display: inline; }
+[data-outfit="blossom"] .outfit-blossom { display: inline; }
+[data-outfit="beret"] .outfit-beret { display: inline; }
+[data-outfit="bowtie"] .outfit-bowtie { display: inline; }
+[data-outfit="scarf"] .outfit-scarf { display: inline; }
+[data-outfit="leaf"] .outfit-leaf { display: inline; }
+[data-outfit="cap"] .outfit-cap { display: inline; }
+[data-outfit="strawhat"] .outfit-strawhat { display: inline; }
+[data-outfit="crown"] .outfit-crown { display: inline; }
 [data-outfit-preview] .outfit { display: none !important; }
 [data-outfit-preview="season"] .outfit-season { display: inline !important; }
 [data-outfit-preview="bandana"] .outfit-bandana { display: inline !important; }

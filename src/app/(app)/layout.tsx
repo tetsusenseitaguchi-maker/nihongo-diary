@@ -24,6 +24,7 @@ import { normaliseLocale } from "@/lib/i18n";
 import { getInitialMessages, getServerT } from "@/lib/i18n-server";
 import { todayInTZ } from "@/lib/date-tz";
 import { validateTZ } from "@/lib/tz-server";
+import { OUTFIT_COOKIE, isOutfitId } from "@/lib/wardrobe";
 
 export default async function AppLayout({
   children,
@@ -85,7 +86,13 @@ export default async function AppLayout({
   // cookie and would fall back to "en" when only the DB preference is set.
   const t = await getServerT(locale);
 
+  // Obie's outfit, from the cookie the wardrobe writes: rendered on the
+  // server, so Obie is dressed from the first paint on every device.
+  const savedOutfit = cookieStore.get(OUTFIT_COOKIE)?.value;
+  const outfit = isOutfitId(savedOutfit) ? savedOutfit : "season";
+
   return (
+    <div data-outfit-root data-outfit={outfit} className="contents">
     <LocaleProvider initialLocale={locale} initialMessages={initialMessages}>
       {/* Wraps the whole (app) tree, not just the page, so layout-level pieces
           (nav, header) are reachable from the tour as well. Renders nothing on
@@ -154,6 +161,7 @@ export default async function AppLayout({
         </div>
       </TourProvider>
     </LocaleProvider>
+    </div>
   );
 }
 

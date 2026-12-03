@@ -153,8 +153,11 @@ export async function ObieWalk({
             next={plan.next ? { at: plan.next.at, name: plan.next.name, art: walkArtFor(plan.next.slug) } : null}
           />
           {/* Every place as a stamp — see /stamps. */}
-          <Link href="/stamps" className="rounded-full border border-line px-2.5 py-0.5 text-xs font-semibold text-moss-600 hover:border-moss hover:text-pine">
-            {t("stamps.open")}
+          <Link href="/stamps" className="press-in rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-pine hover:border-moss">
+            📮 {t("stamps.open")}
+          </Link>
+          <Link href="/stamps#wardrobe" className="press-in rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-pine hover:border-moss">
+            👕 {t("wardrobe.open")}
           </Link>
         </div>
         <p className="text-xs text-ink/70">
