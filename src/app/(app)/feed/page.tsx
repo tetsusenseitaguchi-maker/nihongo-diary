@@ -100,10 +100,10 @@ export default async function FeedPage({
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
 
-  const t = await getServerT();
-
-  // Who I follow, and who's blocked in either direction
-  const [{ data: followRows }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
+  // Who I follow, and who's blocked in either direction — fetched alongside
+  // the translations (one round trip instead of two; 2026-12-03 speed pass).
+  const [t, { data: followRows }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
+    getServerT(),
     supabase.from("follows").select("following_id").eq("follower_id", user.id),
     supabase.from("blocks").select("blocked_id").eq("blocker_id", user.id),
     supabase.from("blocks").select("blocker_id").eq("blocked_id", user.id),
@@ -396,24 +396,20 @@ export default async function FeedPage({
     const oldest = new Date(unique[unique.length - 1] + "T00:00:00").getTime();
     return oldest - sinceMs <= DAY_MS;
   });
-  if (capped.length > 0) {
-    const older = await Promise.all(
-      capped.map((uid) =>
-        supabase
-          .from("diary_entries")
-          .select("diary_date")
-          .eq("user_id", uid)
-          .lt("diary_date", sinceStr)
-          .order("diary_date", { ascending: false })
-          .limit(1000),
-      ),
-    );
-    capped.forEach((uid, i) => {
-      const all = [...(datesByUser.get(uid) ?? []), ...(older[i].data ?? []).map((r) => r.diary_date as string)];
-      const unique = Array.from(new Set(all)).sort().reverse();
-      userStats[uid] = { ...userStats[uid], streak: computeStreak(unique) };
-    });
-  }
+  // Started here, awaited together with the reactions and snippets below:
+  // these requests do not depend on each other, so they share one round trip
+  // instead of taking two in a row (2026-12-03 speed pass).
+  const olderPromise = Promise.all(
+    capped.map((uid) =>
+      supabase
+        .from("diary_entries")
+        .select("diary_date")
+        .eq("user_id", uid)
+        .lt("diary_date", sinceStr)
+        .order("diary_date", { ascending: false })
+        .limit(1000),
+    ),
+  );
 
   // Fetch reactions and diary snippets for the first page of activities
   const activityIds = activities.map((a) => a.id);
@@ -421,7 +417,8 @@ export default async function FeedPage({
     .filter((a) => a.diary_entry_id)
     .map((a) => a.diary_entry_id as string);
 
-  const [{ data: reactionData }, { data: diaryData }] = await Promise.all([
+  const [older, { data: reactionData }, { data: diaryData }] = await Promise.all([
+    olderPromise,
     activityIds.length
       ? supabase
           .from("reactions")
@@ -445,6 +442,12 @@ export default async function FeedPage({
           }[],
         }),
   ]);
+
+  capped.forEach((uid, i) => {
+    const all = [...(datesByUser.get(uid) ?? []), ...(older[i]?.data ?? []).map((r) => r.diary_date as string)];
+    const unique = Array.from(new Set(all)).sort().reverse();
+    userStats[uid] = { ...userStats[uid], streak: computeStreak(unique) };
+  });
 
   // Build lookup maps
   const authors = new Map((authorData ?? []).map((p) => [p.id, p as Profile]));
