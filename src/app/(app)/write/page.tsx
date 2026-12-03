@@ -2009,15 +2009,12 @@ export default function WritePage() {
               </p>
             </div>
           </div>
-          <div className="animate-pulse space-y-3 rounded-[var(--radius-card)] bg-paper p-6 shadow-card">
-            <div className="h-3 w-2/3 rounded bg-mint/50" />
-            <div className="h-3 w-1/2 rounded bg-mint/50" />
-            <div className="h-3 w-3/4 rounded bg-mint/50" />
-          </div>
-          <div className="animate-pulse space-y-3 rounded-[var(--radius-card)] bg-paper p-6 shadow-card">
-            <div className="h-3 w-1/2 rounded bg-mint/50" />
-            <div className="h-3 w-2/3 rounded bg-mint/50" />
-          </div>
+          {/* The natural version has arrived; the explanation is still on its
+              way. Instead of two grey placeholder blocks, the same "while you
+              wait" card as under the button (Obie, a tip, the quiz), already
+              at the explaining stage. 2026-12-03: the streamed first part used
+              to make the waiting card vanish almost at once. */}
+          <CorrectionWait startStage={2} />
         </section>
       )}
 

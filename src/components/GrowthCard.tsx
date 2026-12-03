@@ -61,6 +61,13 @@ export function GrowthCard({ summary, t, locale }: { summary: GrowthSummary; t: 
         </div>
       </div>
 
+      {/* The charts fold away (2026-12-03): the headline line above is what
+          most people need on the home screen; the bars are one tap away. */}
+      <details className="group mt-3">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-full border border-line px-3 py-1 text-xs font-semibold text-moss-600 hover:border-moss [&::-webkit-details-marker]:hidden">
+          {t("growth.show")}
+          <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
+        </summary>
       <div className="mt-4 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
         {charts.map((c) => {
           const values = weeks.map(c.value);
@@ -99,6 +106,7 @@ export function GrowthCard({ summary, t, locale }: { summary: GrowthSummary; t: 
           );
         })}
       </div>
+      </details>
     </section>
   );
 }

@@ -146,19 +146,6 @@ export async function ObieWalk({
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-5 pt-4">
         <div className="flex items-center gap-2">
           <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.walk.title")}</h2>
-          {/* The whole walk replayed, front door to today — see WalkReplay. */}
-          <WalkReplay
-            total={plan.total}
-            places={plan.legs.flatMap((l) => (l.reached ? [{ at: l.reached.at, name: l.reached.name, art: walkArtFor(l.reached.slug) }] : []))}
-            next={plan.next ? { at: plan.next.at, name: plan.next.name, art: walkArtFor(plan.next.slug) } : null}
-          />
-          {/* Every place as a stamp — see /stamps. */}
-          <Link href="/stamps" className="press-in rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-pine hover:border-moss">
-            📮 {t("stamps.open")}
-          </Link>
-          <Link href="/stamps#wardrobe" className="press-in rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-pine hover:border-moss">
-            👕 {t("wardrobe.open")}
-          </Link>
         </div>
         <p className="text-xs text-ink/70">
           {/* No number at zero — the same rule as the cumulative card: a
@@ -292,6 +279,23 @@ export async function ObieWalk({
         </div>
       </div>
       </WalkArrival>
+      {/* The walk's three doors in one quiet row under the road (they used to
+          crowd the title and wrap): replay, stamp book, wardrobe. */}
+      <div className="flex flex-wrap items-center gap-2 border-t border-line px-5 py-3">
+          {/* The whole walk replayed, front door to today — see WalkReplay. */}
+          <WalkReplay
+            total={plan.total}
+            places={plan.legs.flatMap((l) => (l.reached ? [{ at: l.reached.at, name: l.reached.name, art: walkArtFor(l.reached.slug) }] : []))}
+            next={plan.next ? { at: plan.next.at, name: plan.next.name, art: walkArtFor(plan.next.slug) } : null}
+          />
+          {/* Every place as a stamp — see /stamps. */}
+          <Link href="/stamps" className="press-in rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-pine hover:border-moss">
+            📮 {t("stamps.open")}
+          </Link>
+          <Link href="/stamps#wardrobe" className="press-in rounded-full border border-line bg-paper px-2.5 py-1 text-xs font-semibold text-pine hover:border-moss">
+            👕 {t("wardrobe.short")}
+          </Link>
+      </div>
     </Card>
   );
 }

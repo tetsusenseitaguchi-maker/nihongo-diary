@@ -34,9 +34,9 @@ const TIPS: { jp: string; en: string }[] = [
   { jp: "知(し)らない言葉(ことば)は「How do you say…」で調(しら)べられるよ。", en: "Look up a word with “How do you say…”." },
 ];
 
-export function CorrectionWait() {
+export function CorrectionWait({ startStage = 0 }: { startStage?: number }) {
   const t = useT();
-  const [stage, setStage] = useState(0);
+  const [stage, setStage] = useState(startStage);
   const [tip, setTip] = useState(0);
 
   useEffect(() => {

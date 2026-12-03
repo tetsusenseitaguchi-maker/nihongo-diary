@@ -34,22 +34,7 @@ import { DailyRecapOverlay } from "@/components/DailyRecapOverlay";
 
 export const dynamic = "force-dynamic";
 
-/**
- * Days written before the third hero card appears at all.
- *
- * Three, because the numbers it shows are only encouraging once there is
- * something in them. Measured on production: the median writer has written on
- * ONE day and 114 characters in total, and half of everyone who signed up has
- * never written at all. A band reading "1 day / 114 characters" is not a
- * record of progress, it is a receipt for how little has happened — aimed at
- * exactly the learner most likely to leave.
- *
- * Below the threshold nothing is drawn. No placeholder, no "0 days", no
- * "2 more to unlock": a target printed next to an empty number is the same
- * scolding by another route — the same reason the streak refuses to print a 0
- * next to its flame.
- */
-const CUMULATIVE_MIN_DAYS = 3;
+
 
 /**
  * Whose clock the weekly goal's week belongs to.
@@ -190,7 +175,6 @@ export default async function DashboardPage() {
     (n, e) => n + [...(e.original_text ?? "")].filter((c) => !/[\s​-‍﻿]/u.test(c)).length,
     0,
   );
-  const showCumulative = stats.totalDays >= CUMULATIVE_MIN_DAYS;
 
   /**
    * Days written so far in the current week.
@@ -217,7 +201,7 @@ export default async function DashboardPage() {
 
 
   const displayName = profile?.display_name || profile?.username || "Learner";
-  const recent = entries.slice(0, 4);
+  const recent = entries.slice(0, 3);
 
   /**
    * Which Obie stands in the hero today.
@@ -620,11 +604,12 @@ export default async function DashboardPage() {
 
           {/* People you follow: their newest public diaries, or the way to
               find some. Real diaries rather than a description of the feed. */}
+          {/* Only when there is something to show: the empty "follow people"
+              note repeated what the feed already says (2026-12-03 tidy). */}
+          {community.length > 0 && (
           <section aria-label={t("dashboard.community.title")}>
             <SectionHead title={t("dashboard.community.title")} href="/feed" link={t("dashboard.community.cta")} />
-            {community.length === 0 ? (
-              <p className="border-t border-line py-3 text-sm text-ink/75">{t("dashboard.community.empty")}</p>
-            ) : (
+            {(
               <ul className="divide-y divide-line border-t border-line">
                 {community.map((c) => (
                   <li key={c.id}>
@@ -642,23 +627,11 @@ export default async function DashboardPage() {
               </ul>
             )}
           </section>
-
-          {/* Totals — only from three days written; see CUMULATIVE_MIN_DAYS. */}
-          {showCumulative && (
-            <section aria-label={t("dashboard.cumulative.daysLabel")} className="grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-sand/70 px-4 py-3">
-                <p className="text-xs text-ink/75">{t("dashboard.cumulative.daysLabel")}</p>
-                <p className="stat-rise font-serif text-[26px] font-bold text-pine">{stats.totalDays}</p>
-              </div>
-              <div className="rounded-2xl bg-sand/70 px-4 py-3">
-                <p className="text-xs text-ink/75">{t("dashboard.cumulative.charsLabel")}</p>
-                {/* Explicit locale: this renders on the server. */}
-                <p className="stat-rise font-serif text-[26px] font-bold text-pine" style={{ animationDelay: "120ms" }}>
-                  {totalChars.toLocaleString("en-US")}
-                </p>
-              </div>
-            </section>
           )}
+
+          {/* The two totals cards (days written, characters) are gone from
+              here (2026-12-03, the home screen had grown too busy): the walk
+              already counts diaries and the growth card shows length. */}
         </aside>
       </div>
     </div>
