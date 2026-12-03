@@ -27,6 +27,8 @@ import { TodayDiaryToggle } from "@/components/TodayDiaryToggle";
 import { LastWeekCard } from "@/components/LastWeekCard";
 import { OnThisDayCard } from "@/components/OnThisDayCard";
 import { onThisDay } from "@/lib/on-this-day";
+import { GrowthCard } from "@/components/GrowthCard";
+import { computeGrowth, growthWindowStart } from "@/lib/growth";
 import { DailyRecapOverlay } from "@/components/DailyRecapOverlay";
 
 export const dynamic = "force-dynamic";
@@ -132,6 +134,23 @@ export default async function DashboardPage() {
   const stats = computeStats(entries, todayStr);
   // A diary from exactly a week / month / … ago, when there is one.
   const thatDay = onThisDay(todayStr, entries);
+  // Growth over the last eight weeks: lengths come from the rows above; the
+  // number of corrections needs key_mistakes, read for the window only (it is
+  // not in the main select, which has no limit).
+  const { data: fixRows } = await supabase
+    .from("diary_entries")
+    .select("diary_date, key_mistakes")
+    .eq("user_id", user.id)
+    .gte("diary_date", growthWindowStart(todayStr))
+    .not("key_mistakes", "is", null);
+  const growth = computeGrowth(
+    todayStr,
+    entries,
+    (fixRows ?? []).map((r) => ({
+      diary_date: r.diary_date as string,
+      fixes: Array.isArray(r.key_mistakes) ? r.key_mistakes.length : 0,
+    })),
+  );
 
   /**
    * Everything the learner has ever written, in characters.
@@ -563,6 +582,8 @@ export default async function DashboardPage() {
         </div>
 
         <aside className="min-w-0 space-y-6 lg:col-span-5">
+          {/* From two weeks with diaries in the last eight: one week is no trend. */}
+          {growth.activeWeeks >= 2 && <GrowthCard summary={growth} t={t} locale={locale} />}
           {/* The month, on wide screens only. On a phone the week strip above
               carries the same thing, and the full calendar is one tap away. */}
           <Card className="hidden p-5 lg:block">

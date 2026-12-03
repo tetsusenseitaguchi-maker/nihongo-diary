@@ -1585,3 +1585,7 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .today-backdrop { transform: scale(1.08); animation: today-drift 24s ease-in-out infinite alternate; }
 @keyframes today-drift { from { transform: scale(1.08) translate(0, 0); } to { transform: scale(1.14) translate(-2%, 1%); } }
 @media (prefers-reduced-motion: reduce) { .today-backdrop { animation: none; } }
+
+/* Growth chart bars grow up from the baseline once, left to right. */
+.growth-bar { animation: growth-bar 600ms var(--motion-out) both; animation-delay: calc(var(--i, 0) * 50ms + 150ms); }
+@keyframes growth-bar { from { transform: scaleY(0); } to { transform: scaleY(1); } }
