@@ -73,20 +73,49 @@ function envelope(g: GainNode, t: number, peak: number, len: number) {
 
 let stepAlt = false;
 
-/** A soft footfall: a short burst of filtered noise, alternating pitch. */
-function pat(c: AudioContext, at: number) {
-  const len = 0.06;
+// ── Themes ───────────────────────────────────────────────────────────────────
+// Three sets, picked in the profile (2026-12-04, chosen by ear by the teacher):
+//   paw    — ぽふぽふ: soft, round thuds, like Obie's paw pads. The default.
+//   stamp  — はんこ: pencil scratches for steps, a rubber stamp on arrival —
+//            the diary and the stamp book, heard.
+//   bubble — あわ: little bubbles rising and popping.
+// Each theme supplies the same three parts, so every moment (walk, save, pop)
+// keeps its timing whatever the learner picks. The old synth beeps are gone.
+
+export type SfxTheme = "paw" | "stamp" | "bubble";
+export const SFX_THEMES: SfxTheme[] = ["paw", "stamp", "bubble"];
+const THEME_KEY = "nihongo-diary-sound-theme";
+
+export function getSfxTheme(): SfxTheme {
+  try {
+    const v = window.localStorage.getItem(THEME_KEY);
+    return v === "stamp" || v === "bubble" ? v : "paw";
+  } catch {
+    return "paw";
+  }
+}
+
+export function setSfxTheme(theme: SfxTheme): void {
+  try {
+    window.localStorage.setItem(THEME_KEY, theme);
+  } catch {
+    // Blocked storage: the choice lasts until the page closes.
+  }
+}
+
+/** A burst of shaped noise — footfalls, pencil, the stamp's thud. */
+function noise(c: AudioContext, at: number, len: number, type: BiquadFilterType, freq: number, q: number, peak: number) {
   const buf = c.createBuffer(1, Math.ceil(c.sampleRate * len), c.sampleRate);
   const d = buf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
   const src = c.createBufferSource();
   src.buffer = buf;
   const f = c.createBiquadFilter();
-  f.type = "bandpass";
-  f.frequency.value = (stepAlt = !stepAlt) ? 1500 : 1150;
-  f.Q.value = 1.4;
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
   const g = c.createGain();
-  envelope(g, at, 0.3, len);
+  envelope(g, at, peak, len);
   src.connect(f).connect(g).connect(c.destination);
   src.start(at);
 }
@@ -99,34 +128,87 @@ function tone(
   peak: number,
   type: OscillatorType,
   slideTo?: number,
+  attack = 0.008,
 ) {
   const o = c.createOscillator();
   o.type = type;
   o.frequency.setValueAtTime(freq, at);
   if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, at + len);
   const g = c.createGain();
-  envelope(g, at, peak, len);
+  g.gain.setValueAtTime(0.0001, at);
+  g.gain.exponentialRampToValueAtTime(peak, at + attack);
+  g.gain.exponentialRampToValueAtTime(0.0001, at + len);
   o.connect(g).connect(c.destination);
   o.start(at);
-  o.stop(at + len + 0.02);
+  o.stop(at + len + 0.05);
 }
 
-/** The footprint landing. */
-function pop(c: AudioContext, at: number) {
-  tone(c, at, 560, 0.11, 0.18, "sine", 240);
-}
+type Voice = {
+  /** One footfall of the walk (alternates a little in pitch). */
+  step: (c: AudioContext, at: number) => void;
+  /** The footprint landing / a small confirmation. */
+  pop: (c: AudioContext, at: number) => void;
+  /** Arrived. */
+  chime: (c: AudioContext, at: number) => void;
+};
 
-/** Arrived: two rising notes. */
-function chime(c: AudioContext, at: number) {
-  tone(c, at, 880, 0.22, 0.11, "triangle");
-  tone(c, at + 0.12, 1318.5, 0.34, 0.1, "triangle");
-  tone(c, at + 0.12, 659, 0.34, 0.045, "sine");
-}
+const VOICES: Record<SfxTheme, Voice> = {
+  paw: {
+    step: (c, at) => noise(c, at, 0.07, "lowpass", (stepAlt = !stepAlt) ? 500 : 420, 0.6, 0.3),
+    pop: (c, at) => {
+      tone(c, at, 320, 0.14, 0.28, "sine", 180, 0.012);
+      noise(c, at, 0.04, "lowpass", 600, 0.5, 0.08);
+    },
+    chime: (c, at) => {
+      tone(c, at, 392, 0.16, 0.22, "sine", 300, 0.012);
+      tone(c, at + 0.14, 523, 0.2, 0.22, "sine", 400, 0.012);
+    },
+  },
+  stamp: {
+    step: (c, at) => noise(c, at, 0.05, "highpass", (stepAlt = !stepAlt) ? 4200 : 3600, 0.8, 0.09),
+    pop: (c, at) => {
+      noise(c, at, 0.05, "lowpass", 450, 0.8, 0.35);
+      tone(c, at, 140, 0.09, 0.25, "sine", 90);
+    },
+    chime: (c, at) => {
+      noise(c, at, 0.05, "lowpass", 450, 0.8, 0.32);
+      tone(c, at, 140, 0.09, 0.22, "sine", 90);
+      noise(c, at + 0.16, 0.05, "lowpass", 520, 0.8, 0.32);
+      tone(c, at + 0.16, 170, 0.1, 0.22, "sine", 110);
+    },
+  },
+  bubble: {
+    step: (c, at) => noise(c, at, 0.06, "lowpass", (stepAlt = !stepAlt) ? 900 : 750, 0.7, 0.22),
+    pop: (c, at) => tone(c, at, 400, 0.07, 0.22, "sine", 1100, 0.004),
+    chime: (c, at) => {
+      tone(c, at, 500, 0.07, 0.2, "sine", 1300, 0.004);
+      tone(c, at + 0.1, 650, 0.07, 0.18, "sine", 1600, 0.004);
+      tone(c, at + 0.2, 800, 0.08, 0.16, "sine", 2000, 0.004);
+    },
+  },
+};
+
+const voice = () => VOICES[getSfxTheme()];
+const pat = (c: AudioContext, at: number) => voice().step(c, at);
+const pop = (c: AudioContext, at: number) => voice().pop(c, at);
+const chime = (c: AudioContext, at: number) => voice().chime(c, at);
 
 /** A one-off pop, for confirming the switch in the profile. */
 export function playSfxPreview(): void {
   const c = live();
   if (c) pop(c, c.currentTime);
+}
+
+/** Hearing a theme while choosing it: a step, the pop, and the chime. */
+export function playThemePreview(theme: SfxTheme): void {
+  const c = live();
+  if (!c) return;
+  const v = VOICES[theme];
+  const t = c.currentTime + 0.03;
+  v.step(c, t);
+  v.step(c, t + 0.16);
+  v.pop(c, t + 0.34);
+  v.chime(c, t + 0.48);
 }
 
 /**

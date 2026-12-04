@@ -2,7 +2,23 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/contexts/locale";
-import { isSfxOn, playSfxPreview, primeSfx, setSfxOn } from "@/lib/sfx";
+import {
+  SFX_THEMES,
+  getSfxTheme,
+  isSfxOn,
+  playSfxPreview,
+  playThemePreview,
+  primeSfx,
+  setSfxOn,
+  setSfxTheme,
+  type SfxTheme,
+} from "@/lib/sfx";
+
+const THEME_EMOJI: Record<SfxTheme, string> = {
+  paw: "🐾",
+  stamp: "🖋️",
+  bubble: "🫧",
+};
 
 /**
  * "Sound effects", per device — see lib/sfx.ts for why it is not on profiles.
@@ -11,14 +27,26 @@ import { isSfxOn, playSfxPreview, primeSfx, setSfxOn } from "@/lib/sfx";
  * the HTML never disagrees with hydration. Turning it on happens inside a tap,
  * which is also what lets iOS start the AudioContext; the preview pop is the
  * learner hearing what they just turned on.
+ *
+ * Once on, the three sound sets appear underneath; tapping one picks it and
+ * plays it, so choosing is listening.
  */
 export function SoundEffectsToggle() {
   const t = useT();
   const [enabled, setEnabled] = useState(false);
+  const [theme, setTheme] = useState<SfxTheme>("paw");
 
   useEffect(() => {
     setEnabled(isSfxOn());
+    setTheme(getSfxTheme());
   }, []);
+
+  function pick(next: SfxTheme) {
+    setTheme(next);
+    setSfxTheme(next);
+    primeSfx();
+    setTimeout(() => playThemePreview(next), 60);
+  }
 
   function toggle() {
     const next = !enabled;
@@ -32,26 +60,57 @@ export function SoundEffectsToggle() {
   }
 
   return (
-    <div className="flex items-start justify-between gap-4">
-      <span id="sound-effects-label" className="text-sm font-medium text-ink">
-        {t("profile.sound.toggle")}
-      </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={enabled}
-        aria-labelledby="sound-effects-label"
-        onClick={toggle}
-        className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors ${
-          enabled ? "border-moss/50 bg-moss-600" : "border-line bg-mint/60"
-        }`}
-      >
-        <span
-          className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-paper shadow switch-thumb ${
-            enabled ? "translate-x-6" : "translate-x-0"
+    <div>
+      <div className="flex items-start justify-between gap-4">
+        <span id="sound-effects-label" className="text-sm font-medium text-ink">
+          {t("profile.sound.toggle")}
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          aria-labelledby="sound-effects-label"
+          onClick={toggle}
+          className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors ${
+            enabled ? "border-moss/50 bg-moss-600" : "border-line bg-mint/60"
           }`}
-        />
-      </button>
+        >
+          <span
+            className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-paper shadow switch-thumb ${
+              enabled ? "translate-x-6" : "translate-x-0"
+            }`}
+          />
+        </button>
+      </div>
+      {enabled && (
+        <div
+          role="radiogroup"
+          aria-label={t("profile.sound.theme")}
+          className="guide-in mt-3 grid grid-cols-3 gap-2"
+        >
+          {SFX_THEMES.map((k) => (
+            <button
+              key={k}
+              type="button"
+              role="radio"
+              aria-checked={theme === k}
+              onClick={() => pick(k)}
+              className={`press-in flex flex-col items-center gap-0.5 rounded-xl border-[1.5px] px-2 py-2 text-center transition-colors ${
+                theme === k
+                  ? "border-moss bg-mint/60"
+                  : "border-line bg-paper hover:border-moss/60"
+              }`}
+            >
+              <span aria-hidden className="text-xl leading-none">
+                {THEME_EMOJI[k]}
+              </span>
+              <span className="font-jp text-sm font-semibold text-ink">
+                {t(`profile.sound.theme.${k}`)}
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
