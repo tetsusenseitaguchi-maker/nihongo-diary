@@ -56,3 +56,47 @@ export function giftsFor(countSinceStart: number): { items: GiftItem[]; treats: 
     treats: Math.max(0, countSinceStart - GIFT_ITEMS.length),
   };
 }
+
+/* ── Owned on this device, as soon as it is unwrapped ───────────────────────
+   The wardrobe works ownership out on the server from the diary count, but a
+   page rendered before the gift was opened (going back to it, or one kept by
+   the app) does not know yet. So the moment a gift is unwrapped it is also
+   written here, and the wardrobe shows the union of the two. Only ever adds;
+   the server count stays the source of truth on a new device. */
+const OWNED_KEY = "nd_gifts_owned";
+
+export function readOwnedGifts(): string[] {
+  try {
+    const v = JSON.parse(window.localStorage.getItem(OWNED_KEY) ?? "[]");
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+export function addOwnedGift(id: string): void {
+  try {
+    const ids = new Set(readOwnedGifts());
+    ids.add(id);
+    window.localStorage.setItem(OWNED_KEY, JSON.stringify([...ids]));
+  } catch {
+    // Blocked storage: the server count still shows it on the next load.
+  }
+}
+
+/**
+ * Which gift a diary brought: its place among the learner's diaries since
+ * GIFT_START, oldest first. -1 for a diary from before the switch (it brought
+ * a card then, and nothing now). Used by the complete card, so the item it
+ * shows is the same one the server counts as owned.
+ */
+export function giftIndexOf(
+  rows: { id: string; created_at: string | null }[],
+  diaryId: string,
+): number {
+  const self = rows.find((r) => r.id === diaryId);
+  // Just saved and not in the list yet: it is the newest.
+  const at = self?.created_at ?? new Date().toISOString();
+  if (!isAfterGiftStart(at)) return -1;
+  return rows.filter((r) => r.id !== diaryId && isAfterGiftStart(r.created_at) && (r.created_at as string) < at).length;
+}

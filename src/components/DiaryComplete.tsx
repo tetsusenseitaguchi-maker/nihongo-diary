@@ -6,7 +6,7 @@ import { Furigana } from "@/components/Furigana";
 import { useT } from "@/contexts/locale";
 import { createClient } from "@/lib/supabase/client";
 import type { Rarity } from "@/lib/obie-cards";
-import { giftAt, isAfterGiftStart, type GiftItem } from "@/lib/gifts";
+import { addOwnedGift, giftAt, giftIndexOf, type GiftItem } from "@/lib/gifts";
 import { ObieFront } from "@/components/ObieFront";
 import { isGiftOpened, markGiftOpened } from "@/lib/obie-gift-opened";
 import { playTick } from "@/lib/sfx";
@@ -153,7 +153,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       }
       const others = data.filter((r) => r.id !== diaryId);
       const longestBefore = others.reduce((m, r) => Math.max(m, countChars((r.original_text as string) ?? "")), 0);
-      const giftIndex = others.filter((r) => isAfterGiftStart(r.created_at as string | null)).length;
+      const giftIndex = giftIndexOf(data as { id: string; created_at: string | null }[], diaryId);
       setHistory({
         total: others.length + 1,
         // Only a real record: a handful of diaries before, and longer than all of them.
@@ -285,6 +285,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
           onOpened={() => {
             setOpened(true);
             markGiftOpened(diaryId);
+            if (gift !== "treat") addOwnedGift(gift.id);
           }}
           onClose={() => {
             setRevealing(false);

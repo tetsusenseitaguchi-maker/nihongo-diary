@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ObieFront } from "@/components/ObieFront";
 import { useT } from "@/contexts/locale";
 import { playPop } from "@/lib/sfx";
+import { readOwnedGifts } from "@/lib/gifts";
 import { FACES, OUTFITS, readFace, readOutfit, saveFace, saveOutfit, type FaceId, type OutfitId } from "@/lib/wardrobe";
 
 /**
@@ -18,11 +19,15 @@ export function Wardrobe({ total, gifts = [], treats = 0 }: { total: number; gif
   const t = useT();
   const [current, setCurrent] = useState<OutfitId>("season");
   const [face, setFace] = useState<FaceId>("none");
-  const owned = new Set(gifts);
+  // Server count, plus anything unwrapped on this device since this page was
+  // rendered (lib/gifts.ts readOwnedGifts).
+  const [local, setLocal] = useState<string[]>([]);
+  const owned = new Set([...gifts, ...local]);
 
   useEffect(() => {
     setCurrent(readOutfit());
     setFace(readFace());
+    setLocal(readOwnedGifts());
   }, []);
 
   function wear(id: OutfitId) {
