@@ -271,125 +271,111 @@ function Beard({ a, col }: { a: AvatarConfig; col: string }) {
 /* ───────────────────────── body ───────────────────────── */
 
 /**
- * One continuous arm: every outline is drawn first and every fill on top, so
- * the elbow has no seam. The forearm lives in two groups with the same class
- * (outline, then fill) so they rotate together.
+ * One continuous arm, hanging beside a slim body: every outline is drawn
+ * first and every fill on top, so the elbow has no seam. The forearm lives in
+ * two groups with the same class (outline, then fill) so they rotate
+ * together. A short sleeve is a straight tube that ends cleanly (butt ends),
+ * not a puff.
  */
 function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string }) {
   const top = TOP_COLORS[a.topColor];
   const dark = shade(top, -30);
   const d = side === "l" ? -1 : 1;
-  // shoulder (hidden under the sleeve cap) → elbow → wrist
-  const sx = 60 + 16 * d, sy = 93;
-  const ex = 60 + 22.5 * d, ey = 103.5;
-  const hx = 60 + 25.5 * d, hy = 113;
+  const sx = 60 + 14.6 * d, sy = 91;
+  const ex = 60 + 17.6 * d, ey = 103.6;
+  const hx = 60 + 19.4 * d, hy = 113.4;
   const tee = a.top === "tee";
-  const upperFill = tee ? skin : top;
-  const foreFill = tee ? skin : top;
-  const O = 10.6; // outline width
-  const W = 7; // fill width
+  const fill = tee ? skin : top;
+  const O = 10.4;
+  const W = 7;
   const fore = `M${ex} ${ey} L${hx} ${hy}`;
   const upper = `M${sx} ${sy} L${ex} ${ey}`;
+  // the short sleeve: shoulder down to just above the elbow
+  const cx = sx + (ex - sx) * 0.7, cy = sy + (ey - sy) * 0.7;
+  const sleeve = `M${sx - 0.4 * d} ${sy + 1.2} L${cx} ${cy}`;
   return (
     <g className={`av-arm-${side}`} style={pv(sx, sy)}>
       <path d={upper} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
         <path d={fore} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
       </g>
-      <path d={upper} stroke={upperFill} strokeWidth={W} strokeLinecap="round" />
+      <path d={upper} stroke={fill} strokeWidth={W} strokeLinecap="round" />
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
-        <path d={fore} stroke={foreFill} strokeWidth={W} strokeLinecap="round" />
+        <path d={fore} stroke={fill} strokeWidth={W} strokeLinecap="round" />
         {!tee && (
-          <>
-            {/* a soft crease inside the elbow, and the cuff */}
-            <path d={`M${ex - 1.8 * d} ${ey + 0.6} q${1.4 * d} 1.6 ${3.2 * d} 1.2`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
-            <path d={`M${hx - 3.3} ${hy - 1.6} L${hx + 3.3} ${hy - 1.6}`} transform={`rotate(${-16 * d} ${hx} ${hy - 1.6})`} stroke={dark} strokeWidth={1.4} strokeLinecap="round" opacity={0.75} />
-          </>
+          <path d={`M${hx - 3.2} ${hy - 2} L${hx + 3.2} ${hy - 2}`} transform={`rotate(${8 * d} ${hx} ${hy - 2})`} stroke={dark} strokeWidth={1.3} strokeLinecap="round" opacity={0.8} />
         )}
-        <circle cx={hx + 0.3 * d} cy={hy + 2.8} r={4.4} fill={skin} stroke={LINE} strokeWidth={2} />
+        <circle cx={hx} cy={hy + 2.6} r={4.1} fill={skin} stroke={LINE} strokeWidth={2} />
       </g>
+      {tee && (
+        <>
+          <path d={sleeve} stroke={LINE} strokeWidth={O + 2.4} strokeLinecap="butt" />
+          <path d={sleeve} stroke={top} strokeWidth={W + 2.4} strokeLinecap="butt" />
+          <path d={`M${sx + 1.2 * d} ${sy + 1} L${cx + 0.6 * d} ${cy - 0.6}`} stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.35} />
+        </>
+      )}
     </g>
   );
 }
 
-/** The body: sloping shoulders, a little waist, a hem that curves — and the
- *  arms come out from under it rather than sitting on top. */
+/** A slim, straight body — shoulders level with the arms, sides that fall
+ *  straight, a hem — so it reads as a garment, not a balloon. */
 function Torso({ a }: { a: AvatarConfig }) {
   const col = TOP_COLORS[a.topColor];
   const dark = shade(col, -30);
   const light = shade(col, 22);
   const body =
-    "M47 87.4 Q53 84.4 60 84.4 Q67 84.4 73 87.4 Q78.5 90 79.6 98 L81.8 118.6 Q82 122.4 78 122.8 Q60 124.4 42 122.8 Q38 122.4 38.2 118.6 L40.4 98 Q41.5 90 47 87.4 Z";
+    "M44.2 90.4 Q44.4 87.2 47.6 86.4 L53.6 85 Q60 86.6 66.4 85 L72.4 86.4 Q75.6 87.2 75.8 90.4 L76.6 119.8 Q76.6 122.6 73.8 122.8 Q60 123.6 46.2 122.8 Q43.4 122.6 43.4 119.8 Z";
   return (
     <g>
-      {a.top === "hoodie" && <path d="M42.5 93 Q44 78.5 60 79 Q76 78.5 77.5 93 Q60 99 42.5 93 Z" fill={dark} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />}
+      {a.top === "hoodie" && <path d="M45.6 90.6 Q45.4 78.6 60 78.8 Q74.6 78.6 74.4 90.6 Q60 95.6 45.6 90.6 Z" fill={dark} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />}
       <path d={body} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-      {/* light from the upper left, shade on the right and under the chin */}
-      <path d="M71 89 Q79 92 80 100 L81.2 119 Q78 122.4 73 122.8 Q76.5 104 71 89 Z" fill={dark} opacity={0.32} />
-      <path d="M47.5 90.5 Q44 94 43.5 101" fill="none" stroke={light} strokeWidth={2.2} strokeLinecap="round" opacity={0.7} />
-      <path d="M51 88 Q60 95.5 69 88 Q60 91.5 51 88 Z" fill={dark} opacity={0.4} />
-      {/* Sleeve caps: the top of each sleeve belongs to the same garment as
-          the body (no outline between them); the arm comes out underneath. */}
-      {[-1, 1].map((d) => {
-        const x = (v: number) => 60 + v * d;
-        return (
-          <g key={d}>
-            <path
-              d={`M${x(10)} 85.6 Q${x(19.5)} 87.2 ${x(22.6)} 94.6 Q${x(24)} 99.6 ${x(21.6)} 101.4 Q${x(19)} 102.6 ${x(16.6)} 101.2 Q${x(16.4)} 93 ${x(10)} 85.6 Z`}
-              fill={d > 0 ? shade(col, -10) : col}
-            />
-            <path d={`M${x(11)} 85.9 Q${x(19.5)} 87.2 ${x(22.6)} 94.6 Q${x(24)} 99.6 ${x(21.6)} 101.4`} fill="none" stroke={LINE} strokeWidth={2} strokeLinecap="round" />
-            {a.top === "tee" ? (
-              <path d={`M${x(21.6)} 101.4 Q${x(19)} 102.6 ${x(16.4)} 101.2`} fill="none" stroke={LINE} strokeWidth={1.8} strokeLinecap="round" />
-            ) : (
-              <path d={`M${x(21)} 100.6 Q${x(19)} 101.6 ${x(17)} 100.6`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
-            )}
-            <path d={`M${x(15.6)} 90 Q${x(17.4)} 95 ${x(17.2)} 100`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.5} />
-          </g>
-        );
-      })}
-      {/* a couple of folds at the waist */}
-      <path d="M47 113 q3.5 1.8 7 0.6 M68 114.2 q3 -0.6 5.5 -2.6" fill="none" stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.55} />
+      {/* light from the upper left: shade down the right side, a little under the collar */}
+      <path d="M70.6 86 L72.4 86.4 Q75.6 87.2 75.8 90.4 L76.6 119.8 Q76.6 122.6 73.8 122.8 L70.4 123 Q72 104 70.6 86 Z" fill={dark} opacity={0.28} />
+      <path d="M47 90 V104" stroke={light} strokeWidth={1.8} strokeLinecap="round" opacity={0.6} />
+      {/* armpit seams */}
+      <path d="M45.4 96 Q47 97.6 47.2 99.4 M74.6 96 Q73 97.6 72.8 99.4" fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.55} />
 
       {a.top === "tee" && (
         <g>
-          <path d="M51.5 85.8 Q60 92.5 68.5 85.8" fill="none" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" />
+          <path d="M53.4 85.2 Q60 91.4 66.6 85.2" fill={shade(col, -8)} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+          <path d="M48 116 q3 1.4 6 0.6" fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.5} />
         </g>
       )}
       {a.top === "hoodie" && (
         <g>
-          <path d="M55 92 Q54.4 97 55.4 101.5 M65 92 Q65.6 97 64.6 101.5" fill="none" stroke={LINE} strokeWidth={1.3} strokeLinecap="round" />
-          <circle cx={55.4} cy={102.6} r={1.3} fill={LINE} />
-          <circle cx={64.6} cy={102.6} r={1.3} fill={LINE} />
-          <path d="M47.5 119.8 Q48.5 110 51 107.5 H69 Q71.5 110 72.5 119.8" fill={shade(col, -12)} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
-          <path d="M39.4 116.8 Q60 120 80.6 116.8" fill="none" stroke={dark} strokeWidth={2.6} strokeLinecap="round" opacity={0.6} />
+          <path d="M56 91 Q55.6 96 56.2 100 M64 91 Q64.4 96 63.8 100" fill="none" stroke={LINE} strokeWidth={1.2} strokeLinecap="round" />
+          <circle cx={56.2} cy={101} r={1.2} fill={LINE} />
+          <circle cx={63.8} cy={101} r={1.2} fill={LINE} />
+          <path d="M50 119.8 Q50.6 111.6 52.6 109.6 H67.4 Q69.4 111.6 70 119.8" fill={shade(col, -10)} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d="M43.8 118.4 Q60 120.6 76.2 118.4" fill="none" stroke={dark} strokeWidth={2.2} opacity={0.55} />
         </g>
       )}
       {a.top === "shirt" && (
         <g>
-          <path d="M60 95 V123.4" stroke={dark} strokeWidth={1.1} />
-          <path d="M50.6 86.6 L60 95.6 L56.6 98.2 L49 90.6 Z M69.4 86.6 L60 95.6 L63.4 98.2 L71 90.6 Z" fill={shade(col, 14)} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
-          <circle cx={61.8} cy={103} r={1} fill={dark} />
-          <circle cx={61.8} cy={110} r={1} fill={dark} />
-          <circle cx={61.8} cy={117} r={1} fill={dark} />
-          <path d="M66 99.5 h6 v4.4 h-6 Z" fill="none" stroke={dark} strokeWidth={1} opacity={0.7} />
+          <path d="M60 92 V123.2" stroke={dark} strokeWidth={1.1} />
+          <path d="M53.6 85 L60 92.4 L57.2 95 L51.4 88.4 Z M66.4 85 L60 92.4 L62.8 95 L68.6 88.4 Z" fill={shade(col, 14)} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <circle cx={61.6} cy={100} r={0.95} fill={dark} />
+          <circle cx={61.6} cy={107.4} r={0.95} fill={dark} />
+          <circle cx={61.6} cy={114.8} r={0.95} fill={dark} />
+          <path d="M65.4 97.6 h5.6 v4.6 h-5.6 Z" fill="none" stroke={dark} strokeWidth={1} opacity={0.75} />
         </g>
       )}
       {a.top === "sweater" && (
         <g>
-          <path d="M50.2 87.6 Q60 96.4 69.8 87.6" fill="none" stroke={dark} strokeWidth={4.2} strokeLinecap="round" />
-          <path d="M50.2 87.6 Q60 96.4 69.8 87.6" fill="none" stroke={LINE} strokeWidth={1} strokeLinecap="round" opacity={0.5} />
-          <path d="M39.4 117 Q60 120.4 80.6 117" fill="none" stroke={dark} strokeWidth={3.4} strokeLinecap="round" opacity={0.7} />
-          <path d="M47 104 l3 2.6 3 -2.6 3 2.6 3 -2.6 3 2.6 3 -2.6 3 2.6 3 -2.6" fill="none" stroke={light} strokeWidth={1.5} strokeLinejoin="round" opacity={0.9} />
-          <path d="M47 108.4 l3 2.6 3 -2.6 3 2.6 3 -2.6 3 2.6 3 -2.6 3 2.6 3 -2.6" fill="none" stroke={dark} strokeWidth={1.2} strokeLinejoin="round" opacity={0.6} />
+          <path d="M53.6 85.4 Q60 92 66.4 85.4" fill="none" stroke={dark} strokeWidth={3.6} strokeLinecap="round" />
+          <path d="M53.4 85.2 Q60 92 66.6 85.2" fill="none" stroke={LINE} strokeWidth={1.2} strokeLinecap="round" opacity={0.6} />
+          <path d="M43.8 118.6 Q60 120.6 76.2 118.6" fill="none" stroke={dark} strokeWidth={3} opacity={0.6} />
+          <path d="M48.5 102 l2.9 2.4 2.9 -2.4 2.9 2.4 2.9 -2.4 2.9 2.4 2.9 -2.4 2.9 2.4" fill="none" stroke={light} strokeWidth={1.4} strokeLinejoin="round" />
+          <path d="M48.5 106.4 l2.9 2.4 2.9 -2.4 2.9 2.4 2.9 -2.4 2.9 2.4 2.9 -2.4 2.9 2.4" fill="none" stroke={dark} strokeWidth={1.1} strokeLinejoin="round" opacity={0.55} />
         </g>
       )}
       {a.top === "jacket" && (
         <g>
-          <path d="M53 87 Q56 106 60 123.6 Q64 106 67 87 Q60 91.6 53 87 Z" fill="#FBF6EC" stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
-          <path d="M52.6 87 Q50 92 49.2 98.6 L55.4 101 Q54 94 52.6 87 Z M67.4 87 Q70 92 70.8 98.6 L64.6 101 Q66 94 67.4 87 Z" fill={dark} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
-          <path d="M44 112 h7 M69 112 h7" stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.75} />
-          <circle cx={57.4} cy={110} r={1.2} fill={dark} />
+          <path d="M54 85.2 Q57 104 60 123.4 Q63 104 66 85.2 Q60 88.4 54 85.2 Z" fill="#FBF6EC" stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d="M53.8 85.2 Q51.4 89.6 50.8 96 L56 98.4 Q55 92 53.8 85.2 Z M66.2 85.2 Q68.6 89.6 69.2 96 L64 98.4 Q65 92 66.2 85.2 Z" fill={dark} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M46.4 111 h5.4 M68.2 111 h5.4" stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.8} />
+          <circle cx={57.6} cy={108} r={1.1} fill={dark} />
         </g>
       )}
     </g>
@@ -410,7 +396,7 @@ function Legs({ a, skin, hipY: H }: { a: AvatarConfig; skin: string; hipY: numbe
     </g>
   );
   const pantsTo = (y: number, open: boolean) =>
-    `M42.6 ${H} H77.4 L${open ? 78.4 : 76.2} ${y} Q${open ? 78.2 : 76} ${y + 1.2} ${open ? 76.8 : 74.8} ${y + 1.2} H${open ? 62.6 : 63.6} Q${open ? 61.8 : 62.6} ${y + 1.2} ${open ? 61.7 : 62.4} ${y} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L${open ? 58.3 : 57.6} ${y} Q${open ? 58.2 : 57.4} ${y + 1.2} ${open ? 57.4 : 56.4} ${y + 1.2} H${open ? 43.2 : 45.2} Q${open ? 41.8 : 44} ${y + 1.2} ${open ? 41.6 : 43.8} ${y} Z`;
+    `M43.8 ${H} H76.2 L${open ? 77.2 : 75.6} ${y} Q${open ? 77 : 75.4} ${y + 1.2} ${open ? 75.8 : 74.4} ${y + 1.2} H${open ? 62.6 : 63.6} Q${open ? 61.8 : 62.6} ${y + 1.2} ${open ? 61.7 : 62.4} ${y} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L${open ? 58.3 : 57.6} ${y} Q${open ? 58.2 : 57.4} ${y + 1.2} ${open ? 57.4 : 56.4} ${y + 1.2} H${open ? 44.2 : 45.6} Q${open ? 43 : 44.6} ${y + 1.2} ${open ? 42.8 : 44.4} ${y} Z`;
   return (
     <g>
       {a.bottom !== "pants" && (
@@ -435,7 +421,7 @@ function Legs({ a, skin, hipY: H }: { a: AvatarConfig; skin: string; hipY: numbe
       )}
       {a.bottom === "skirt" && (
         <g>
-          <path d={`M42.4 ${H} H77.6 L83.4 ${H + 15} Q60 ${H + 19.4} 36.6 ${H + 15} Z`} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d={`M43.6 ${H} H76.4 L81 ${H + 15} Q60 ${H + 18.6} 39 ${H + 15} Z`} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
           <path d={`M50 ${H + 2} L47.6 ${H + 16.6} M60 ${H + 2} V${H + 17.6} M70 ${H + 2} L72.4 ${H + 16.6}`} stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.6} />
           <path d={`M75 ${H + 2} L80 ${H + 14.6}`} stroke={dark} strokeWidth={3} strokeLinecap="round" opacity={0.3} />
         </g>
