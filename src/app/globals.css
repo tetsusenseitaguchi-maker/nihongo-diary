@@ -839,7 +839,7 @@ ruby rt {
   transform-box: view-box;
 }
 
-.obie-rig-eye { animation: obie-rig-blink 4.2s infinite; }
+.obie-rig-eye { animation: obie-rig-blink 7.1s infinite; }
 .obie-rig-tail { animation: obie-rig-sway 2.6s ease-in-out infinite; }
 
 [data-walk-arrive] .obie-rig-leg-a { animation: obie-rig-leg-a 480ms linear 2; }
@@ -880,14 +880,18 @@ ruby rt {
 @keyframes obie-rig-ear { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(6deg); } }
 @keyframes obie-rig-wag { 0%, 100% { transform: rotate(0deg); } 25% { transform: rotate(-16deg); } 75% { transform: rotate(16deg); } }
 @keyframes obie-rig-sway { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(8deg); } }
-@keyframes obie-rig-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(0.1); } }
+@keyframes obie-rig-blink { 0%, 27%, 31%, 82%, 85.5%, 89%, 100% { transform: scaleY(1); } 29%, 83.7%, 87.3% { transform: scaleY(0.08); } }
 @keyframes obie-rig-shadow { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.93); } }
 @keyframes obie-rig-shadow-hop { 0%, 100% { transform: scaleX(1); } 46% { transform: scaleX(0.75); } }
 @keyframes obie-rig-hop {
-  0%   { transform: none; }
-  18%  { transform: scale(1.07, 0.9); }
-  46%  { transform: translateY(-16px) scale(0.95, 1.06); }
-  74%  { transform: translateY(0) scale(1.08, 0.9); }
+  /* Crouch (anticipation) → stretch up → hang → squash on landing → settle. */
+  0%   { transform: none; animation-timing-function: ease-out; }
+  16%  { transform: scale(1.1, 0.86); animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  38%  { transform: translateY(-17px) scale(0.93, 1.09); animation-timing-function: ease-out; }
+  50%  { transform: translateY(-18px) scale(0.99, 1.01); animation-timing-function: ease-in; }
+  68%  { transform: translateY(0) scale(1.12, 0.86); animation-timing-function: ease-out; }
+  82%  { transform: scale(0.97, 1.04); }
+  92%  { transform: scale(1.01, 0.99); }
   100% { transform: none; }
 }
 
@@ -922,13 +926,14 @@ ruby rt {
    Where an element has an act and then a resting loop, both are in one
    animation list: the loop's delay starts it when the act is over. */
 .obie-front-hopper, .obie-front-body, .obie-front-head, .obie-front-ear,
-.obie-front-tail, .obie-front-eye, .obie-front-shadow {
+.obie-front-tail, .obie-front-eye, .obie-front-shadow,
+.obie-front-gaze, .obie-front-look, .obie-front-blush, .obie-front-mouth-o {
   transform-box: view-box;
 }
 
 /* At rest (every front pose). */
 .obie-front-body { animation: obie-breathe-front 3.6s ease-in-out infinite; }
-.obie-front-eye { animation: obie-rig-blink 4.6s infinite; }
+.obie-front-eye { animation: obie-blink-natural 7.3s infinite; }
 .obie-front-tail { animation: obie-front-sway 2.8s ease-in-out infinite; }
 .obie-front-ear-l { animation: obie-front-twitch 7s ease-in-out infinite; }
 
@@ -1017,13 +1022,19 @@ ruby rt {
 @keyframes obie-front-wag { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(16deg); } }
 @keyframes obie-front-twitch { 0%, 86%, 100% { transform: rotate(0); } 89% { transform: rotate(-9deg); } 92% { transform: rotate(3deg); } 95% { transform: rotate(0); } }
 @keyframes obie-front-hop2 {
-  0%   { transform: none; }
-  10%  { transform: scale(1.06, 0.92); }
-  25%  { transform: translateY(-14px) scale(0.96, 1.05); }
-  40%  { transform: scale(1.06, 0.92); }
-  55%  { transform: translateY(-10px) scale(0.97, 1.04); }
-  72%  { transform: scale(1.04, 0.95); }
-  85%, 100% { transform: none; }
+  /* Anticipation (crouch) → stretch on the way up → a beat of hang time →
+     squash on landing → a small rebound, twice; the second hop is smaller. */
+  0%   { transform: none; animation-timing-function: ease-out; }
+  9%   { transform: scale(1.1, 0.86); animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  21%  { transform: translateY(-15px) scale(0.92, 1.1); animation-timing-function: ease-out; }
+  28%  { transform: translateY(-17px) scale(0.98, 1.02); animation-timing-function: ease-in; }
+  38%  { transform: scale(1.12, 0.85); animation-timing-function: ease-out; }
+  45%  { transform: scale(1.05, 0.92); animation-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1); }
+  56%  { transform: translateY(-10px) scale(0.95, 1.06); animation-timing-function: ease-in; }
+  67%  { transform: scale(1.08, 0.9); animation-timing-function: ease-out; }
+  77%  { transform: scale(0.98, 1.03); }
+  86%  { transform: scale(1.01, 0.99); }
+  100% { transform: none; }
 }
 @keyframes obie-hide-while { 0% { opacity: 0; } 95%, 100% { opacity: 1; } }
 @keyframes obie-show-while { 0% { opacity: 1; } 95%, 100% { opacity: 0; } }
@@ -1651,28 +1662,6 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
    box gives a small wiggle to say "tap me". Tapping shakes it, then the card
    pops up; a とくべつ card gets one slow sheen across it. All of it answers
    either the card arriving or the learner's tap — nothing loops for ever. */
-.obie-hop { animation: obie-hop 700ms var(--motion-spring) 1 both; }
-@keyframes obie-hop {
-  0% { transform: translateY(0); }
-  35% { transform: translateY(-12px) rotate(-4deg); }
-  65% { transform: translateY(0) rotate(2deg); }
-  100% { transform: translateY(0) rotate(0); }
-}
-.gift-wiggle { animation: gift-wiggle 900ms ease-in-out 900ms 2 both; }
-@keyframes gift-wiggle {
-  0%, 100% { transform: rotate(0); }
-  25% { transform: rotate(-6deg); }
-  75% { transform: rotate(6deg); }
-}
-.gift-shake { animation: gift-shake 650ms ease-in-out 1 both; }
-@keyframes gift-shake {
-  0% { transform: scale(1) rotate(0); }
-  20% { transform: scale(1.05) rotate(-10deg); }
-  40% { transform: scale(1.08) rotate(10deg); }
-  60% { transform: scale(1.1) rotate(-8deg); }
-  80% { transform: scale(1.14) rotate(6deg); }
-  100% { transform: scale(0.6) rotate(0); opacity: 0; }
-}
 .card-reveal { animation: card-reveal 520ms var(--motion-spring) 1 both; }
 @keyframes card-reveal {
   0% { transform: translateY(14px) scale(0.6) rotate(-8deg); opacity: 0; }
@@ -1694,5 +1683,136 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   to { transform: rotate(12deg) scale(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .obie-hop, .gift-wiggle, .gift-shake, .card-reveal, .card-shine, .best-stamp { animation: none; }
+  .card-reveal, .card-shine, .best-stamp { animation: none; }
+}
+
+
+/* ── A living Obie — see src/components/LivingObie.tsx ───────────────────────
+   What makes a character feel alive is mostly small, uneven, always-on
+   motion, and answers to the person looking at it:
+
+   · he looks at you — --gx / --gy (−1…1) come from the pointer, or from an
+     idle look-around on touch screens. The head drifts a little, the eyes
+     further, and the ears swing the other way a beat late with an overshoot
+     (follow-through), using the individual `rotate` property so it composes
+     with the ears' own keyframed twitch instead of replacing it.
+   · he blinks unevenly — one blink, a long gap, then a double blink.
+   · tapped, he reacts (pet / surprise / wag / tilt / cheer) and shows it in
+     his face, not only his body.
+
+   Every act is one-shot; LivingObie remounts the drawing to play the next. */
+.obie-front-gaze {
+  transform: translate(calc(var(--gx, 0) * 2.4px), calc(var(--gy, 0) * 1.6px));
+  transition: transform 520ms var(--motion-out);
+}
+.obie-front-look {
+  transform: translate(calc(var(--gx, 0) * 2.8px), calc(var(--gy, 0) * 2.1px));
+  transition: transform 200ms ease-out;
+}
+.obie-front-ear {
+  rotate: calc(var(--gx, 0) * -7deg);
+  transition: rotate 760ms var(--motion-spring) 70ms;
+}
+.obie-front-tail { translate: calc(var(--gx, 0) * -1.5px) 0; transition: translate 600ms var(--motion-out) 120ms; }
+
+@keyframes obie-blink-natural {
+  0%, 27%, 31%, 82%, 85.5%, 89%, 100% { transform: scaleY(1); }
+  29%   { transform: scaleY(0.08); }
+  83.7% { transform: scaleY(0.08); }
+  87.3% { transform: scaleY(0.08); }
+}
+
+/* pet — eyes squeeze happy, cheeks flush, head nuzzles to one side, tail goes. */
+.obie-act-pet .obie-front-eye-open { animation: obie-hide-while 1.6s step-end both; }
+.obie-act-pet .obie-front-eye-smile { animation: obie-show-while 1.6s step-end both; }
+.obie-act-pet .obie-front-blush { animation: obie-blush 1.6s ease-in-out both; transform-origin: 80px 70px; }
+.obie-act-pet .obie-front-head { animation: obie-nuzzle 1.4s var(--motion-spring) both; }
+.obie-act-pet .obie-front-hopper { animation: obie-squish 520ms var(--motion-spring) both; }
+.obie-act-pet .obie-front-tail { animation: obie-front-wag 140ms ease-in-out 9, obie-front-sway 2.8s ease-in-out 1.3s infinite; }
+
+/* surprise — a little jump back, wide eyes, "o" mouth, ears up. */
+.obie-act-surprise .obie-front-eye-open { animation: obie-hide-while 1.3s step-end both; }
+.obie-act-surprise .obie-front-eye-wide { animation: obie-show-while 1.3s step-end both; }
+.obie-act-surprise .obie-front-mouth { animation: obie-hide-while 1.3s step-end both; }
+.obie-act-surprise .obie-front-mouth-o { animation: obie-show-while 1.3s step-end both; }
+.obie-act-surprise .obie-front-hopper { animation: obie-startle 700ms var(--motion-out) both; }
+.obie-act-surprise .obie-front-ear-l { animation: obie-front-perk-l 1.2s ease-in-out both; }
+.obie-act-surprise .obie-front-ear-r { animation: obie-front-perk-r 1.2s ease-in-out both; }
+
+/* sleepy — a mood, not an act: half-shut eyes and a slower breath. */
+.obie-mood-sleepy .obie-front-eye-open { opacity: 0; }
+.obie-mood-sleepy .obie-front-eye-sleepy { opacity: 1; }
+.obie-mood-sleepy .obie-front-body { animation-duration: 5.2s; }
+
+@keyframes obie-blush { 0%, 100% { transform: scale(1); filter: none; } 30%, 70% { transform: scale(1.35); filter: saturate(1.6); } }
+@keyframes obie-nuzzle {
+  0% { transform: rotate(0); }
+  25% { transform: rotate(-10deg) translateX(-1px); }
+  45% { transform: rotate(-6deg); }
+  65% { transform: rotate(-11deg); }
+  100% { transform: rotate(0); }
+}
+@keyframes obie-squish {
+  0% { transform: none; }
+  35% { transform: scale(1.08, 0.9); }
+  65% { transform: scale(0.97, 1.04); }
+  100% { transform: none; }
+}
+@keyframes obie-startle {
+  0% { transform: none; }
+  18% { transform: translateY(-9px) scale(0.95, 1.07); }
+  40% { transform: translateY(0) scale(1.06, 0.93); }
+  60% { transform: scale(0.99, 1.02); }
+  100% { transform: none; }
+}
+
+/* Hearts that float up when he is petted (spans drawn by LivingObie). */
+.obie-heart {
+  position: absolute;
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+  animation: obie-heart 1100ms var(--motion-out) both;
+}
+@keyframes obie-heart {
+  0% { transform: translate(0, 0) scale(0.4); opacity: 0; }
+  20% { transform: translate(calc(var(--dx) * 0.3), -10px) scale(1.15); opacity: 1; }
+  100% { transform: translate(var(--dx), -46px) scale(0.85); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .obie-front-gaze, .obie-front-look, .obie-front-ear, .obie-front-tail { transition: none; }
+  .obie-act-pet .obie-front-head, .obie-act-pet .obie-front-hopper, .obie-act-pet .obie-front-blush,
+  .obie-act-surprise .obie-front-hopper, .obie-heart { animation: none; }
+  .obie-heart { opacity: 0; }
+}
+
+/* ── Obie's present (ObieGiftBox inside LivingObie, DiaryComplete) ──────────
+   Ready: the box gives two small wiggles in his paws to say "open me".
+   Opening: it shakes harder and harder, then the lid flies up and off. */
+.obie-gift-box, .obie-gift-lid { transform-box: view-box; }
+.gift-ready .obie-gift-box { animation: gift-ready 900ms ease-in-out 1200ms 2 both; }
+@keyframes gift-ready {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-5deg) translateY(-1px); }
+  45% { transform: rotate(4deg); }
+  70% { transform: rotate(-2deg); }
+}
+.gift-opening .obie-gift-box { animation: gift-shake-hard 760ms ease-in both; }
+.gift-opening .obie-gift-lid { animation: gift-lid-off 760ms var(--motion-out) both; }
+@keyframes gift-shake-hard {
+  0% { transform: none; }
+  15% { transform: rotate(-4deg); }
+  30% { transform: rotate(5deg) translateY(-1px); }
+  45% { transform: rotate(-7deg) translateY(-2px); }
+  60% { transform: rotate(8deg) translateY(-3px) scale(1.04); }
+  72% { transform: scale(1.1, 0.9); }
+  100% { transform: scale(0.9); opacity: 0; }
+}
+@keyframes gift-lid-off {
+  0%, 62% { transform: none; opacity: 1; }
+  100% { transform: translate(14px, -46px) rotate(38deg); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gift-ready .obie-gift-box, .gift-opening .obie-gift-box, .gift-opening .obie-gift-lid { animation: none; }
 }

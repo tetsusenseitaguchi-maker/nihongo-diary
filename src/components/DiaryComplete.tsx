@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 import { cardForDiary, type ObieCard, type Rarity } from "@/lib/obie-cards";
 import { isGiftOpened, markGiftOpened } from "@/lib/obie-gift-opened";
 import { playGiftOpen, playTick } from "@/lib/sfx";
+import { LivingObie, type Act } from "@/components/LivingObie";
+import { ObieGiftBox } from "@/components/ObieGiftBox";
 
 /**
  * The "you did it" card that closes a saved diary — Obie, the day's numbers
@@ -34,10 +36,8 @@ import { playGiftOpen, playTick } from "@/lib/sfx";
  * (lib/obie-gift-opened.ts); an unwrapped gift just shows its card.
  */
 
-const OBIE = {
-  happy: "/obie/obie-tailwag.webp",
-  gift: "/obie/obie-gift.webp",
-};
+/** How Obie takes each kind of card. */
+const REACT: Record<Rarity, Act> = { common: "pet", rare: "cheer", special: "surprise" };
 
 /** Obie's lines (learning content: Japanese with readings). */
 const CHEER = ["今日(きょう)もよく書(か)けたね！", "日記(にっき)、読(よ)んだよ！", "またひとつ、足(あし)あとがふえたね"];
@@ -92,6 +92,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
   const [history, setHistory] = useState<{ total: number; best: boolean; owned: number } | null>(null);
   const [opened, setOpened] = useState(false);
   const [unwrapping, setUnwrapping] = useState(false);
+  const [cue, setCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
   const card: ObieCard = cardForDiary(diaryId);
   const chars = countChars(text);
 
@@ -124,9 +125,19 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       const {
         data: { user },
       } = await supabase.auth.getUser();
-      if (!user) return;
+      // If this read fails (offline, signed out), the card still counts up
+      // what it knows; the total shows a dash and nothing is called new.
+      const fallback = { total: 0, best: false, owned: -1 };
+      if (!user) {
+        if (!cancelled) setHistory(fallback);
+        return;
+      }
       const { data } = await supabase.from("diary_entries").select("id, original_text").eq("user_id", user.id);
-      if (cancelled || !data) return;
+      if (cancelled) return;
+      if (!data) {
+        setHistory(fallback);
+        return;
+      }
       const others = data.filter((r) => r.id !== diaryId);
       const longestBefore = others.reduce((m, r) => Math.max(m, countChars((r.original_text as string) ?? "")), 0);
       const owned = others.filter((r) => cardForDiary(r.id as string).id === card.id).length;
@@ -164,7 +175,8 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       setOpened(true);
       markGiftOpened(diaryId);
       playGiftOpen(card.rarity);
-    }, 650);
+      setCue((c) => ({ act: REACT[card.rarity], n: c.n + 1 }));
+    }, 760);
   }
 
   const isNew = history !== null && history.owned === 0;
@@ -178,8 +190,14 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
     <section ref={ref} aria-label={t("complete.title")} className="rounded-[var(--radius-card)] border border-line bg-paper p-5 shadow-card">
       {/* Obie and what he says */}
       <div className="flex items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={OBIE.happy} alt="" width={64} height={64} className={`h-16 w-16 shrink-0 ${go ? "obie-hop" : ""}`} />
+        <LivingObie
+          className={`h-24 w-24 shrink-0 ${!opened && go ? "gift-ready" : ""} ${unwrapping ? "gift-opening" : ""}`}
+          cheerOnView
+          cue={cue}
+          label={t("obie.pet")}
+        >
+          {!opened && <ObieGiftBox />}
+        </LivingObie>
         <div className="min-w-0">
           <p className="font-jp text-lg font-bold leading-snug text-pine">
             <Furigana text={line} />
@@ -208,7 +226,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
         </div>
         <div className="rounded-xl bg-cream px-2 py-3">
           <dt className="text-[11px] font-semibold text-muted">{t("complete.total")}</dt>
-          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">{nTotal}</dd>
+          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">{history && history.total === 0 ? "–" : nTotal}</dd>
         </div>
       </dl>
 
@@ -218,25 +236,16 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
           <button
             type="button"
             onClick={unwrap}
-            className="press-in flex w-full items-center gap-3 text-left"
-            aria-label={t("gift.open")}
+            disabled={unwrapping}
+            className="press-in flex w-full items-center justify-between gap-3 text-left"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={OBIE.gift}
-              alt=""
-              width={72}
-              height={72}
-              className={`h-[72px] w-[72px] shrink-0 ${unwrapping ? "gift-shake" : go ? "gift-wiggle" : ""}`}
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block font-jp text-base font-bold text-ink">
+            <span className="min-w-0">
+              <span className="block whitespace-nowrap font-jp text-base font-bold text-ink">
                 <Furigana text="プレゼント、あるよ" />
               </span>
-              <span className="mt-1 inline-block rounded-full bg-pine px-3 py-1 text-sm font-bold text-cream">
-                {t("gift.open")}
-              </span>
+              <span className="block text-xs text-muted">{t("gift.hint")}</span>
             </span>
+            <span className="shrink-0 rounded-full bg-pine px-3.5 py-2 text-sm font-bold text-cream">{t("gift.open")}</span>
           </button>
         ) : (
           <div className="flex items-center gap-3">

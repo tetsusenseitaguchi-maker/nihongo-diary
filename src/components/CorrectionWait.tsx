@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Furigana } from "@/components/Furigana";
-import { ObieFront } from "@/components/ObieFront";
+import { LivingObie } from "@/components/LivingObie";
 import { ObieQuiz } from "@/components/ObieQuiz";
 import { useT } from "@/contexts/locale";
 
@@ -53,7 +53,8 @@ export function CorrectionWait({ startStage = 0 }: { startStage?: number }) {
   return (
     <section aria-live="polite" className="guide-in mt-4 space-y-3 rounded-2xl border border-line bg-mint/30 p-4">
       <div className="flex items-center gap-3">
-        <ObieFront className="obie-act-wag h-14 w-auto shrink-0" />
+        {/* While the correction is written, Obie can be petted. */}
+        <LivingObie className="h-14 w-14 shrink-0" act="wag" label={t("obie.pet")} />
         <div className="min-w-0">
           <p key={stage} className="tour-step-in text-sm font-bold text-pine">
             {t(STAGES[stage])}

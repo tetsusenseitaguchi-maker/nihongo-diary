@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { Furigana } from "@/components/Furigana";
-import { ObieFront } from "@/components/ObieFront";
+import { LivingObie } from "@/components/LivingObie";
 import { obieReaction, type ObieScene } from "@/lib/obie-react";
 
 /**
@@ -39,7 +39,7 @@ export function ObieReaction({ text }: { text: string }) {
             <span className="obie-react-item absolute -top-3 left-1/2 z-10 -translate-x-1/2 text-3xl leading-none">
               {item.emoji}
             </span>
-            <ObieFront className="obie-act-wag mt-5 block h-24 w-auto" />
+            <LivingObie className="mt-5 block h-24 w-24" act="wag" interactive={false} />
           </div>
         </div>
       )}

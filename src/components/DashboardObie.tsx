@@ -1,4 +1,4 @@
-import { ObieFront } from "@/components/ObieFront";
+import { LivingObie, type Act } from "@/components/LivingObie";
 import { ObieRig } from "@/components/ObieRig";
 import { obiePoseFor, type ObieMood } from "@/lib/obie-mood";
 
@@ -39,7 +39,8 @@ export function DashboardObie({
   // A square box; both drawings keep their paws on its bottom edge.
   const size = "h-20 w-20 shrink-0 sm:h-28 sm:w-28";
   return angle === "front" ? (
-    <ObieFront className={`${size} obie-act-${act}`} />
+    // Alive (gaze, uneven blinks), but taps stay with the link around him.
+    <LivingObie className={size} act={act as Act} interactive={false} />
   ) : (
     <ObieRig className={`${size} obie-act-${act}`} />
   );
