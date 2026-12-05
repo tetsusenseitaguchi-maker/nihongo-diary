@@ -1,4 +1,4 @@
-import { LINE, pivot } from "@/components/ObieRig";
+import { Blob, FUR, LINE, fluff, pivot } from "@/components/ObieRig";
 
 /**
  * A present held against Obie's chest — drawn in ObieFront's own coordinates
@@ -6,8 +6,9 @@ import { LINE, pivot } from "@/components/ObieRig";
  * inside the hop and moves with him (the same way ObieWriting's notebook does).
  *
  * The lid is its own group (.obie-gift-lid) so the unwrapping can throw it up
- * and off; the box shakes as a whole (.obie-gift-box). See "Obie's present"
- * in globals.css.
+ * and off; the box shakes as a whole (.obie-gift-box), and in the full-screen
+ * reveal he lifts it up toward you (.gift-offer). His front paws hold it from
+ * underneath, so they travel with it. See "Obie's present" in globals.css.
  */
 const BOX = "#F3E3C8";
 const BOX_SHADE = "#E2CCA6";
@@ -28,6 +29,10 @@ export function ObieGiftBox() {
         <path d="M80 108 C90 96 98 101 93 106 C90 109 84 109 80 108Z" fill={RIBBON} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
         <circle cx={80} cy={107} r={2.8} fill={RIBBON} stroke={LINE} strokeWidth={1.4} />
       </g>
+      {/* His front paws, holding the box from underneath at both corners. */}
+      <Blob parts={fluff(60, 151, 8, 5.5, 6, 3.4)} fill={FUR} />
+      <Blob parts={fluff(100, 151, 8, 5.5, 6, 3.4)} fill={FUR} />
+      <path d="M57.5 152 v2.6 M60.5 151.6 v3 M63.5 152 v2.6 M97.5 152 v2.6 M100.5 151.6 v3 M103.5 152 v2.6" stroke={LINE} strokeWidth={0.9} strokeLinecap="round" opacity={0.5} />
     </g>
   );
 }

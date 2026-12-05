@@ -28,7 +28,18 @@ import { playPop } from "@/lib/sfx";
  * places where Obie already sits inside a link (the home card → wardrobe).
  */
 
-export type Act = "rest" | "pet" | "surprise" | "wag" | "tilt" | "cheer" | "perk";
+export type Act =
+  | "rest" | "pet" | "surprise" | "wag" | "tilt" | "cheer" | "perk"
+  | "scratch" | "yawn" | "sniff" | "lookback" | "wander";
+
+/**
+ * Things he does on his own when nobody is asking anything of him (idle):
+ * scratches behind an ear, yawns, sniffs the ground, looks over his shoulder,
+ * wanders off out of frame and comes back. Uneven gaps, never two of the same
+ * in a row, and wander only now and then — he should feel like he has a life,
+ * not like a screensaver.
+ */
+const IDLE_ACTS: Act[] = ["scratch", "yawn", "sniff", "lookback", "perk", "wag", "scratch", "lookback", "wander"];
 
 /** The order taps go through: mostly petting, with a surprise now and then. */
 const TAP_ACTS: Act[] = ["pet", "wag", "pet", "tilt", "pet", "cheer", "pet", "surprise"];
@@ -52,6 +63,7 @@ export function LivingObie({
   cheerOnView = false,
   label,
   cue,
+  idle = false,
   children,
 }: {
   className?: string;
@@ -63,6 +75,8 @@ export function LivingObie({
   label?: string;
   /** Play an act from outside: a new `n` plays `act` once (e.g. after a gift opens). */
   cue?: { act: Act; n: number };
+  /** Let him do small things on his own every so often (the home screen). */
+  idle?: boolean;
   children?: ReactNode;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
@@ -143,6 +157,26 @@ export function LivingObie({
       window.removeEventListener("pointerdown", onTouch);
     };
   }, [setGaze]);
+
+  // Idle life: an act every 7–15 s, while the page is visible.
+  useEffect(() => {
+    if (!idle) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    let timer = 0;
+    let last: Act | null = null;
+    const next = () => {
+      if (document.visibilityState === "visible") {
+        let a: Act;
+        do a = IDLE_ACTS[Math.floor(Math.random() * IDLE_ACTS.length)];
+        while (a === last);
+        last = a;
+        play(a);
+      }
+      timer = window.setTimeout(next, 7000 + Math.random() * 8000);
+    };
+    timer = window.setTimeout(next, 4500 + Math.random() * 3500);
+    return () => window.clearTimeout(timer);
+  }, [idle, play]);
 
   // An act asked for from outside.
   useEffect(() => {

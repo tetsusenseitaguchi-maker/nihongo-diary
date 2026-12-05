@@ -7,9 +7,10 @@ import { useT } from "@/contexts/locale";
 import { createClient } from "@/lib/supabase/client";
 import { cardForDiary, type ObieCard, type Rarity } from "@/lib/obie-cards";
 import { isGiftOpened, markGiftOpened } from "@/lib/obie-gift-opened";
-import { playGiftOpen, playTick } from "@/lib/sfx";
+import { playTick } from "@/lib/sfx";
 import { LivingObie, type Act } from "@/components/LivingObie";
 import { ObieGiftBox } from "@/components/ObieGiftBox";
+import { GiftReveal } from "@/components/GiftReveal";
 
 /**
  * The "you did it" card that closes a saved diary — Obie, the day's numbers
@@ -91,13 +92,20 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
   const [seen, setSeen] = useState(false);
   const [history, setHistory] = useState<{ total: number; best: boolean; owned: number } | null>(null);
   const [opened, setOpened] = useState(false);
-  const [unwrapping, setUnwrapping] = useState(false);
+  const [revealing, setRevealing] = useState(false);
   const [cue, setCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
   const card: ObieCard = cardForDiary(diaryId);
   const chars = countChars(text);
 
+  // The gift opens full screen by itself shortly after the save lands — the
+  // moment should not depend on the learner scrolling down to find it. Once
+  // per diary per browser: an opened gift just shows its card here.
   useEffect(() => {
-    setOpened(isGiftOpened(diaryId));
+    const already = isGiftOpened(diaryId);
+    setOpened(already);
+    if (already) return;
+    const id = window.setTimeout(() => setRevealing(true), 1600);
+    return () => window.clearTimeout(id);
   }, [diaryId]);
 
   // Start the moment when the card is actually on screen.
@@ -167,16 +175,8 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
     }
   }, [go, nChars, chars]);
 
-  function unwrap() {
-    if (opened || unwrapping) return;
-    setUnwrapping(true);
-    window.setTimeout(() => {
-      setUnwrapping(false);
-      setOpened(true);
-      markGiftOpened(diaryId);
-      playGiftOpen(card.rarity);
-      setCue((c) => ({ act: REACT[card.rarity], n: c.n + 1 }));
-    }, 760);
+  function openGift() {
+    if (!opened) setRevealing(true);
   }
 
   const isNew = history !== null && history.owned === 0;
@@ -191,7 +191,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       {/* Obie and what he says */}
       <div className="flex items-center gap-3">
         <LivingObie
-          className={`h-24 w-24 shrink-0 ${!opened && go ? "gift-ready" : ""} ${unwrapping ? "gift-opening" : ""}`}
+          className={`h-24 w-24 shrink-0 ${!opened && go ? "gift-ready" : ""}`}
           cheerOnView
           cue={cue}
           label={t("obie.pet")}
@@ -235,8 +235,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
         {!opened ? (
           <button
             type="button"
-            onClick={unwrap}
-            disabled={unwrapping}
+            onClick={openGift}
             className="press-in flex w-full items-center justify-between gap-3 text-left"
           >
             <span className="min-w-0">
@@ -275,6 +274,22 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
           </div>
         )}
       </div>
+      {revealing && (
+        <GiftReveal
+          card={card}
+          isNew={isNew}
+          onOpened={() => {
+            setOpened(true);
+            markGiftOpened(diaryId);
+          }}
+          onClose={() => {
+            setRevealing(false);
+            setOpened(true);
+            markGiftOpened(diaryId);
+            setCue((c) => ({ act: REACT[card.rarity], n: c.n + 1 }));
+          }}
+        />
+      )}
     </section>
   );
 }

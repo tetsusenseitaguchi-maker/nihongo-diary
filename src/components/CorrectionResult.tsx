@@ -773,7 +773,10 @@ export function CorrectionResult({
         </div>
 
         <div className="gloss-panel rounded-[var(--radius-card)] p-6" style={tint("--color-tint-green")}>
-          <Label en={t("correction.usefulVocabulary")} jp="使(つか)える単語(たんご)" />
+          <Label en={t("correction.usefulVocabulary")} jp="今日(きょう)の日記(にっき)の単語(たんご)" />
+          {/* Two word sections sit near each other; one line each says which
+              is which — today's words vs. the step up for next time. */}
+          <p className="-mt-1 mb-3 text-xs text-ink/60">{t("correction.usefulVocabulary.hint")}</p>
           <ul className="space-y-3 text-sm">
             {correction.vocabulary.map((v, i) => (
               <li key={i} className="rounded-xl bg-paper/60 p-3">
@@ -866,7 +869,8 @@ export function CorrectionResult({
         (correction.nextGrammar && correction.nextGrammar.length > 0) ||
         (correction.alternativeWords && correction.alternativeWords.length > 0)) && (
         <div className="gloss-panel rounded-[var(--radius-card)] p-6" style={tint("--color-tint-sand")}>
-          <Label en={t("correction.nextSteps")} jp="次(つぎ)に使(つか)える言葉(ことば)・文法(ぶんぽう)" />
+          <Label en={t("correction.nextSteps")} jp="次(つぎ)の日記(にっき)で使(つか)ってみよう" />
+          <p className="-mt-1 mb-3 text-xs text-ink/60">{t("correction.nextSteps.hint")}</p>
 
           {/* Next vocabulary */}
           {correction.nextVocab && correction.nextVocab.length > 0 && (

@@ -31,9 +31,7 @@ import { WriteBuddy } from "@/components/WriteBuddy";
 import { WordLookup } from "@/components/WordLookup";
 import { setDraftInProgress } from "@/lib/push-tap";
 import { DictationLink } from "@/components/DictationLink";
-import { ShadowingStep, type ShadowingOutcome } from "@/components/ShadowingStep";
-import { shadowingLimitFor } from "@/lib/shadowing-limits";
-import { hasDictation, pickSentence } from "@/lib/dictation";
+import { hasDictation } from "@/lib/dictation";
 import { currentStreak } from "@/lib/streak";
 import type { UsedExpression } from "@/lib/learned-display";
 import { promptForDate, randomPromptExcept, randomPromptInTheme, type WritingPrompt } from "@/lib/writing-prompts";
@@ -453,19 +451,6 @@ export default function WritePage() {
     return () => window.clearTimeout(id);
   }, [text, photoFile, showGuide, result]);
 
-  // Reading the corrected sentence aloud. "pending" holds the explanation and
-  // everything under it back until the learner has either recorded or skipped;
-  // it resets to "pending" with every new correction.
-  const [shadowOutcome, setShadowOutcome] = useState<ShadowingOutcome>("pending");
-  // Recordings already made today, read from shadowing_usage on mount. Its own
-  // table, nothing to do with usage_limits — see
-  // supabase/add-shadowing-limit.sql.
-  //
-  // Nothing gates on this any more: every plan is unlimited (shadowing-limits.ts),
-  // so shadowRemaining is always null and this count is not consulted. The read
-  // and the state stay because putting a cap back is one line in that file, and
-  // this is the half of it that would have to be rebuilt otherwise.
-  const [shadowUsedToday, setShadowUsedToday] = useState(0);
 
   // Plan + usage
   const [plan, setPlan] = useState<Plan>("free");
@@ -490,11 +475,6 @@ export default function WritePage() {
   const recheckLeft = Math.max(0, recheckLimit - recheckUsed);
   const recheckExhausted = recheckLeft <= 0;
 
-  // Recordings left today. null = unlimited, which is now every plan including
-  // Free — nothing reaches try_use_shadowing, so shadowUsedToday stays 0 and is
-  // not consulted.
-  const shadowLimit = shadowingLimitFor(plan);
-  const shadowRemaining = shadowLimit === null ? null : Math.max(0, shadowLimit - shadowUsedToday);
 
   /**
    * The date this diary will be filed under, resolved for display.
@@ -566,28 +546,11 @@ export default function WritePage() {
   // came back without one, which CorrectionResult also renders around. The step
   // is not shown and, crucially, the gate is open from the start: a blank card
   // must never be able to hold the explanation back.
-  const shadowReady = Boolean(result?.natural);
-  const shadowOpen = !shadowReady || shadowOutcome !== "pending";
+  // The read-aloud step (ShadowingStep) used to gate everything below it.
+  // Retired from this page 2026-12-05 at the teacher's request, so the rest
+  // of the result is always open. Dictation (DictationLink) stays.
+  const shadowOpen = true;
 
-  /**
-   * The one sentence the day turns on.
-   *
-   * pickSentence() rather than the whole natural version, and it is the same
-   * call the dictation page makes on the same string — natural_japanese is
-   * stored verbatim (correction-payload.ts:338), so today's sentence here and
-   * tomorrow's sentence there are character-for-character identical. That is
-   * what keeps the day inside one synthesis: /api/tts keys its cache on the
-   * SSML, so listening, reading aloud, and both dictations all resolve to a
-   * single clip, and only the first of them reaches the counter.
-   *
-   * Falls back to the whole natural version when nothing in it is gradable —
-   * unreadable kanji, or every sentence too long or too short (lib/dictation.ts
-   * isGradable). There is no dictation for those diaries either, so there is
-   * nothing for this to agree with, and one synthesis still covers the day.
-   */
-  const shadowSentence = result?.natural
-    ? pickSentence(result.natural) ?? result.natural
-    : "";
 
   useEffect(() => {
     // Pick today's prompt here rather than during render: getClientTZ() reads
@@ -603,14 +566,9 @@ export default function WritePage() {
       } = await supabase.auth.getUser();
       if (!user) return;
       const today = todayInTZ(getClientTZ());
-      const [{ data: prof }, { data: usage }, { data: shadowUsage }, { data: reviewRow }, { data: dateRows }, { data: savedWordRows }] = await Promise.all([
+      const [{ data: prof }, { data: usage }, { data: reviewRow }, { data: dateRows }, { data: savedWordRows }] = await Promise.all([
         supabase.from("profiles").select("plan").eq("id", user.id).single(),
         supabase.from("usage_limits").select("correction_count, recheck_count").eq("user_id", user.id).eq("usage_date", today).maybeSingle(),
-        // Its own table, deliberately not a column on usage_limits: that one
-        // has insert and update policies, so a client can write its counts
-        // back. shadowing_usage only grants select, which is exactly what this
-        // read needs and nothing more. No row yet means nothing used today.
-        supabase.from("shadowing_usage").select("shadowing_count").eq("user_id", user.id).eq("usage_date", today).maybeSingle(),
         supabase.from("diary_entries").select("grammar_focus").eq("user_id", user.id).not("grammar_focus", "is", null).lt("diary_date", today).order("diary_date", { ascending: false }).limit(1).maybeSingle(),
         // Saved words for the reminder row above the editor. Added to this
         // existing Promise.all rather than as its own request or a call to
@@ -639,7 +597,6 @@ export default function WritePage() {
       setPlan(normalizePlan(prof?.plan));
       setUsedToday(usage?.correction_count ?? 0);
       setRecheckUsedToday(usage?.recheck_count ?? 0);
-      setShadowUsedToday(shadowUsage?.shadowing_count ?? 0);
       if (reviewRow?.grammar_focus) setGrammarReview(reviewRow.grammar_focus as MistakeItem);
       if (savedWordRows) setSavedWords(savedWordRows as SavedWord[]);
       if (dateRows) {
@@ -704,10 +661,6 @@ export default function WritePage() {
     // panel so it cannot linger next to a result it has nothing to do with.
     setUsedExpressions([]);
     setRecheckCount(0); // fresh correction → recheck allowance resets to RECHECK_LIMIT
-    // A new sentence to read aloud, so the step closes again. Note this does
-    // NOT reset shadowUsedToday: the daily allowance is per learner, not per
-    // correction, and a second diary on the same day cannot reopen it.
-    setShadowOutcome("pending");
     try {
       const res = await fetch("/api/correct", {
         method: "POST",
@@ -2095,23 +2048,6 @@ export default function WritePage() {
             usedExpressions={usedExpressions}
             streak={streakDays}
           />
-
-          {/* Read it aloud, before the explanation is on screen. Outside
-              CorrectionResult on purpose: that component renders in the
-              tutorial too, on a sample diary. Rendered whether or not the gate
-              is open — once the learner moves on it collapses to a one-line
-              record of what they chose, which is also the way back in after a
-              skip. */}
-          {shadowReady && (
-            <ShadowingStep
-              sentence={shadowSentence}
-              entryId={savedEntryId}
-              remaining={shadowRemaining}
-              outcome={shadowOutcome}
-              onOutcome={setShadowOutcome}
-              onCounted={() => setShadowUsedToday((n) => n + 1)}
-            />
-          )}
 
           {/* Everything below waits for that one sentence. The header, the save
               state and the link to the diary all stay above this line — a

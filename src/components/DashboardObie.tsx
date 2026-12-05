@@ -39,8 +39,9 @@ export function DashboardObie({
   // A square box; both drawings keep their paws on its bottom edge.
   const size = "h-20 w-20 shrink-0 sm:h-28 sm:w-28";
   return angle === "front" ? (
-    // Alive (gaze, uneven blinks), but taps stay with the link around him.
-    <LivingObie className={size} act={act as Act} interactive={false} />
+    // Alive (gaze, uneven blinks, small things on his own every so often),
+    // but taps stay with the link around him.
+    <LivingObie className={size} act={act as Act} interactive={false} idle />
   ) : (
     <ObieRig className={`${size} obie-act-${act}`} />
   );
