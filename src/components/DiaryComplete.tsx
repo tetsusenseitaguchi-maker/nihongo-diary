@@ -12,6 +12,8 @@ import { isGiftOpened, markGiftOpened } from "@/lib/obie-gift-opened";
 import { playTick } from "@/lib/sfx";
 import { LivingObie, type Act } from "@/components/LivingObie";
 import { ObieGiftBox } from "@/components/ObieGiftBox";
+import { LivingAvatar, type AvatarAct } from "@/components/LivingAvatar";
+import { parseAvatar, type AvatarConfig } from "@/lib/avatar";
 import { GiftReveal } from "@/components/GiftReveal";
 
 /**
@@ -95,6 +97,9 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
   const [opened, setOpened] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const [cue, setCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
+  // The learner's own avatar, celebrating beside Obie (if they have made one).
+  const [me, setMe] = useState<AvatarConfig | null>(null);
+  const [meCue, setMeCue] = useState<{ act: AvatarAct; n: number }>({ act: "rest", n: 0 });
   const chars = countChars(text);
 
   // The gift opens full screen by itself shortly after the save lands — the
@@ -145,6 +150,15 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
         if (!cancelled) setHistory(fallback);
         return;
       }
+      // The avatar is its own small read, so it can never get in the way of the counts.
+      supabase
+        .from("profiles")
+        .select("avatar")
+        .eq("id", user.id)
+        .maybeSingle()
+        .then(({ data: row }) => {
+          if (!cancelled) setMe(parseAvatar(row?.avatar));
+        });
       const { data } = await supabase.from("diary_entries").select("id, original_text, created_at").eq("user_id", user.id);
       if (cancelled) return;
       if (!data) {
@@ -180,6 +194,11 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
     }
   }, [go, nChars, chars]);
 
+  // You hop when the numbers land, and wave when the gift is opened.
+  useEffect(() => {
+    if (go && me) setMeCue((c) => ({ act: "hop", n: c.n + 1 }));
+  }, [go, me]);
+
   function openGift() {
     if (!opened) setRevealing(true);
   }
@@ -194,14 +213,17 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
     <section ref={ref} aria-label={t("complete.title")} className="rounded-[var(--radius-card)] border border-line bg-paper p-5 shadow-card">
       {/* Obie and what he says */}
       <div className="flex items-center gap-3">
-        <LivingObie
-          className={`h-24 w-24 shrink-0 ${!opened && go ? "gift-ready" : ""}`}
-          cheerOnView
-          cue={cue}
-          label={t("obie.pet")}
-        >
-          {!opened && <ObieGiftBox />}
-        </LivingObie>
+        <div className="flex shrink-0 items-end">
+          {me && <LivingAvatar avatar={me} className="-mr-4 h-[6.2rem] w-[4.4rem] shrink-0" cue={meCue} idle label={t("avatar.title")} />}
+          <LivingObie
+            className={`h-24 w-24 shrink-0 ${!opened && go ? "gift-ready" : ""}`}
+            cheerOnView
+            cue={cue}
+            label={t("obie.pet")}
+          >
+            {!opened && <ObieGiftBox />}
+          </LivingObie>
+        </div>
         <div className="min-w-0">
           <p className="font-jp text-lg font-bold leading-snug text-pine">
             <Furigana text={line} />
@@ -292,6 +314,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
             setOpened(true);
             markGiftOpened(diaryId);
             setCue((c) => ({ act: gift === "treat" ? "cheer" : REACT[gift.rarity], n: c.n + 1 }));
+            setMeCue((c) => ({ act: "wave", n: c.n + 1 }));
           }}
         />
       )}
