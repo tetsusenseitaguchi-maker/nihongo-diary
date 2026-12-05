@@ -26,6 +26,7 @@ import { GuidedWriter } from "@/components/GuidedWriter";
 import { CorrectionWait } from "@/components/CorrectionWait";
 import { ObiePhoto } from "@/components/ObiePhoto";
 import { ObieQuiz } from "@/components/ObieQuiz";
+import { DiaryComplete } from "@/components/DiaryComplete";
 import { WriteBuddy } from "@/components/WriteBuddy";
 import { WordLookup } from "@/components/WordLookup";
 import { setDraftInProgress } from "@/lib/push-tap";
@@ -2147,6 +2148,12 @@ export default function WritePage() {
             <p className="pt-1 text-center text-xs text-muted">
               {t("write.aiDisclaimer")}
             </p>
+
+            {/* The finish line: Obie, today's numbers and his gift — at the
+                end of the reading, never over it (see DiaryComplete). */}
+            {savedEntryId && (
+              <DiaryComplete key={`done-${savedEntryId}`} diaryId={savedEntryId} text={text} streak={streakDays} />
+            )}
 
             {/* Listening practice on the sentence that was just corrected.
                 Placed here rather than inside CorrectionResult because that

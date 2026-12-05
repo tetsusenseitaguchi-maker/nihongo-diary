@@ -1,10 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { hasSeenRecapToday } from "@/lib/daily-recap/seen";
 import { hasSeenTour } from "@/lib/tour/seen";
 import { useTour } from "@/contexts/tour";
-import { getClientTZ, todayInTZ } from "@/lib/date-tz";
 import { playWalkArrival } from "@/lib/sfx";
 import { PlaceReached } from "@/components/PlaceReached";
 import type { ReplayPlace } from "@/components/WalkReplay";
@@ -198,7 +196,9 @@ export function WalkArrival({
 
     const seen = readSeen();
     const tourSeen = hasSeenTour();
-    const recapComing = tourSeen && !hasSeenRecapToday(todayInTZ(getClientTZ()));
+    // 「今日のあなた」 is no longer shown (retired 2026-12-05), so nothing can
+    // be about to cover the screen any more. Kept in the decision log as false.
+    const recapComing = false;
 
     const play =
       seen !== null &&

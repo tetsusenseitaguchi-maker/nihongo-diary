@@ -1,0 +1,271 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Furigana } from "@/components/Furigana";
+import { useT } from "@/contexts/locale";
+import { createClient } from "@/lib/supabase/client";
+import { cardForDiary, type ObieCard, type Rarity } from "@/lib/obie-cards";
+import { isGiftOpened, markGiftOpened } from "@/lib/obie-gift-opened";
+import { playGiftOpen, playTick } from "@/lib/sfx";
+
+/**
+ * The "you did it" card that closes a saved diary — Obie, the day's numbers
+ * counting up, and a gift to unwrap (2026-12-05).
+ *
+ * ── Where ──────────────────────────────────────────────────────────────────
+ * At the END of the correction on /write (under the result, where the reading
+ * finishes), and on /diary/[id] after "just save". Never as a screen over the
+ * correction: the correction is what the learner came for, and covering it to
+ * celebrate would put the party before the point. The numbers start counting
+ * when the card scrolls into view, so the moment happens when they arrive at
+ * it, not while they are still reading above.
+ *
+ * ── The numbers ────────────────────────────────────────────────────────────
+ * Characters in this diary, the streak (handed in — never recomputed here,
+ * see lib/streak.ts), and diaries kept in total. One read of the learner's
+ * own diaries (id + text) gives the total, the "longest yet" check and whether
+ * the card in the gift is new to them. Read only; nothing here writes to the
+ * database.
+ *
+ * ── The gift ───────────────────────────────────────────────────────────────
+ * lib/obie-cards.ts decides the card from the diary id, so it is the same card
+ * on every device. Whether it has been unwrapped is remembered per browser
+ * (lib/obie-gift-opened.ts); an unwrapped gift just shows its card.
+ */
+
+const OBIE = {
+  happy: "/obie/obie-tailwag.webp",
+  gift: "/obie/obie-gift.webp",
+};
+
+/** Obie's lines (learning content: Japanese with readings). */
+const CHEER = ["今日(きょう)もよく書(か)けたね！", "日記(にっき)、読(よ)んだよ！", "またひとつ、足(あし)あとがふえたね"];
+const AFTER: Record<Rarity, string> = {
+  common: "はい、どうぞ！",
+  rare: "わあ、レアだ！",
+  special: "とくべつなカードだ！",
+};
+
+const RARITY_STYLE: Record<Rarity, string> = {
+  common: "bg-mint text-pine",
+  rare: "bg-apricot/20 text-[#9a5428]",
+  special: "bg-pine text-cream",
+};
+
+function countChars(s: string): number {
+  return [...s].filter((c) => !/\s/u.test(c)).length;
+}
+
+function pick<T>(list: T[], seed: string): T {
+  let h = 0;
+  for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+  return list[h % list.length];
+}
+
+/** Counts from 0 to `to` once `go` turns true. */
+function useCountUp(to: number, go: boolean, ms = 700): number {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (!go) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setN(to);
+      return;
+    }
+    let raf = 0;
+    const start = performance.now();
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / ms);
+      setN(Math.round(to * (1 - Math.pow(1 - p, 3))));
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [to, go, ms]);
+  return n;
+}
+
+export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text: string; streak?: number }) {
+  const t = useT();
+  const ref = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(false);
+  const [history, setHistory] = useState<{ total: number; best: boolean; owned: number } | null>(null);
+  const [opened, setOpened] = useState(false);
+  const [unwrapping, setUnwrapping] = useState(false);
+  const card: ObieCard = cardForDiary(diaryId);
+  const chars = countChars(text);
+
+  useEffect(() => {
+    setOpened(isGiftOpened(diaryId));
+  }, [diaryId]);
+
+  // Start the moment when the card is actually on screen.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // One read of the learner's own diaries: total, longest-yet, card owned before.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase.from("diary_entries").select("id, original_text").eq("user_id", user.id);
+      if (cancelled || !data) return;
+      const others = data.filter((r) => r.id !== diaryId);
+      const longestBefore = others.reduce((m, r) => Math.max(m, countChars((r.original_text as string) ?? "")), 0);
+      const owned = others.filter((r) => cardForDiary(r.id as string).id === card.id).length;
+      setHistory({
+        total: others.length + 1,
+        // Only a real record: a handful of diaries before, and longer than all of them.
+        best: others.length >= 3 && chars > longestBefore,
+        owned,
+      });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [diaryId, card.id, chars]);
+
+  const go = seen && history !== null;
+  const nChars = useCountUp(chars, go);
+  const nStreak = useCountUp(streak ?? 0, go);
+  const nTotal = useCountUp(history?.total ?? 0, go);
+
+  // A tick as the numbers land.
+  const ticked = useRef(false);
+  useEffect(() => {
+    if (go && nChars === chars && !ticked.current) {
+      ticked.current = true;
+      playTick();
+    }
+  }, [go, nChars, chars]);
+
+  function unwrap() {
+    if (opened || unwrapping) return;
+    setUnwrapping(true);
+    window.setTimeout(() => {
+      setUnwrapping(false);
+      setOpened(true);
+      markGiftOpened(diaryId);
+      playGiftOpen(card.rarity);
+    }, 650);
+  }
+
+  const isNew = history !== null && history.owned === 0;
+  const line = history?.best
+    ? "自己(じこ)ベストだ！"
+    : streak && streak >= 3
+      ? `${streak}日(にち)連続(れんぞく)だよ！`
+      : pick(CHEER, diaryId);
+
+  return (
+    <section ref={ref} aria-label={t("complete.title")} className="rounded-[var(--radius-card)] border border-line bg-paper p-5 shadow-card">
+      {/* Obie and what he says */}
+      <div className="flex items-center gap-3">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={OBIE.happy} alt="" width={64} height={64} className={`h-16 w-16 shrink-0 ${go ? "obie-hop" : ""}`} />
+        <div className="min-w-0">
+          <p className="font-jp text-lg font-bold leading-snug text-pine">
+            <Furigana text={line} />
+          </p>
+          <p className="text-xs text-muted">{t("complete.title")}</p>
+        </div>
+      </div>
+
+      {/* The day's numbers */}
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+        <div className="relative rounded-xl bg-cream px-2 py-3">
+          <dt className="text-[11px] font-semibold text-muted">{t("complete.chars")}</dt>
+          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">{nChars}</dd>
+          {history?.best && go && (
+            <span className="best-stamp absolute -right-1.5 -top-2.5 rotate-12 rounded-full border-2 border-apricot bg-paper px-1.5 py-0.5 font-jp text-[10px] font-bold text-apricot">
+              {t("complete.best")}
+            </span>
+          )}
+        </div>
+        <div className="rounded-xl bg-cream px-2 py-3">
+          <dt className="text-[11px] font-semibold text-muted">{t("complete.streak")}</dt>
+          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">
+            {nStreak}
+            <span aria-hidden className="ml-0.5 text-base">🔥</span>
+          </dd>
+        </div>
+        <div className="rounded-xl bg-cream px-2 py-3">
+          <dt className="text-[11px] font-semibold text-muted">{t("complete.total")}</dt>
+          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">{nTotal}</dd>
+        </div>
+      </dl>
+
+      {/* The gift */}
+      <div className="mt-4 rounded-2xl border border-dashed border-apricot/50 bg-tint-sand/60 p-4">
+        {!opened ? (
+          <button
+            type="button"
+            onClick={unwrap}
+            className="press-in flex w-full items-center gap-3 text-left"
+            aria-label={t("gift.open")}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={OBIE.gift}
+              alt=""
+              width={72}
+              height={72}
+              className={`h-[72px] w-[72px] shrink-0 ${unwrapping ? "gift-shake" : go ? "gift-wiggle" : ""}`}
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-jp text-base font-bold text-ink">
+                <Furigana text="プレゼント、あるよ" />
+              </span>
+              <span className="mt-1 inline-block rounded-full bg-pine px-3 py-1 text-sm font-bold text-cream">
+                {t("gift.open")}
+              </span>
+            </span>
+          </button>
+        ) : (
+          <div className="flex items-center gap-3">
+            <div className="card-reveal relative shrink-0 overflow-hidden rounded-xl border border-line bg-paper p-1.5 shadow-card">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={card.img} alt="" width={88} height={88} className="h-[88px] w-[88px] object-contain" />
+              {card.rarity === "special" && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RARITY_STYLE[card.rarity]}`}>
+                  {t(`gift.rarity.${card.rarity}`)}
+                </span>
+                {isNew && <span className="rounded-full bg-apricot px-2 py-0.5 text-[11px] font-bold text-white">NEW</span>}
+              </div>
+              <p className="mt-1 font-jp text-lg font-bold leading-snug text-ink">
+                <Furigana text={card.jp} />
+              </p>
+              <p className="text-xs text-muted">{card.en}</p>
+              <p className="mt-1 font-jp text-sm text-pine">
+                <Furigana text={AFTER[card.rarity]} />
+              </p>
+              <Link href="/stamps#zukan" className="mt-1 inline-block text-sm font-semibold text-moss-600 hover:text-pine">
+                {t("gift.toZukan")} →
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

@@ -1645,3 +1645,54 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @media (prefers-reduced-motion: reduce) {
   .img-loading { animation: none; }
 }
+
+/* ── Diary complete card and Obie's gift (DiaryComplete) ─────────────────────
+   One orchestrated moment when the card comes into view: Obie hops once, the
+   box gives a small wiggle to say "tap me". Tapping shakes it, then the card
+   pops up; a とくべつ card gets one slow sheen across it. All of it answers
+   either the card arriving or the learner's tap — nothing loops for ever. */
+.obie-hop { animation: obie-hop 700ms var(--motion-spring) 1 both; }
+@keyframes obie-hop {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-12px) rotate(-4deg); }
+  65% { transform: translateY(0) rotate(2deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+.gift-wiggle { animation: gift-wiggle 900ms ease-in-out 900ms 2 both; }
+@keyframes gift-wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-6deg); }
+  75% { transform: rotate(6deg); }
+}
+.gift-shake { animation: gift-shake 650ms ease-in-out 1 both; }
+@keyframes gift-shake {
+  0% { transform: scale(1) rotate(0); }
+  20% { transform: scale(1.05) rotate(-10deg); }
+  40% { transform: scale(1.08) rotate(10deg); }
+  60% { transform: scale(1.1) rotate(-8deg); }
+  80% { transform: scale(1.14) rotate(6deg); }
+  100% { transform: scale(0.6) rotate(0); opacity: 0; }
+}
+.card-reveal { animation: card-reveal 520ms var(--motion-spring) 1 both; }
+@keyframes card-reveal {
+  0% { transform: translateY(14px) scale(0.6) rotate(-8deg); opacity: 0; }
+  70% { transform: translateY(-4px) scale(1.06) rotate(2deg); opacity: 1; }
+  100% { transform: translateY(0) scale(1) rotate(0); }
+}
+.card-shine {
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.7) 50%, transparent 65%);
+  background-size: 250% 100%;
+  animation: card-shine 1.4s ease-in-out 500ms 2 both;
+}
+@keyframes card-shine {
+  from { background-position: 130% 0; }
+  to { background-position: -30% 0; }
+}
+.best-stamp { animation: best-stamp 420ms var(--motion-spring) 750ms 1 both; }
+@keyframes best-stamp {
+  from { transform: rotate(12deg) scale(1.8); opacity: 0; }
+  to { transform: rotate(12deg) scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .obie-hop, .gift-wiggle, .gift-shake, .card-reveal, .card-shine, .best-stamp { animation: none; }
+}

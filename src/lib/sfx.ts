@@ -261,3 +261,23 @@ export function playPop(): void {
   const c = live();
   if (c) pop(c, c.currentTime);
 }
+
+/**
+ * Obie's gift opening: the pop of the lid, and for a rare card the arrival
+ * chime after it — twice, a beat apart, for a とくべつ one. In the learner's
+ * chosen sound set, and silent when sound is off.
+ */
+export function playGiftOpen(rarity: "common" | "rare" | "special"): void {
+  const c = live();
+  if (!c) return;
+  const t = c.currentTime + 0.02;
+  pop(c, t);
+  if (rarity !== "common") chime(c, t + 0.14);
+  if (rarity === "special") chime(c, t + 0.5);
+}
+
+/** One soft tick as a counted-up number lands. */
+export function playTick(): void {
+  const c = live();
+  if (c) pat(c, c.currentTime + 0.01);
+}

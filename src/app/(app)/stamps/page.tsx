@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
 import { Wardrobe } from "@/components/Wardrobe";
+import { ObieZukan } from "@/components/ObieZukan";
 import { DESTINATIONS } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
 import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
@@ -30,7 +31,7 @@ export default async function StampsPage() {
 
   const { data } = await supabase
     .from("diary_entries")
-    .select("diary_date")
+    .select("id, diary_date")
     .eq("user_id", user.id)
     .order("diary_date", { ascending: true })
     .order("created_at", { ascending: true });
@@ -114,6 +115,9 @@ export default async function StampsPage() {
           );
         })}
       </ol>
+
+      {/* Cards from Obie's gift box — one per diary (DiaryComplete). */}
+      <ObieZukan diaryIds={(data ?? []).map((r) => r.id as string)} t={t} />
 
       {/* Outfits unlocked by the same places as the stamps. */}
       <Wardrobe total={total} />

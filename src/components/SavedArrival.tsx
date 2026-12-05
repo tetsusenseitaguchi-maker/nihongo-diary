@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { SaveCelebration } from "@/components/SaveCelebration";
-import { StreakBadge } from "@/components/StreakBadge";
+import { DiaryComplete } from "@/components/DiaryComplete";
 import { ObieQuiz } from "@/components/ObieQuiz";
 import { ObieReaction } from "@/components/ObieReaction";
 
@@ -11,10 +11,11 @@ import { ObieReaction } from "@/components/ObieReaction";
  * "just save" and "ask the community" push to /diary/<id>?saved=1, and the
  * page renders this only for the diary's owner when that flag is present.
  *
- * With it comes the streak badge — the same 🔥 that a correction shows, so
- * a learner who skips the correction still sees their streak grow. The
- * count is worked out on the server by lib/streak's currentStreak. Then
- * Obie's quiz, from earlier diaries (this one left out).
+ * With it comes the complete card (DiaryComplete) — today's numbers, the
+ * streak among them, and Obie's gift — so a learner who skips the correction
+ * still sees their streak grow. The count is worked out on the server by
+ * lib/streak's currentStreak. Then Obie's quiz, from earlier diaries (this one
+ * left out).
  *
  * The flag is taken off the address straight away with history.replaceState —
  * not router.replace, which would fetch the page again — so a reload, a share
@@ -31,7 +32,7 @@ export function SavedArrival({ streak, diaryId, text = "" }: { streak: number; d
     <>
       <SaveCelebration />
       <ObieReaction text={text} />
-      <StreakBadge key={streak} days={streak} />
+      <DiaryComplete diaryId={diaryId} text={text} streak={streak} />
       <ObieQuiz excludeDiaryId={diaryId} />
     </>
   );

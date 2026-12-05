@@ -30,7 +30,6 @@ import { OnThisDayCard } from "@/components/OnThisDayCard";
 import { onThisDay } from "@/lib/on-this-day";
 import { GrowthCard } from "@/components/GrowthCard";
 import { computeGrowth, growthWindowStart } from "@/lib/growth";
-import { DailyRecapOverlay } from "@/components/DailyRecapOverlay";
 
 export const dynamic = "force-dynamic";
 
@@ -138,43 +137,6 @@ export default async function DashboardPage() {
     })),
   );
 
-  /**
-   * Everything the learner has ever written, in characters.
-   *
-   * Computed here rather than in computeStats on purpose. That function is
-   * called by four pages and two of them — profile/page.tsx and
-   * profile/[username]/page.tsx — hand it rows built from a `diary_date`-only
-   * select, cast through `as DiaryRow`. original_text is undefined in those
-   * callers, so a character count living inside computeStats would be NaN on
-   * two pages to serve one. This page is the only caller that actually selects
-   * the column, and the only one that shows the number.
-   *
-   * ⚠️ original_text, NEVER original_text_ruby. The ruby column is the same
-   * prose wrapped in <ruby>漢字<rt>かんじ</rt></ruby> markup, and counting it
-   * would report 774,642 characters where the learners actually wrote 159,151
-   * — a 387% overstatement, measured across all 2,140 entries. original_text is
-   * the raw textarea value and carries no markup at all: zero entries contain
-   * a `<ruby>`, and zero contain any HTML tag.
-   *
-   * Code points, not `.length`: UTF-16 counts an emoji as two, and a learner
-   * who ends a sentence with 🌸 has not written an extra character. Grapheme
-   * clusters would be more exact still and are not worth an Intl.Segmenter here
-   * — the text being counted is Japanese prose.
-   *
-   * Whitespace and zero-width characters are dropped. A line break is not a
-   * character the learner wrote, and leaving them in would let blank lines pad
-   * the figure — which matters for a number whose whole job is to be a total
-   * that only ever grows. 1.66% of the corpus, so the honest number is barely
-   * smaller; the point is that it cannot be gamed.
-   *
-   * No new query and no new bytes: `data` above already carries original_text
-   * for every entry, and the heaviest account in production is 54 entries and
-   * 16 KB.
-   */
-  const totalChars = entries.reduce(
-    (n, e) => n + [...(e.original_text ?? "")].filter((c) => !/[\s​-‍﻿]/u.test(c)).length,
-    0,
-  );
 
   /**
    * Days written so far in the current week.
@@ -364,16 +326,9 @@ export default async function DashboardPage() {
           seen — see the comment in AudioIntroModal. */}
       <AudioIntroModal dictationDiaryId={dictationDiaryId} isNative={isNative} />
 
-      {/* 「今日のあなた」. Every figure is one the cards below are about to show
-          — passed down, never recomputed, so the overlay cannot disagree with
-          the page it is covering. Costs no query and no fetch. It defers to the
-          tour and shows at most once a day; see the component for both. */}
-      <DailyRecapOverlay
-        weeklyTarget={weeklyTarget}
-        daysThisWeek={daysThisWeek}
-        currentStreak={stats.currentStreak}
-        totalChars={totalChars}
-      />
+      {/* 「今日のあなた」 (DailyRecapOverlay) used to cover the screen here once
+          a day. Retired 2026-12-05 at the teacher's request: opening the app
+          should land on the app. The component is kept for now, unmounted. */}
 
       {/* Renders nothing unless this browser can subscribe, has not already,
           has not closed it, and belongs to someone who has written or finished
