@@ -23,7 +23,7 @@ import { Blob, fluff, LINE } from "@/components/ObieRig";
  */
 
 const INK = "#1C110C";
-const HEIGHT_LEG = { short: 20, mid: 26, tall: 32 } as const;
+const HEIGHT_LEG = { short: 17, mid: 25, tall: 33 } as const;
 
 function shade(hex: string, amt: number): string {
   const n = parseInt(hex.slice(1), 16);

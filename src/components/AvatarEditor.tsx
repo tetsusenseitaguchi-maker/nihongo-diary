@@ -4,20 +4,21 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AvatarFigure } from "@/components/AvatarFigure";
+import { LivingAvatar, type AvatarAct } from "@/components/LivingAvatar";
 import { useT } from "@/contexts/locale";
 import { createClient } from "@/lib/supabase/client";
 import {
   BEARDS,
   BOTTOM_COLORS,
   BOTTOMS,
-  EXTRAS,
-  EYE_COLORS,
-  HEIGHTS,
   BROWS,
   DEFAULT_AVATAR,
+  EXTRAS,
+  EYE_COLORS,
   EYES,
   HAIR_COLORS,
   HAIRS,
+  HEIGHTS,
   MOUTHS,
   SKINS,
   TOP_COLORS,
@@ -25,27 +26,29 @@ import {
   type AvatarConfig,
 } from "@/lib/avatar";
 
-type Tab = "skin" | "hair" | "face" | "beard" | "top";
-const TABS: Tab[] = ["skin", "hair", "face", "beard", "top"];
+type Tab = "body" | "hair" | "face" | "beard" | "top";
+const TABS: Tab[] = ["body", "hair", "face", "beard", "top"];
+type ColorKey = "skin" | "hairColor" | "eyeColor" | "topColor" | "bottomColor";
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
+const pickIdx = (n: number) => Math.floor(Math.random() * n);
 
 function randomAvatar(): AvatarConfig {
   return {
-    skin: Math.floor(Math.random() * SKINS.length),
+    skin: pickIdx(SKINS.length),
     hair: pick(HAIRS),
-    hairColor: Math.floor(Math.random() * HAIR_COLORS.length),
+    hairColor: pickIdx(HAIR_COLORS.length),
     eyes: pick(EYES),
+    eyeColor: pickIdx(EYE_COLORS.length),
     brows: pick(BROWS),
     mouth: pick(MOUTHS),
-    // Most people have no beard; keep the dice honest about that.
-    beard: Math.random() < 0.6 ? "none" : pick(BEARDS),
-    top: pick(TOPS),
-    topColor: Math.floor(Math.random() * TOP_COLORS.length),
-    eyeColor: Math.floor(Math.random() * EYE_COLORS.length),
+    // Most people have no beard or freckles; keep the dice honest about that.
+    beard: Math.random() < 0.65 ? "none" : pick(BEARDS),
     extra: Math.random() < 0.7 ? "none" : pick(EXTRAS),
+    top: pick(TOPS),
+    topColor: pickIdx(TOP_COLORS.length),
     bottom: pick(BOTTOMS),
-    bottomColor: Math.floor(Math.random() * BOTTOM_COLORS.length),
+    bottomColor: pickIdx(BOTTOM_COLORS.length),
     height: pick(HEIGHTS),
   };
 }
@@ -54,31 +57,34 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
   const t = useT();
   const router = useRouter();
   const [a, setA] = useState<AvatarConfig>(initial ?? DEFAULT_AVATAR);
-  const [tab, setTab] = useState<Tab>("skin");
+  const [tab, setTab] = useState<Tab>("body");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [cue, setCue] = useState<{ act: AvatarAct; n: number }>({ act: "smile", n: 0 });
 
+  const react = (act: AvatarAct) => setCue((c) => ({ act, n: c.n + 1 }));
   const set = (patch: Partial<AvatarConfig>) => {
     setA((prev) => ({ ...prev, ...patch }));
     setState("idle");
+    react("smile");
   };
 
   async function save(next: AvatarConfig | null) {
     setState("saving");
-    const supabase = createClient();
-    const { error } = await supabase.from("profiles").update({ avatar: next }).eq("id", userId);
+    const { error } = await createClient().from("profiles").update({ avatar: next }).eq("id", userId);
     if (error) {
       setState("error");
       return;
     }
     setState("saved");
-    if (!next) setA(DEFAULT_AVATAR);
+    if (next) react("hop");
+    else setA(DEFAULT_AVATAR);
     router.refresh();
   }
 
-  /** A row of tiles, each a small avatar wearing that option. */
+  /** A grid of tiles, each the avatar itself wearing that option. */
   function Options<K extends keyof AvatarConfig>({ k, values, crop = "face" }: { k: K; values: readonly AvatarConfig[K][]; crop?: "face" | "full" }) {
     return (
-      <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
+      <div className={`grid gap-2 ${crop === "full" ? "grid-cols-3 sm:grid-cols-5" : "grid-cols-4 sm:grid-cols-6"}`}>
         {values.map((v) => {
           const on = a[k] === v;
           return (
@@ -88,7 +94,7 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
               aria-pressed={on}
               aria-label={`${t(`avatar.${String(k)}`)} ${String(v)}`}
               onClick={() => set({ [k]: v } as Partial<AvatarConfig>)}
-              className={`aspect-square overflow-hidden rounded-2xl border-2 bg-paper transition-colors ${on ? "border-pine bg-mint/60" : "border-line hover:border-moss"}`}
+              className={`${crop === "full" ? "aspect-[3/4] p-1" : "aspect-square"} overflow-hidden rounded-2xl border-2 transition-colors ${on ? "border-pine bg-mint/60" : "border-line bg-paper hover:border-moss"}`}
             >
               <AvatarFigure avatar={{ ...a, [k]: v }} crop={crop} className="h-full w-full" />
             </button>
@@ -98,7 +104,7 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
     );
   }
 
-  function Swatches({ k, colors }: { k: "skin" | "hairColor" | "topColor"; colors: readonly string[] }) {
+  function Swatches({ k, colors }: { k: ColorKey; colors: readonly string[] }) {
     return (
       <div className="flex flex-wrap gap-2">
         {colors.map((c, i) => {
@@ -123,7 +129,7 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
 
   return (
     <div className="mx-auto max-w-xl pb-10">
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <Link href="/profile" className="text-sm font-semibold text-moss-600 hover:text-pine">
           ← {t("profile.title")}
         </Link>
@@ -132,6 +138,7 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
           onClick={() => {
             setA(randomAvatar());
             setState("idle");
+            react("surprise");
           }}
           className="rounded-full border border-line bg-paper px-3.5 py-1.5 text-sm font-semibold text-ink/80 hover:border-moss"
         >
@@ -141,11 +148,13 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
 
       <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">{t("avatar.title")}</h1>
 
-      <div className="relative mx-auto mt-4 h-52 w-52 overflow-hidden rounded-full bg-mint">
-        <AvatarFigure avatar={a} className="absolute inset-x-0 bottom-0 h-[112%] w-full translate-y-[6%]" />
+      {/* A floor for the figure to stand on, rather than a framed portrait. */}
+      <div className="relative mx-auto mt-3 flex h-64 items-end justify-center">
+        <span aria-hidden className="absolute bottom-1 h-16 w-56 rounded-[50%] bg-mint/70" />
+        <LivingAvatar avatar={a} className="relative h-60 w-44" idle cue={cue} label={t("avatar.title")} />
       </div>
 
-      <div role="tablist" className="mt-6 flex gap-1 overflow-x-auto rounded-full bg-paper p-1 ring-1 ring-line">
+      <div role="tablist" className="sticky top-14 z-10 mt-4 flex gap-1 overflow-x-auto rounded-full bg-paper p-1 ring-1 ring-line lg:top-2">
         {TABS.map((id) => (
           <button
             key={id}
@@ -160,8 +169,15 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
         ))}
       </div>
 
-      <div className="mt-5 min-h-[220px]">
-        {tab === "skin" && <Swatches k="skin" colors={SKINS} />}
+      <div className="mt-5 min-h-[260px]">
+        {tab === "body" && (
+          <>
+            <Label k="avatar.skin" />
+            <Swatches k="skin" colors={SKINS} />
+            <Label k="avatar.height" />
+            <Options k="height" values={HEIGHTS} crop="full" />
+          </>
+        )}
         {tab === "hair" && (
           <>
             <Label k="avatar.hair" />
@@ -174,18 +190,27 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
           <>
             <Label k="avatar.eyes" />
             <Options k="eyes" values={EYES} />
+            <Label k="avatar.eyeColor" />
+            <Swatches k="eyeColor" colors={EYE_COLORS} />
             <Label k="avatar.brows" />
             <Options k="brows" values={BROWS} />
             <Label k="avatar.mouth" />
             <Options k="mouth" values={MOUTHS} />
+            <Label k="avatar.extra" />
+            <Options k="extra" values={EXTRAS} />
           </>
         )}
         {tab === "beard" && <Options k="beard" values={BEARDS} />}
         {tab === "top" && (
           <>
+            <Label k="avatar.top" />
             <Options k="top" values={TOPS} crop="full" />
             <Label k="avatar.topColor" />
             <Swatches k="topColor" colors={TOP_COLORS} />
+            <Label k="avatar.bottom" />
+            <Options k="bottom" values={BOTTOMS} crop="full" />
+            <Label k="avatar.bottomColor" />
+            <Swatches k="bottomColor" colors={BOTTOM_COLORS} />
           </>
         )}
       </div>

@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card } from "@/components/ui";
 import { Avatar } from "@/components/ObiePhoto";
+import { ProfileAvatarStage } from "@/components/ProfileAvatarStage";
 import { FollowButton } from "@/components/FollowButton";
 import { BlockButton } from "@/components/BlockButton";
 import { TagChips } from "@/components/TagChips";
@@ -75,15 +76,21 @@ export default async function PublicProfilePage({
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
-      <Card className="p-6">
+      <Card className="overflow-hidden p-6">
+        <ProfileAvatarStage
+          avatar={profile.avatar}
+          editHref={isSelf ? "/avatar" : undefined}
+          editLabel={t("avatar.edit")}
+          makeLabel={t("avatar.makeYours")}
+        />
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
           {profile.avatar_url ? (
             <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" />
             </span>
-          ) : (
-            <Avatar initials={initials} avatar={profile.avatar} size={80} />
+          ) : profile.avatar ? null : (
+            <Avatar initials={initials} size={80} />
           )}
           <div className="min-w-0 flex-1 text-center sm:text-left">
             <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-between">

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Card, Badge, LinkButton } from "@/components/ui";
 import { Avatar } from "@/components/ObiePhoto";
+import { ProfileAvatarStage } from "@/components/ProfileAvatarStage";
 import { LogoutButton } from "@/components/LogoutButton";
 import { UserSearch } from "@/components/UserSearch";
 import { LanguageSelector } from "@/components/LanguageSelector";
@@ -91,15 +92,21 @@ export default async function ProfilePage() {
     <div className="mx-auto max-w-2xl space-y-6">
       <h1 className="font-serif text-2xl font-bold tracking-tight text-pine">{t("profile.title")}</h1>
 
-      <Card className="p-6">
+      <Card className="overflow-hidden p-6">
+        <ProfileAvatarStage
+          avatar={avatarRow?.avatar}
+          editHref="/avatar"
+          editLabel={t("avatar.edit")}
+          makeLabel={t("avatar.makeYours")}
+        />
         <div className="flex items-center gap-4">
           {profile?.avatar_url ? (
             <span className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" />
             </span>
-          ) : (
-            <Avatar initials={initials} avatar={avatarRow?.avatar} size={64} />
+          ) : avatarRow?.avatar ? null : (
+            <Avatar initials={initials} size={64} />
           )}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
