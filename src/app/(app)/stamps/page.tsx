@@ -5,6 +5,7 @@ import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
 import { Wardrobe } from "@/components/Wardrobe";
 import { ObieZukan } from "@/components/ObieZukan";
+import { giftsFor, isAfterGiftStart } from "@/lib/gifts";
 import { DESTINATIONS } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
 import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
@@ -31,12 +32,17 @@ export default async function StampsPage() {
 
   const { data } = await supabase
     .from("diary_entries")
-    .select("id, diary_date")
+    .select("id, diary_date, created_at")
     .eq("user_id", user.id)
     .order("diary_date", { ascending: true })
     .order("created_at", { ascending: true });
   const dates = (data ?? []).map((r) => r.diary_date as string);
   const total = dates.length;
+  // Obie's gift box: cards came with diaries written before the switch to
+  // wearable items (they stay in the 図鑑); items, with diaries since.
+  const rows = (data ?? []) as { id: string; created_at: string | null }[];
+  const cardDiaryIds = rows.filter((r) => !isAfterGiftStart(r.created_at)).map((r) => r.id);
+  const { items: giftItems, treats } = giftsFor(rows.filter((r) => isAfterGiftStart(r.created_at)).length);
 
   const t = await getServerT();
   const locale = await getLocaleFromCookie();
@@ -116,11 +122,12 @@ export default async function StampsPage() {
         })}
       </ol>
 
-      {/* Cards from Obie's gift box — one per diary (DiaryComplete). */}
-      <ObieZukan diaryIds={(data ?? []).map((r) => r.id as string)} t={t} />
+      {/* Outfits unlocked by the places on the walk, and things from Obie's
+          gift box (lib/gifts.ts). */}
+      <Wardrobe total={total} gifts={giftItems.map((g) => g.id)} treats={treats} />
 
-      {/* Outfits unlocked by the same places as the stamps. */}
-      <Wardrobe total={total} />
+      {/* Cards the gift box gave before it switched to wearable things. */}
+      {cardDiaryIds.length > 0 && <ObieZukan diaryIds={cardDiaryIds} t={t} />}
     </div>
   );
 }

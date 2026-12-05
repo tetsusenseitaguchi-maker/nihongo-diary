@@ -5,7 +5,9 @@ import Link from "next/link";
 import { Furigana } from "@/components/Furigana";
 import { useT } from "@/contexts/locale";
 import { createClient } from "@/lib/supabase/client";
-import { cardForDiary, type ObieCard, type Rarity } from "@/lib/obie-cards";
+import type { Rarity } from "@/lib/obie-cards";
+import { giftAt, isAfterGiftStart, type GiftItem } from "@/lib/gifts";
+import { ObieFront } from "@/components/ObieFront";
 import { isGiftOpened, markGiftOpened } from "@/lib/obie-gift-opened";
 import { playTick } from "@/lib/sfx";
 import { LivingObie, type Act } from "@/components/LivingObie";
@@ -32,21 +34,19 @@ import { GiftReveal } from "@/components/GiftReveal";
  * database.
  *
  * ── The gift ───────────────────────────────────────────────────────────────
- * lib/obie-cards.ts decides the card from the diary id, so it is the same card
- * on every device. Whether it has been unwrapped is remembered per browser
- * (lib/obie-gift-opened.ts); an unwrapped gift just shows its card.
+ * Since 2026-12-05 the gift is something for Obie to wear (lib/gifts.ts): the
+ * next item in a fixed order, worked out from how many diaries the learner
+ * has kept since the switch — the same on every device, never a repeat until
+ * all are collected, then a treat. Whether it has been unwrapped is
+ * remembered per browser (lib/obie-gift-opened.ts); an unwrapped gift just
+ * shows Obie wearing it here.
  */
 
-/** How Obie takes each kind of card. */
+/** How Obie takes each kind of gift. */
 const REACT: Record<Rarity, Act> = { common: "pet", rare: "cheer", special: "surprise" };
 
 /** Obie's lines (learning content: Japanese with readings). */
 const CHEER = ["今日(きょう)もよく書(か)けたね！", "日記(にっき)、読(よ)んだよ！", "またひとつ、足(あし)あとがふえたね"];
-const AFTER: Record<Rarity, string> = {
-  common: "はい、どうぞ！",
-  rare: "わあ、レアだ！",
-  special: "とくべつなカードだ！",
-};
 
 const RARITY_STYLE: Record<Rarity, string> = {
   common: "bg-mint text-pine",
@@ -90,23 +90,27 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
   const t = useT();
   const ref = useRef<HTMLElement>(null);
   const [seen, setSeen] = useState(false);
-  const [history, setHistory] = useState<{ total: number; best: boolean; owned: number } | null>(null);
+  /** giftIndex: diaries since GIFT_START before this one; -1 if unknown. */
+  const [history, setHistory] = useState<{ total: number; best: boolean; giftIndex: number } | null>(null);
   const [opened, setOpened] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const [cue, setCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
-  const card: ObieCard = cardForDiary(diaryId);
   const chars = countChars(text);
 
   // The gift opens full screen by itself shortly after the save lands — the
   // moment should not depend on the learner scrolling down to find it. Once
-  // per diary per browser: an opened gift just shows its card here.
+  // per diary per browser: an opened gift just shows what it was here.
+  // Waits for the read below, which is what says which gift this is.
+  const gift: GiftItem | "treat" | null = history && history.giftIndex >= 0 ? giftAt(history.giftIndex) : null;
   useEffect(() => {
-    const already = isGiftOpened(diaryId);
-    setOpened(already);
-    if (already) return;
+    setOpened(isGiftOpened(diaryId));
+  }, [diaryId]);
+  const giftReady = gift !== null;
+  useEffect(() => {
+    if (!giftReady || isGiftOpened(diaryId)) return;
     const id = window.setTimeout(() => setRevealing(true), 1600);
     return () => window.clearTimeout(id);
-  }, [diaryId]);
+  }, [diaryId, giftReady]);
 
   // Start the moment when the card is actually on screen.
   useEffect(() => {
@@ -125,7 +129,8 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
     return () => io.disconnect();
   }, []);
 
-  // One read of the learner's own diaries: total, longest-yet, card owned before.
+  // One read of the learner's own diaries: total, longest-yet, and how many
+  // came since the gift switch (which says which gift this one is).
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -135,12 +140,12 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       } = await supabase.auth.getUser();
       // If this read fails (offline, signed out), the card still counts up
       // what it knows; the total shows a dash and nothing is called new.
-      const fallback = { total: 0, best: false, owned: -1 };
+      const fallback = { total: 0, best: false, giftIndex: -1 };
       if (!user) {
         if (!cancelled) setHistory(fallback);
         return;
       }
-      const { data } = await supabase.from("diary_entries").select("id, original_text").eq("user_id", user.id);
+      const { data } = await supabase.from("diary_entries").select("id, original_text, created_at").eq("user_id", user.id);
       if (cancelled) return;
       if (!data) {
         setHistory(fallback);
@@ -148,18 +153,18 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       }
       const others = data.filter((r) => r.id !== diaryId);
       const longestBefore = others.reduce((m, r) => Math.max(m, countChars((r.original_text as string) ?? "")), 0);
-      const owned = others.filter((r) => cardForDiary(r.id as string).id === card.id).length;
+      const giftIndex = others.filter((r) => isAfterGiftStart(r.created_at as string | null)).length;
       setHistory({
         total: others.length + 1,
         // Only a real record: a handful of diaries before, and longer than all of them.
         best: others.length >= 3 && chars > longestBefore,
-        owned,
+        giftIndex,
       });
     })();
     return () => {
       cancelled = true;
     };
-  }, [diaryId, card.id, chars]);
+  }, [diaryId, chars]);
 
   const go = seen && history !== null;
   const nChars = useCountUp(chars, go);
@@ -179,7 +184,6 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
     if (!opened) setRevealing(true);
   }
 
-  const isNew = history !== null && history.owned === 0;
   const line = history?.best
     ? "自己(じこ)ベストだ！"
     : streak && streak >= 3
@@ -231,53 +235,53 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       </dl>
 
       {/* The gift */}
-      <div className="mt-4 rounded-2xl border border-dashed border-apricot/50 bg-tint-sand/60 p-4">
-        {!opened ? (
-          <button
-            type="button"
-            onClick={openGift}
-            className="press-in flex w-full items-center justify-between gap-3 text-left"
-          >
-            <span className="min-w-0">
-              <span className="block whitespace-nowrap font-jp text-base font-bold text-ink">
-                <Furigana text="プレゼント、あるよ" />
-              </span>
-              <span className="block text-xs text-muted">{t("gift.hint")}</span>
-            </span>
-            <span className="shrink-0 rounded-full bg-pine px-3.5 py-2 text-sm font-bold text-cream">{t("gift.open")}</span>
-          </button>
-        ) : (
-          <div className="flex items-center gap-3">
-            <div className="card-reveal relative shrink-0 overflow-hidden rounded-xl border border-line bg-paper p-1.5 shadow-card">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={card.img} alt="" width={88} height={88} className="h-[88px] w-[88px] object-contain" />
-              {card.rarity === "special" && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
-            </div>
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RARITY_STYLE[card.rarity]}`}>
-                  {t(`gift.rarity.${card.rarity}`)}
+      {gift && (
+        <div className="mt-4 rounded-2xl border border-dashed border-apricot/50 bg-tint-sand/60 p-4">
+          {!opened ? (
+            <button type="button" onClick={openGift} className="press-in flex w-full items-center justify-between gap-3 text-left">
+              <span className="min-w-0">
+                <span className="block whitespace-nowrap font-jp text-base font-bold text-ink">
+                  <Furigana text="プレゼント、あるよ" />
                 </span>
-                {isNew && <span className="rounded-full bg-apricot px-2 py-0.5 text-[11px] font-bold text-white">NEW</span>}
+                <span className="block text-xs text-muted">{t("gift.hint")}</span>
+              </span>
+              <span className="shrink-0 rounded-full bg-pine px-3.5 py-2 text-sm font-bold text-cream">{t("gift.open")}</span>
+            </button>
+          ) : gift === "treat" ? (
+            <div className="flex items-center gap-3">
+              <span aria-hidden className="card-reveal text-5xl">🦴</span>
+              <div className="min-w-0">
+                <p className="font-jp text-lg font-bold text-ink">
+                  <Furigana text="おやつ、ありがとう！" />
+                </p>
+                <p className="text-xs text-muted">{t("gift.treatHint")}</p>
               </div>
-              <p className="mt-1 font-jp text-lg font-bold leading-snug text-ink">
-                <Furigana text={card.jp} />
-              </p>
-              <p className="text-xs text-muted">{card.en}</p>
-              <p className="mt-1 font-jp text-sm text-pine">
-                <Furigana text={AFTER[card.rarity]} />
-              </p>
-              <Link href="/stamps#zukan" className="mt-1 inline-block text-sm font-semibold text-moss-600 hover:text-pine">
-                {t("gift.toZukan")} →
-              </Link>
             </div>
-          </div>
-        )}
-      </div>
-      {revealing && (
+          ) : (
+            <div className="flex items-center gap-3">
+              <span
+                className="card-reveal shrink-0 rounded-xl border border-line bg-paper p-1"
+                data-outfit-preview={gift.slot === "outfit" ? gift.id : undefined}
+                data-face-preview={gift.slot === "face" ? gift.id : undefined}
+              >
+                <ObieFront className="h-20 w-20" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RARITY_STYLE[gift.rarity]}`}>{t(`gift.rarity.${gift.rarity}`)}</span>
+                <p className="mt-1 font-jp text-lg font-bold leading-snug text-ink">
+                  {t(gift.slot === "face" ? `wardrobe.face.${gift.id}` : `wardrobe.item.${gift.id}`)}
+                </p>
+                <Link href="/stamps#wardrobe" className="mt-1 inline-block text-sm font-semibold text-moss-600 hover:text-pine">
+                  {t("gift.toWardrobe")} →
+                </Link>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+      {revealing && gift && (
         <GiftReveal
-          card={card}
-          isNew={isNew}
+          gift={gift}
           onOpened={() => {
             setOpened(true);
             markGiftOpened(diaryId);
@@ -286,7 +290,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
             setRevealing(false);
             setOpened(true);
             markGiftOpened(diaryId);
-            setCue((c) => ({ act: REACT[card.rarity], n: c.n + 1 }));
+            setCue((c) => ({ act: gift === "treat" ? "cheer" : REACT[gift.rarity], n: c.n + 1 }));
           }}
         />
       )}

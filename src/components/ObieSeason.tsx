@@ -218,7 +218,239 @@ function StrawHat({ view }: { view: View }) {
   );
 }
 
-const NECK_ITEMS: Record<string, (p: { view: View }) => React.ReactElement> = { bandana: Bandana, bowtie: BowTie, scarf: Scarf };
+
+/* ── From Obie's gift box (2026-12-05, lib/gifts.ts) ───────────────────────── */
+
+function Ribbon({ view }: { view: View }) {
+  const [fx, fy] = view === "side" ? [150, 31] : [100, 33];
+  return (
+    <g>
+      <path d={`M${fx} ${fy} L${fx - 11} ${fy - 8} Q${fx - 14} ${fy} ${fx - 11} ${fy + 8} Z`} fill="#E86A8E" stroke={LINE} strokeWidth={1.8} strokeLinejoin="round" />
+      <path d={`M${fx} ${fy} L${fx + 11} ${fy - 8} Q${fx + 14} ${fy} ${fx + 11} ${fy + 8} Z`} fill="#E86A8E" stroke={LINE} strokeWidth={1.8} strokeLinejoin="round" />
+      <path d={`M${fx - 9} ${fy - 4} Q${fx - 6} ${fy} ${fx - 9} ${fy + 4}`} fill="none" stroke="#C24C70" strokeWidth={1.4} strokeLinecap="round" />
+      <path d={`M${fx + 9} ${fy - 4} Q${fx + 6} ${fy} ${fx + 9} ${fy + 4}`} fill="none" stroke="#C24C70" strokeWidth={1.4} strokeLinecap="round" />
+      <ellipse cx={fx} cy={fy} rx={3.4} ry={4} fill="#D9557B" stroke={LINE} strokeWidth={1.6} />
+    </g>
+  );
+}
+
+function Beanie({ view }: { view: View }) {
+  const [hx, hy] = HEAD[view];
+  return (
+    <g>
+      <path d={`M${hx - 22} ${hy + 6} Q${hx - 22} ${hy - 20} ${hx} ${hy - 20} Q${hx + 22} ${hy - 20} ${hx + 22} ${hy + 6} Z`} fill="#E0A53A" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+      {[-12, -4, 4, 12].map((dx) => (
+        <path key={dx} d={`M${hx + dx} ${hy - 14 + Math.abs(dx) / 3} V${hy + 1}`} stroke="#C58A24" strokeWidth={1.6} strokeLinecap="round" />
+      ))}
+      <rect x={hx - 24} y={hy + 1} width={48} height={8} rx={4} fill="#C9502F" stroke={LINE} strokeWidth={1.8} />
+      <circle cx={hx} cy={hy - 22} r={5.5} fill="#FBF4E4" stroke={LINE} strokeWidth={1.8} />
+    </g>
+  );
+}
+
+function PartyHat({ view }: { view: View }) {
+  const [hx, hy] = HEAD[view];
+  const tip = view === "side" ? [hx + 6, hy - 34] : [hx + 4, hy - 34];
+  return (
+    <g>
+      <path d={`M${hx - 13} ${hy + 2} L${tip[0]} ${tip[1]} L${hx + 15} ${hy + 2} Z`} fill="#4B8FD6" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+      <path d={`M${hx - 8} ${hy - 9} L${hx + 11} ${hy - 7} M${hx - 3} ${hy - 20} L${hx + 8} ${hy - 19}`} stroke="#F5D46B" strokeWidth={3} strokeLinecap="round" />
+      <circle cx={tip[0]} cy={tip[1] - 2} r={3.6} fill="#E86A8E" stroke={LINE} strokeWidth={1.6} />
+      <ellipse cx={hx + 1} cy={hy + 2} rx={15} ry={3} fill="#3B76B5" stroke={LINE} strokeWidth={1.6} />
+    </g>
+  );
+}
+
+function ChefHat({ view }: { view: View }) {
+  const [hx, hy] = HEAD[view];
+  return (
+    <g>
+      <rect x={hx - 15} y={hy - 9} width={30} height={12} rx={2} fill="#FFFFFF" stroke={LINE} strokeWidth={2} />
+      <circle cx={hx - 11} cy={hy - 15} r={8} fill="#FFFFFF" stroke={LINE} strokeWidth={2} />
+      <circle cx={hx + 11} cy={hy - 15} r={8} fill="#FFFFFF" stroke={LINE} strokeWidth={2} />
+      <circle cx={hx} cy={hy - 21} r={10} fill="#FFFFFF" stroke={LINE} strokeWidth={2} />
+      <rect x={hx - 14} y={hy - 10} width={28} height={6} fill="#FFFFFF" />
+      <path d={`M${hx - 15} ${hy - 1} H${hx + 15}`} stroke="#E8E2D4" strokeWidth={2} />
+    </g>
+  );
+}
+
+function Headphones({ view }: { view: View }) {
+  if (view === "side") {
+    return (
+      <g>
+        <path d="M112 52 Q120 18 150 22" fill="none" stroke={LINE} strokeWidth={7} strokeLinecap="round" />
+        <path d="M112 52 Q120 18 150 22" fill="none" stroke="#3A3F4B" strokeWidth={4} strokeLinecap="round" />
+        <ellipse cx={114} cy={58} rx={8} ry={10} fill="#E0915C" stroke={LINE} strokeWidth={2} />
+        <ellipse cx={114} cy={58} rx={4} ry={5.5} fill="#B86E3E" />
+      </g>
+    );
+  }
+  return (
+    <g>
+      <path d="M52 52 Q54 18 80 17 Q106 18 108 52" fill="none" stroke={LINE} strokeWidth={7} strokeLinecap="round" />
+      <path d="M52 52 Q54 18 80 17 Q106 18 108 52" fill="none" stroke="#3A3F4B" strokeWidth={4} strokeLinecap="round" />
+      <ellipse cx={50} cy={58} rx={8} ry={10.5} fill="#E0915C" stroke={LINE} strokeWidth={2} />
+      <ellipse cx={110} cy={58} rx={8} ry={10.5} fill="#E0915C" stroke={LINE} strokeWidth={2} />
+    </g>
+  );
+}
+
+function Bunny({ view }: { view: View }) {
+  const [hx, hy] = HEAD[view];
+  const ears = view === "side" ? [[hx - 4, -8], [hx + 8, 6]] : [[hx - 10, -12], [hx + 10, 12]];
+  return (
+    <g>
+      {ears.map(([x, r]) => (
+        <g key={x} transform={`rotate(${r} ${x} ${hy})`}>
+          <ellipse cx={x} cy={hy - 16} rx={6.5} ry={17} fill="#FFFFFF" stroke={LINE} strokeWidth={2} />
+          <ellipse cx={x} cy={hy - 15} rx={3.2} ry={12} fill="#F6B8C8" />
+        </g>
+      ))}
+      <path d={`M${hx - 17} ${hy + 1} Q${hx} ${hy - 6} ${hx + 17} ${hy + 1}`} fill="none" stroke={LINE} strokeWidth={5} strokeLinecap="round" />
+      <path d={`M${hx - 17} ${hy + 1} Q${hx} ${hy - 6} ${hx + 17} ${hy + 1}`} fill="none" stroke="#F6B8C8" strokeWidth={2.6} strokeLinecap="round" />
+    </g>
+  );
+}
+
+function Sunflower({ view }: { view: View }) {
+  const [fx, fy] = view === "side" ? [151, 31] : [101, 33];
+  return (
+    <g>
+      {Array.from({ length: 10 }, (_, k) => k * 36).map((a) => (
+        <ellipse key={a} cx={fx} cy={fy - 6} rx={2.8} ry={5.2} transform={`rotate(${a} ${fx} ${fy})`} fill="#F5C933" stroke={LINE} strokeWidth={1.2} />
+      ))}
+      <circle cx={fx} cy={fy} r={4.2} fill="#7A4A22" stroke={LINE} strokeWidth={1.3} />
+      <circle cx={fx - 1.2} cy={fy - 1.2} r={1} fill="#A06A3A" />
+    </g>
+  );
+}
+
+function Bell({ view }: { view: View }) {
+  const [cx, cy] = NECK_C[view];
+  const y = cy + 3;
+  return (
+    <g>
+      <path d={`M${cx - 6.5} ${y + 4} Q${cx - 6.5} ${y - 6} ${cx} ${y - 6.5} Q${cx + 6.5} ${y - 6} ${cx + 6.5} ${y + 4} L${cx + 8} ${y + 6} H${cx - 8} Z`} fill="#F2C14E" stroke={LINE} strokeWidth={1.8} strokeLinejoin="round" />
+      <path d={`M${cx - 6} ${y + 1} H${cx + 6}`} stroke="#C99A2E" strokeWidth={1.4} />
+      <circle cx={cx} cy={y + 7.5} r={1.8} fill="#8C6A1F" stroke={LINE} strokeWidth={1} />
+      <ellipse cx={cx - 2.4} cy={y - 2.5} rx={1.4} ry={2} fill="#fff" opacity={0.6} />
+    </g>
+  );
+}
+
+function Necktie({ view }: { view: View }) {
+  const [cx, cy] = NECK_C[view];
+  const len = view === "side" ? 16 : 26;
+  return (
+    <g>
+      <path d={`M${cx - 4.5} ${cy - 2} L${cx + 4.5} ${cy - 2} L${cx + 3} ${cy + 4} L${cx - 3} ${cy + 4} Z`} fill="#3E5FA8" stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+      <path d={`M${cx - 3} ${cy + 4} L${cx + 3} ${cy + 4} L${cx + 6} ${cy + len} L${cx} ${cy + len + 5} L${cx - 6} ${cy + len} Z`} fill="#4A6FBE" stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+      <path d={`M${cx - 4} ${cy + 10} L${cx + 4.5} ${cy + 15} M${cx - 5} ${cy + 18} L${cx + 5.5} ${cy + 23}`} stroke="#F5D46B" strokeWidth={1.6} strokeLinecap="round" />
+    </g>
+  );
+}
+
+/* Glasses: the face slot (worn with any outfit). Lenses over the eyes —
+   front: (68, 60) and (92, 60); side: (139, 61) and (158, 59.5). */
+const EYES: Record<View, [[number, number], [number, number]]> = {
+  front: [[68, 60], [92, 60]],
+  side: [[139, 61], [158, 59.5]],
+};
+
+function Temple({ view }: { view: View }) {
+  return view === "side" ? <path d="M133 60 L120 57" stroke={LINE} strokeWidth={1.8} strokeLinecap="round" /> : null;
+}
+
+function RoundGlasses({ view }: { view: View }) {
+  const [[ax, ay], [bx, by]] = EYES[view];
+  const r = view === "side" ? 6 : 8.5;
+  return (
+    <g>
+      <Temple view={view} />
+      <circle cx={ax} cy={ay} r={r} fill="#fff" fillOpacity={0.15} stroke="#3A2A20" strokeWidth={2} />
+      <circle cx={bx} cy={by} r={r - (view === "side" ? 0.8 : 0)} fill="#fff" fillOpacity={0.15} stroke="#3A2A20" strokeWidth={2} />
+      <path d={`M${ax + r} ${ay - 1} Q${(ax + bx) / 2} ${ay - 4} ${bx - r} ${by - 1}`} fill="none" stroke="#3A2A20" strokeWidth={1.8} />
+    </g>
+  );
+}
+
+function Sunglasses({ view }: { view: View }) {
+  const [[ax, ay], [bx, by]] = EYES[view];
+  const w = view === "side" ? 11 : 17;
+  const h = view === "side" ? 9 : 11;
+  return (
+    <g>
+      <Temple view={view} />
+      <rect x={ax - w / 2} y={ay - h / 2} width={w} height={h} rx={4} fill="#1F2430" stroke={LINE} strokeWidth={1.8} />
+      <rect x={bx - w / 2} y={by - h / 2} width={w} height={h} rx={4} fill="#1F2430" stroke={LINE} strokeWidth={1.8} />
+      <path d={`M${ax + w / 2} ${ay - 1} H${bx - w / 2}`} stroke={LINE} strokeWidth={2} />
+      <path d={`M${ax - w / 2 + 2.5} ${ay - 1.5} l3 -2.5 M${bx - w / 2 + 2.5} ${by - 1.5} l3 -2.5`} stroke="#fff" strokeWidth={1.4} strokeLinecap="round" opacity={0.7} />
+    </g>
+  );
+}
+
+function HeartGlasses({ view }: { view: View }) {
+  const [[ax, ay], [bx, by]] = EYES[view];
+  const k = view === "side" ? 0.8 : 1.12;
+  const heart = (x: number, y: number) =>
+    `M${x} ${y + 6 * k} C${x - 9 * k} ${y} ${x - 8 * k} ${y - 7 * k} ${x - 3.5 * k} ${y - 6.5 * k} C${x - 1.5 * k} ${y - 6.3 * k} ${x} ${y - 4.5 * k} ${x} ${y - 3 * k} C${x} ${y - 4.5 * k} ${x + 1.5 * k} ${y - 6.3 * k} ${x + 3.5 * k} ${y - 6.5 * k} C${x + 8 * k} ${y - 7 * k} ${x + 9 * k} ${y} ${x} ${y + 6 * k} Z`;
+  return (
+    <g>
+      <Temple view={view} />
+      <path d={heart(ax, ay)} fill="#F06A8F" fillOpacity={0.55} stroke="#C2385E" strokeWidth={1.8} strokeLinejoin="round" />
+      <path d={heart(bx, by)} fill="#F06A8F" fillOpacity={0.55} stroke="#C2385E" strokeWidth={1.8} strokeLinejoin="round" />
+      <path d={`M${ax + 7 * k} ${ay - 3} H${bx - 7 * k}`} stroke="#C2385E" strokeWidth={1.8} />
+    </g>
+  );
+}
+
+function StarGlasses({ view }: { view: View }) {
+  const [[ax, ay], [bx, by]] = EYES[view];
+  const R = view === "side" ? 8 : 11;
+  const star = (x: number, y: number) =>
+    Array.from({ length: 10 }, (_, i) => {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? R * 0.5 : R;
+      return `${(x + r * Math.cos(a)).toFixed(1)},${(y + r * Math.sin(a)).toFixed(1)}`;
+    }).join(" ");
+  return (
+    <g>
+      <Temple view={view} />
+      <polygon points={star(ax, ay)} fill="#F5D46B" fillOpacity={0.6} stroke="#C99A2E" strokeWidth={1.8} strokeLinejoin="round" />
+      <polygon points={star(bx, by)} fill="#F5D46B" fillOpacity={0.6} stroke="#C99A2E" strokeWidth={1.8} strokeLinejoin="round" />
+      <path d={`M${ax + R * 0.6} ${ay} H${bx - R * 0.6}`} stroke="#C99A2E" strokeWidth={1.8} />
+    </g>
+  );
+}
+
+const FACE_ITEMS: Record<string, (p: { view: View }) => React.ReactElement> = {
+  roundglasses: RoundGlasses,
+  sunglasses: Sunglasses,
+  heartglasses: HeartGlasses,
+  starglasses: StarGlasses,
+};
+
+/** Over the eyes: every face item, CSS shows the one chosen (data-face). */
+export function ObieFace({ view }: { view: View }) {
+  return (
+    <g>
+      {Object.entries(FACE_ITEMS).map(([id, Item]) => (
+        <g key={id} className={`face face-${id}`}>
+          <Item view={view} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+const NECK_ITEMS: Record<string, (p: { view: View }) => React.ReactElement> = {
+  bandana: Bandana,
+  bowtie: BowTie,
+  scarf: Scarf,
+  bell: Bell,
+  necktie: Necktie,
+};
 const HEAD_ITEMS: Record<string, (p: { view: View }) => React.ReactElement> = {
   blossom: Blossom,
   beret: Beret,
@@ -226,6 +458,13 @@ const HEAD_ITEMS: Record<string, (p: { view: View }) => React.ReactElement> = {
   cap: Cap,
   strawhat: StrawHat,
   crown: Crown,
+  ribbon: Ribbon,
+  beanie: Beanie,
+  partyhat: PartyHat,
+  chefhat: ChefHat,
+  headphones: Headphones,
+  bunny: Bunny,
+  sunflower: Sunflower,
 };
 
 /** Round the neck: the seasonal item plus every neck outfit, CSS picks one. */

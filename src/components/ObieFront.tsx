@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import { Blob, Curls, EAR, FUR, FUR_FAR, FUR_HI, Glow, LINE, fluff, pivot } from "@/components/ObieRig";
-import { SeasonHead, SeasonNeck } from "@/components/ObieSeason";
+import { ObieFace, SeasonHead, SeasonNeck } from "@/components/ObieSeason";
 
 /**
  * Obie sitting and facing the learner — the dashboard's front-on pose.
@@ -149,6 +149,7 @@ export function ObieFront({
           <circle cx={80} cy={98} r={3.4} fill="#E3B341" stroke={LINE} strokeWidth={1.3} />
           <Ear side="l" />
           <Ear side="r" />
+          <ObieFace view="front" />
           <SeasonHead view="front" />
           </g>
         </g>

@@ -24,7 +24,7 @@ import { normaliseLocale } from "@/lib/i18n";
 import { getInitialMessages, getServerT } from "@/lib/i18n-server";
 import { todayInTZ } from "@/lib/date-tz";
 import { validateTZ } from "@/lib/tz-server";
-import { OUTFIT_COOKIE, isOutfitId } from "@/lib/wardrobe";
+import { FACE_COOKIE, OUTFIT_COOKIE, isFaceId, isOutfitId } from "@/lib/wardrobe";
 
 export default async function AppLayout({
   children,
@@ -90,9 +90,11 @@ export default async function AppLayout({
   // server, so Obie is dressed from the first paint on every device.
   const savedOutfit = cookieStore.get(OUTFIT_COOKIE)?.value;
   const outfit = isOutfitId(savedOutfit) ? savedOutfit : "season";
+  const savedFace = cookieStore.get(FACE_COOKIE)?.value;
+  const face = isFaceId(savedFace) ? savedFace : "none";
 
   return (
-    <div data-outfit-root data-outfit={outfit} className="contents">
+    <div data-outfit-root data-outfit={outfit} data-face={face} className="contents">
     <LocaleProvider initialLocale={locale} initialMessages={initialMessages}>
       {/* Wraps the whole (app) tree, not just the page, so layout-level pieces
           (nav, header) are reachable from the tour as well. Renders nothing on

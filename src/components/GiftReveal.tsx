@@ -2,62 +2,62 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { Furigana } from "@/components/Furigana";
-import { LivingObie } from "@/components/LivingObie";
+import { LivingObie, type Act } from "@/components/LivingObie";
 import { ObieGiftBox } from "@/components/ObieGiftBox";
 import { useT } from "@/contexts/locale";
-import type { ObieCard, Rarity } from "@/lib/obie-cards";
+import type { GiftItem } from "@/lib/gifts";
+import type { Rarity } from "@/lib/obie-cards";
 import { playGiftOpen } from "@/lib/sfx";
+import { saveFace, saveOutfit, type FaceId, type OutfitId } from "@/lib/wardrobe";
 
 /**
- * Obie's gift, full screen (2026-12-05) — the Duolingo-style moment.
+ * Obie's gift, full screen — the Duolingo-style moment.
  *
- * Three beats, all on one dark stage so nothing on the page competes:
- *   1. present — Obie lifts the box up toward you and bobs it ("どうぞ").
- *      Tap him, or the button, to open.
+ * Three beats on one dark stage, so nothing on the page competes:
+ *   1. present — Obie holds the box out toward you and bobs it ("どうぞ").
  *   2. opening — the box shakes harder and harder and the lid flies off.
- *   3. reveal  — the card springs out of the box in front of a slow turn of
- *      light rays and a burst of sparks; Obie reacts to what came out.
+ *   3. reveal  — confetti, and Obie is wearing what was inside (since
+ *      2026-12-05 the gift is something for him to wear — lib/gifts.ts). He
+ *      reacts to it; "Wear it" puts it on him everywhere (the wardrobe's own
+ *      save), "Later" just closes. After the last item the gift is a treat.
  *
  * Portalled to <body> so no transformed ancestor can trap the fixed layer,
  * scroll locked underneath, Escape closes, focus starts on the button.
  * Under reduced motion the beats still happen, without the movement.
  */
 
-const AFTER: Record<Rarity, string> = {
-  common: "はい、どうぞ！",
-  rare: "わあ、レアだ！",
-  special: "とくべつなカードだ！",
-};
 const RARITY_STYLE: Record<Rarity, string> = {
   common: "bg-mint text-pine",
   rare: "bg-apricot text-white",
   special: "bg-[#E3B341] text-[#4E2112]",
 };
-/** The card's frame, by rarity: green, apricot, gold. */
-const FRAME: Record<Rarity, string> = { common: "#5E9E7A", rare: "#E0915C", special: "#E3B341" };
+const REACT: Record<Rarity, Act> = { common: "pet", rare: "cheer", special: "surprise" };
+const LINE: Record<Rarity, string> = {
+  common: "にあう？",
+  rare: "わあ、すてき！",
+  special: "とくべつなプレゼントだ！",
+};
 const CONFETTI = ["#E0915C", "#F5D46B", "#BFE3CC", "#FAFAFA", "#5E9E7A", "#F2B48A"];
-const BURST_COLOR: Record<Rarity, string> = { common: "#BFE3CC", rare: "#F2B48A", special: "#F5D46B" };
 
 type Stage = "present" | "opening" | "reveal";
 
 export function GiftReveal({
-  card,
-  isNew,
+  gift,
   onOpened,
   onClose,
 }: {
-  card: ObieCard;
-  isNew: boolean;
-  /** Called once, when the card is out (to remember it was opened). */
+  gift: GiftItem | "treat";
+  /** Called once, when the gift is out (to remember it was opened). */
   onOpened: () => void;
   onClose: () => void;
 }) {
   const t = useT();
   const [stage, setStage] = useState<Stage>("present");
+  const [cue, setCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
   const button = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
+  const treat = gift === "treat";
 
   useEffect(() => setMounted(true), []);
 
@@ -84,16 +84,27 @@ export function GiftReveal({
     window.setTimeout(() => {
       setStage("reveal");
       onOpened();
-      playGiftOpen(card.rarity);
+      playGiftOpen(gift === "treat" ? "common" : gift.rarity);
+      window.setTimeout(() => setCue((c) => ({ act: gift === "treat" ? "cheer" : REACT[gift.rarity], n: c.n + 1 })), 350);
     }, 820);
+  }
+
+  function wear() {
+    if (gift !== "treat") {
+      if (gift.slot === "face") saveFace(gift.id as FaceId);
+      else saveOutfit(gift.id as OutfitId);
+    }
+    onClose();
   }
 
   if (!mounted) return null;
 
+  const name = gift === "treat" ? "" : t(gift.slot === "face" ? `wardrobe.face.${gift.id}` : `wardrobe.item.${gift.id}`);
+
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={t("gift.title")} className="gift-stage fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-pine px-6 text-center">
-      {/* Light rays behind everything, turning slowly; brighter once the card is out. */}
-      <div aria-hidden className={`gift-rays pointer-events-none absolute left-1/2 top-[42%] h-[150vmax] w-[150vmax] ${stage === "reveal" ? "gift-rays-on" : ""}`} />
+      {/* A soft pool of light behind everything, turning slowly; brighter once open. */}
+      <div aria-hidden className={`gift-rays pointer-events-none absolute left-1/2 top-[44%] h-[150vmax] w-[150vmax] ${stage === "reveal" ? "gift-rays-on" : ""}`} />
 
       {stage !== "reveal" ? (
         <>
@@ -138,20 +149,6 @@ export function GiftReveal({
         </>
       ) : (
         <>
-          {/* Sparks out from behind the card. */}
-          <span aria-hidden className="obie-burst" style={{ left: "50%", top: "34%", color: BURST_COLOR[card.rarity], ["--burst" as string]: "150px" }}>
-            {Array.from({ length: 16 }, (_, i) => (
-              <i key={i} style={{ ["--a" as string]: `${i * 22.5}deg` }} />
-            ))}
-          </span>
-          {card.rarity !== "common" && (
-            <span aria-hidden className="obie-burst" style={{ left: "50%", top: "34%", color: "#FFF6E0", ["--burst" as string]: "95px", animationDelay: "220ms" }}>
-              {Array.from({ length: 16 }, (_, i) => (
-                <i key={i} style={{ ["--a" as string]: `${i * 22.5 + 11}deg` }} />
-              ))}
-            </span>
-          )}
-
           {/* Confetti falling through the whole stage. */}
           {Array.from({ length: 28 }, (_, i) => (
             <span
@@ -171,34 +168,40 @@ export function GiftReveal({
             />
           ))}
 
-          <div className="gift-card-out relative w-64 rounded-[28px] p-2 shadow-lift" style={{ background: FRAME[card.rarity] }}>
-            <div className="rounded-[22px] bg-paper px-4 pb-5 pt-4">
-              <div className="flex items-center justify-center gap-1.5">
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${RARITY_STYLE[card.rarity]}`}>{t(`gift.rarity.${card.rarity}`)}</span>
-                {isNew && <span className="rounded-full bg-pine px-2.5 py-0.5 text-xs font-bold text-cream">NEW</span>}
+          <div className="gift-card-out relative flex flex-col items-center">
+            {!treat && (
+              <div className="flex items-center gap-1.5">
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${RARITY_STYLE[gift.rarity]}`}>{t(`gift.rarity.${gift.rarity}`)}</span>
+                <span className="rounded-full bg-cream px-2.5 py-0.5 text-xs font-bold text-pine">NEW</span>
               </div>
-              <div className="relative mx-auto mt-3 grid h-44 w-44 place-items-center overflow-hidden rounded-2xl bg-cream">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={card.img} alt="" className="h-40 w-40 object-contain" />
-                {card.rarity === "special" && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
-              </div>
-              <p className="mt-3 font-jp text-2xl font-bold text-ink">
-                <Furigana text={card.jp} />
-              </p>
-              <p className="text-sm text-muted">{card.en}</p>
-            </div>
+            )}
+            {/* Obie, already wearing it (the same preview attributes as the wardrobe tiles). */}
+            <span
+              className="mt-3 block"
+              data-outfit-preview={!treat && gift.slot === "outfit" ? gift.id : undefined}
+              data-face-preview={!treat && gift.slot === "face" ? gift.id : undefined}
+            >
+              <LivingObie className="h-60 w-60" interactive={false} cue={cue} />
+            </span>
+            {treat && (
+              <span aria-hidden className="-mt-6 text-5xl">
+                🦴
+              </span>
+            )}
+            <p className="mt-2 font-jp text-3xl font-bold text-cream">{treat ? <Furigana text="おやつ！" /> : name}</p>
+            <p className="gift-title-in mt-1 font-jp text-base text-cream/85">
+              <Furigana text={gift === "treat" ? "ありがとう！おいしい！" : LINE[gift.rarity]} />
+            </p>
           </div>
 
-          <p className="gift-title-in relative mt-5 font-jp text-lg font-bold text-cream">
-            <Furigana text={AFTER[card.rarity]} />
-          </p>
-
-          <button ref={button} type="button" onClick={onClose} className="press-in relative mt-3 rounded-full bg-cream px-10 py-3 text-base font-bold text-pine shadow-lift">
-            {t("gift.done")}
+          <button ref={button} type="button" onClick={wear} className="press-in relative mt-6 rounded-full bg-cream px-10 py-3 text-base font-bold text-pine shadow-lift">
+            {treat ? t("gift.done") : t("gift.wear")}
           </button>
-          <Link href="/stamps#zukan" onClick={onClose} className="relative mt-3 text-sm font-semibold text-cream/80 underline-offset-4 hover:underline">
-            {t("gift.toZukan")}
-          </Link>
+          {!treat && (
+            <button type="button" onClick={onClose} className="relative mt-3 text-sm font-semibold text-cream/80 underline-offset-4 hover:underline">
+              {t("gift.later")}
+            </button>
+          )}
         </>
       )}
     </div>,

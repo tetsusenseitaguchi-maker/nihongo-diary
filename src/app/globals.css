@@ -1620,6 +1620,15 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 [data-outfit="cap"] .outfit-cap { display: inline; }
 [data-outfit="strawhat"] .outfit-strawhat { display: inline; }
 [data-outfit="crown"] .outfit-crown { display: inline; }
+[data-outfit="ribbon"] .outfit-ribbon { display: inline; }
+[data-outfit="beanie"] .outfit-beanie { display: inline; }
+[data-outfit="bell"] .outfit-bell { display: inline; }
+[data-outfit="partyhat"] .outfit-partyhat { display: inline; }
+[data-outfit="necktie"] .outfit-necktie { display: inline; }
+[data-outfit="sunflower"] .outfit-sunflower { display: inline; }
+[data-outfit="headphones"] .outfit-headphones { display: inline; }
+[data-outfit="chefhat"] .outfit-chefhat { display: inline; }
+[data-outfit="bunny"] .outfit-bunny { display: inline; }
 [data-outfit-preview] .outfit { display: none !important; }
 [data-outfit-preview="season"] .outfit-season { display: inline !important; }
 [data-outfit-preview="bandana"] .outfit-bandana { display: inline !important; }
@@ -1631,6 +1640,30 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 [data-outfit-preview="cap"] .outfit-cap { display: inline !important; }
 [data-outfit-preview="strawhat"] .outfit-strawhat { display: inline !important; }
 [data-outfit-preview="crown"] .outfit-crown { display: inline !important; }
+[data-outfit-preview="ribbon"] .outfit-ribbon { display: inline !important; }
+[data-outfit-preview="beanie"] .outfit-beanie { display: inline !important; }
+[data-outfit-preview="bell"] .outfit-bell { display: inline !important; }
+[data-outfit-preview="partyhat"] .outfit-partyhat { display: inline !important; }
+[data-outfit-preview="necktie"] .outfit-necktie { display: inline !important; }
+[data-outfit-preview="sunflower"] .outfit-sunflower { display: inline !important; }
+[data-outfit-preview="headphones"] .outfit-headphones { display: inline !important; }
+[data-outfit-preview="chefhat"] .outfit-chefhat { display: inline !important; }
+[data-outfit-preview="bunny"] .outfit-bunny { display: inline !important; }
+
+/* ── Obie's face things (glasses from the gift box) ─────────────────────────
+   A second slot, worn with any outfit: data-face on html / the (app) wrapper
+   (from the cookie), or data-face-preview on a wardrobe tile. */
+.face { display: none; }
+[data-face="roundglasses"] .face-roundglasses { display: inline; }
+[data-face="sunglasses"] .face-sunglasses { display: inline; }
+[data-face="heartglasses"] .face-heartglasses { display: inline; }
+[data-face="starglasses"] .face-starglasses { display: inline; }
+[data-face-preview] .face { display: none !important; }
+[data-face-preview="roundglasses"] .face-roundglasses { display: inline !important; }
+[data-face-preview="sunglasses"] .face-sunglasses { display: inline !important; }
+[data-face-preview="heartglasses"] .face-heartglasses { display: inline !important; }
+[data-face-preview="starglasses"] .face-starglasses { display: inline !important; }
+
 
 /* "Correcting…" dots while the correction is on its way. */
 .wait-dots::after { content: ""; animation: wait-dots 1.2s steps(4) infinite; }
