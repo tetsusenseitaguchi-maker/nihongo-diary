@@ -270,40 +270,44 @@ function Beard({ a, col }: { a: AvatarConfig; col: string }) {
 
 /* ───────────────────────── body ───────────────────────── */
 
+/**
+ * One continuous arm: every outline is drawn first and every fill on top, so
+ * the elbow has no seam. The forearm lives in two groups with the same class
+ * (outline, then fill) so they rotate together.
+ */
 function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string }) {
   const top = TOP_COLORS[a.topColor];
   const dark = shade(top, -30);
   const d = side === "l" ? -1 : 1;
-  // shoulder (tucked inside the body, which is drawn over it) → elbow → wrist
-  const sx = 60 + 16 * d, sy = 92;
-  const ex = 60 + 23 * d, ey = 102.5;
-  const hx = 60 + 26 * d, hy = 112;
+  // shoulder (hidden under the sleeve cap) → elbow → wrist
+  const sx = 60 + 16 * d, sy = 93;
+  const ex = 60 + 22.5 * d, ey = 103.5;
+  const hx = 60 + 25.5 * d, hy = 113;
   const tee = a.top === "tee";
-  // where the short sleeve ends, part-way down the upper arm
-  const cx = sx + (ex - sx) * 0.62, cy = sy + (ey - sy) * 0.62;
+  const upperFill = tee ? skin : top;
+  const foreFill = tee ? skin : top;
+  const O = 10.6; // outline width
+  const W = 7; // fill width
+  const fore = `M${ex} ${ey} L${hx} ${hy}`;
+  const upper = `M${sx} ${sy} L${ex} ${ey}`;
   return (
     <g className={`av-arm-${side}`} style={pv(sx, sy)}>
+      <path d={upper} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
-        <path d={`M${ex} ${ey} L${hx} ${hy}`} stroke={LINE} strokeWidth={10.4} strokeLinecap="round" />
-        <path d={`M${ex} ${ey} L${hx} ${hy}`} stroke={tee ? skin : top} strokeWidth={6.8} strokeLinecap="round" />
-        {!tee && (
-          // a cuff at the wrist
-          <path d={`M${hx - 2.9} ${hy - 1.6 * d * 0 - 0.6} L${hx + 2.9} ${hy - 0.6}`} transform={`rotate(${-14 * d} ${hx} ${hy})`} stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.7} />
-        )}
-        <circle cx={hx + 0.4 * d} cy={hy + 3} r={4.5} fill={skin} stroke={LINE} strokeWidth={2} />
+        <path d={fore} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
       </g>
-      {/* upper arm / sleeve */}
-      <path d={`M${sx} ${sy} L${ex} ${ey}`} stroke={LINE} strokeWidth={11.2} strokeLinecap="round" />
-      <path d={`M${sx} ${sy} L${ex} ${ey}`} stroke={tee ? skin : top} strokeWidth={7.6} strokeLinecap="round" />
-      {tee ? (
-        <>
-          <path d={`M${sx} ${sy} L${cx} ${cy}`} stroke={LINE} strokeWidth={12.4} strokeLinecap="round" />
-          <path d={`M${sx} ${sy} L${cx} ${cy}`} stroke={top} strokeWidth={8.8} strokeLinecap="round" />
-        </>
-      ) : (
-        // a soft crease at the inside of the elbow
-        <path d={`M${ex - 2.4 * d} ${ey - 1} q${1.6 * d} 1.4 ${3.4 * d} 0.6`} fill="none" stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.7} />
-      )}
+      <path d={upper} stroke={upperFill} strokeWidth={W} strokeLinecap="round" />
+      <g className={`av-fore-${side}`} style={pv(ex, ey)}>
+        <path d={fore} stroke={foreFill} strokeWidth={W} strokeLinecap="round" />
+        {!tee && (
+          <>
+            {/* a soft crease inside the elbow, and the cuff */}
+            <path d={`M${ex - 1.8 * d} ${ey + 0.6} q${1.4 * d} 1.6 ${3.2 * d} 1.2`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
+            <path d={`M${hx - 3.3} ${hy - 1.6} L${hx + 3.3} ${hy - 1.6}`} transform={`rotate(${-16 * d} ${hx} ${hy - 1.6})`} stroke={dark} strokeWidth={1.4} strokeLinecap="round" opacity={0.75} />
+          </>
+        )}
+        <circle cx={hx + 0.3 * d} cy={hy + 2.8} r={4.4} fill={skin} stroke={LINE} strokeWidth={2} />
+      </g>
     </g>
   );
 }
@@ -315,8 +319,7 @@ function Torso({ a }: { a: AvatarConfig }) {
   const dark = shade(col, -30);
   const light = shade(col, 22);
   const body =
-    "M47 88.5 Q53 85.5 60 85.5 Q67 85.5 73 88.5 Q78.5 91 79.6 99 L81.4 118.6 Q81.6 122.4 77.6 122.8 Q60 124.4 42.4 122.8 Q38.4 122.4 38.6 118.6 L40.4 99 Q41.5 91 47 88.5 Z";
-  const hem = "M39 117.6 Q60 120.6 81 117.6";
+    "M47 87.4 Q53 84.4 60 84.4 Q67 84.4 73 87.4 Q78.5 90 79.6 98 L81.8 118.6 Q82 122.4 78 122.8 Q60 124.4 42 122.8 Q38 122.4 38.2 118.6 L40.4 98 Q41.5 90 47 87.4 Z";
   return (
     <g>
       {a.top === "hoodie" && <path d="M42.5 93 Q44 78.5 60 79 Q76 78.5 77.5 93 Q60 99 42.5 93 Z" fill={dark} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />}
@@ -325,15 +328,32 @@ function Torso({ a }: { a: AvatarConfig }) {
       <path d="M71 89 Q79 92 80 100 L81.2 119 Q78 122.4 73 122.8 Q76.5 104 71 89 Z" fill={dark} opacity={0.32} />
       <path d="M47.5 90.5 Q44 94 43.5 101" fill="none" stroke={light} strokeWidth={2.2} strokeLinecap="round" opacity={0.7} />
       <path d="M51 88 Q60 95.5 69 88 Q60 91.5 51 88 Z" fill={dark} opacity={0.4} />
-      {/* armholes */}
-      <path d="M44.5 92.5 Q43 98 44.5 104 M75.5 92.5 Q77 98 75.5 104" fill="none" stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.65} />
+      {/* Sleeve caps: the top of each sleeve belongs to the same garment as
+          the body (no outline between them); the arm comes out underneath. */}
+      {[-1, 1].map((d) => {
+        const x = (v: number) => 60 + v * d;
+        return (
+          <g key={d}>
+            <path
+              d={`M${x(10)} 85.6 Q${x(19.5)} 87.2 ${x(22.6)} 94.6 Q${x(24)} 99.6 ${x(21.6)} 101.4 Q${x(19)} 102.6 ${x(16.6)} 101.2 Q${x(16.4)} 93 ${x(10)} 85.6 Z`}
+              fill={d > 0 ? shade(col, -10) : col}
+            />
+            <path d={`M${x(11)} 85.9 Q${x(19.5)} 87.2 ${x(22.6)} 94.6 Q${x(24)} 99.6 ${x(21.6)} 101.4`} fill="none" stroke={LINE} strokeWidth={2} strokeLinecap="round" />
+            {a.top === "tee" ? (
+              <path d={`M${x(21.6)} 101.4 Q${x(19)} 102.6 ${x(16.4)} 101.2`} fill="none" stroke={LINE} strokeWidth={1.8} strokeLinecap="round" />
+            ) : (
+              <path d={`M${x(21)} 100.6 Q${x(19)} 101.6 ${x(17)} 100.6`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
+            )}
+            <path d={`M${x(15.6)} 90 Q${x(17.4)} 95 ${x(17.2)} 100`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.5} />
+          </g>
+        );
+      })}
       {/* a couple of folds at the waist */}
       <path d="M47 113 q3.5 1.8 7 0.6 M68 114.2 q3 -0.6 5.5 -2.6" fill="none" stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.55} />
 
       {a.top === "tee" && (
         <g>
-          <path d="M51.5 86.8 Q60 93.5 68.5 86.8" fill="none" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" />
-          <path d={hem} fill="none" stroke={dark} strokeWidth={1.1} opacity={0.5} />
+          <path d="M51.5 85.8 Q60 92.5 68.5 85.8" fill="none" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" />
         </g>
       )}
       {a.top === "hoodie" && (
@@ -467,8 +487,8 @@ export function AvatarFigure({
         <g className="av-upper" style={pv(60, 121)}>
           <HairBack a={a} col={hair} />
           {/* neck */}
-          <path d="M53.5 72 H66.5 V90 Q60 93 53.5 90 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-          <path d="M53.5 76 Q60 82 66.5 76 V73 H53.5 Z" fill={skinShadow} opacity={0.55} />
+          <path d="M52.8 72 H67.2 V89 Q60 92 52.8 89 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d="M52.8 76 Q60 82 67.2 76 V73 H52.8 Z" fill={skinShadow} opacity={0.55} />
           <Arm side="l" a={a} skin={skin} />
           <Arm side="r" a={a} skin={skin} />
           <Torso a={a} />
