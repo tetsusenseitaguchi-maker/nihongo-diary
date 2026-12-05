@@ -477,16 +477,6 @@ export function AvatarFigure({
       <g transform={`translate(0 ${ty})`}>
         <g className="av-upper" style={pv(60, 121)}>
           <HairBack a={a} col={hair} />
-          {a.top === "hoodie" && (
-            // the hood, lying on the shoulders behind the neck
-            <path
-              d="M47 88 Q46.4 81.4 52.4 79.6 Q60 77.8 67.6 79.6 Q73.6 81.4 73 88 Z"
-              fill={shade(TOP_COLORS[a.topColor], -24)}
-              stroke={LINE}
-              strokeWidth={2}
-              strokeLinejoin="round"
-            />
-          )}
           {/* neck */}
           <path d="M52.8 72 H67.2 V89 Q60 92 52.8 89 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
           <path d="M52.8 76 Q60 82 67.2 76 V73 H52.8 Z" fill={skinShadow} opacity={0.55} />
