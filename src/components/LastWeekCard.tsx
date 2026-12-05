@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/contexts/locale";
-import { ObieFront } from "@/components/ObieFront";
 
 /**
  * "Last week", on the first two days of a week: how many days the learner
@@ -58,7 +57,6 @@ export function LastWeekCard({
   return (
     <section aria-label={t("dashboard.lastWeek.title")} className="quiz-card-in rounded-[var(--radius-card)] border border-line bg-paper p-5">
       <div className="flex items-start gap-3">
-        <ObieFront className="obie-act-cheer h-12 w-11 shrink-0" />
         <div className="min-w-0 flex-1">
           <h2 className="font-serif text-lg font-bold text-pine">{t("dashboard.lastWeek.title")}</h2>
           <p className="text-sm text-ink/75">{t("dashboard.lastWeek.lead", { n: days })}</p>

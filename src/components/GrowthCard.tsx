@@ -1,4 +1,3 @@
-import { ObieFront } from "@/components/ObieFront";
 import type { GrowthSummary, GrowthWeek } from "@/lib/growth";
 
 type T = (key: string, vars?: Record<string, string | number>) => string;
@@ -52,7 +51,6 @@ export function GrowthCard({ summary, t, locale }: { summary: GrowthSummary; t: 
   return (
     <section aria-label={t("growth.title")} className="rounded-[var(--radius-card)] border border-line bg-paper p-5">
       <div className="flex items-start gap-3">
-        <ObieFront crop="face" className="h-11 w-11 shrink-0" />
         <div className="min-w-0">
           <h2 className="font-serif text-lg font-bold text-pine">
             {t("growth.title")} <span className="text-xs font-normal text-muted">{t("growth.subtitle")}</span>

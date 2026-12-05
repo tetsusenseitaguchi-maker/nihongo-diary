@@ -299,9 +299,6 @@ export default async function FeedPage({
           {/* Same rule on the other tab: he shows when this list has something
               in it. Applying it per tab rather than only to Following keeps him
               from blinking out on a tab switch. */}
-          {discoveryItems.length > 0 && (
-            <ObieFront className="obie-act-wag h-14 w-14 shrink-0" />
-          )}
         </div>
 
         {tabs}
@@ -553,9 +550,6 @@ export default async function FeedPage({
             the header comments on this page and on the history tabs already
             guard against. Being short by construction means it holds whether he
             is there or not. */}
-        {initialItems.length > 0 && (
-          <ObieFront className="obie-act-wag h-14 w-14 shrink-0" />
-        )}
       </div>
 
       {tabs}

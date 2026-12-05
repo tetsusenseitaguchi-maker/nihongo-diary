@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Furigana } from "@/components/Furigana";
-import { LivingObie, type Act } from "@/components/LivingObie";
+import { LivingObie } from "@/components/LivingObie";
 import { ObieGiftBox } from "@/components/ObieGiftBox";
 import { useT } from "@/contexts/locale";
 import type { ObieCard, Rarity } from "@/lib/obie-cards";
@@ -25,7 +25,6 @@ import { playGiftOpen } from "@/lib/sfx";
  * Under reduced motion the beats still happen, without the movement.
  */
 
-const REACT: Record<Rarity, Act> = { common: "pet", rare: "cheer", special: "surprise" };
 const AFTER: Record<Rarity, string> = {
   common: "はい、どうぞ！",
   rare: "わあ、レアだ！",
@@ -36,6 +35,9 @@ const RARITY_STYLE: Record<Rarity, string> = {
   rare: "bg-apricot text-white",
   special: "bg-[#E3B341] text-[#4E2112]",
 };
+/** The card's frame, by rarity: green, apricot, gold. */
+const FRAME: Record<Rarity, string> = { common: "#5E9E7A", rare: "#E0915C", special: "#E3B341" };
+const CONFETTI = ["#E0915C", "#F5D46B", "#BFE3CC", "#FAFAFA", "#5E9E7A", "#F2B48A"];
 const BURST_COLOR: Record<Rarity, string> = { common: "#BFE3CC", rare: "#F2B48A", special: "#F5D46B" };
 
 type Stage = "present" | "opening" | "reveal";
@@ -54,7 +56,6 @@ export function GiftReveal({
 }) {
   const t = useT();
   const [stage, setStage] = useState<Stage>("present");
-  const [cue, setCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
   const button = useRef<HTMLButtonElement>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -84,7 +85,6 @@ export function GiftReveal({
       setStage("reveal");
       onOpened();
       playGiftOpen(card.rarity);
-      window.setTimeout(() => setCue((c) => ({ act: REACT[card.rarity], n: c.n + 1 })), 250);
     }, 820);
   }
 
@@ -97,6 +97,22 @@ export function GiftReveal({
 
       {stage !== "reveal" ? (
         <>
+          {/* A few small lights twinkling around him while he waits. */}
+          {[
+            [18, 30, 0],
+            [80, 26, 600],
+            [12, 62, 1100],
+            [86, 58, 300],
+            [28, 78, 900],
+            [72, 80, 1400],
+          ].map(([x, y, d]) => (
+            <span
+              key={`${x}-${y}`}
+              aria-hidden
+              className="gift-twinkle pointer-events-none absolute"
+              style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}ms` }}
+            />
+          ))}
           <p className="gift-title-in relative font-jp text-2xl font-bold text-cream">
             <Furigana text="オビからプレゼント！" />
           </p>
@@ -136,28 +152,46 @@ export function GiftReveal({
             </span>
           )}
 
-          <div className="gift-card-out relative w-60 rounded-3xl border-4 border-cream bg-paper p-4 shadow-lift">
-            <div className="flex items-center justify-center gap-1.5">
-              <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${RARITY_STYLE[card.rarity]}`}>{t(`gift.rarity.${card.rarity}`)}</span>
-              {isNew && <span className="rounded-full bg-pine px-2.5 py-0.5 text-xs font-bold text-cream">NEW</span>}
+          {/* Confetti falling through the whole stage. */}
+          {Array.from({ length: 28 }, (_, i) => (
+            <span
+              key={`c${i}`}
+              aria-hidden
+              className="gift-confetti pointer-events-none absolute top-0"
+              style={{
+                left: `${(i * 37) % 100}%`,
+                background: CONFETTI[i % CONFETTI.length],
+                animationDelay: `${(i % 7) * 120}ms`,
+                animationDuration: `${2200 + ((i * 53) % 900)}ms`,
+                ["--drift" as string]: `${((i * 29) % 60) - 30}px`,
+                ["--spin" as string]: `${((i * 71) % 540) + 180}deg`,
+                width: i % 3 === 0 ? 6 : 8,
+                height: i % 3 === 0 ? 12 : 6,
+              }}
+            />
+          ))}
+
+          <div className="gift-card-out relative w-64 rounded-[28px] p-2 shadow-lift" style={{ background: FRAME[card.rarity] }}>
+            <div className="rounded-[22px] bg-paper px-4 pb-5 pt-4">
+              <div className="flex items-center justify-center gap-1.5">
+                <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${RARITY_STYLE[card.rarity]}`}>{t(`gift.rarity.${card.rarity}`)}</span>
+                {isNew && <span className="rounded-full bg-pine px-2.5 py-0.5 text-xs font-bold text-cream">NEW</span>}
+              </div>
+              <div className="relative mx-auto mt-3 grid h-44 w-44 place-items-center overflow-hidden rounded-2xl bg-cream">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={card.img} alt="" className="h-40 w-40 object-contain" />
+                {card.rarity === "special" && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
+              </div>
+              <p className="mt-3 font-jp text-2xl font-bold text-ink">
+                <Furigana text={card.jp} />
+              </p>
+              <p className="text-sm text-muted">{card.en}</p>
             </div>
-            <div className="relative mx-auto mt-2 h-40 w-40 overflow-hidden">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={card.img} alt="" className="h-full w-full object-contain" />
-              {card.rarity === "special" && <span aria-hidden className="card-shine pointer-events-none absolute inset-0" />}
-            </div>
-            <p className="mt-1 font-jp text-2xl font-bold text-ink">
-              <Furigana text={card.jp} />
-            </p>
-            <p className="text-sm text-muted">{card.en}</p>
           </div>
 
-          <div className="relative mt-3 flex items-end justify-center gap-2">
-            <LivingObie className="h-24 w-24" interactive={false} cue={cue} />
-            <p className="gift-title-in mb-6 rounded-2xl rounded-bl-sm bg-cream px-3 py-2 font-jp text-sm font-bold text-pine">
-              <Furigana text={AFTER[card.rarity]} />
-            </p>
-          </div>
+          <p className="gift-title-in relative mt-5 font-jp text-lg font-bold text-cream">
+            <Furigana text={AFTER[card.rarity]} />
+          </p>
 
           <button ref={button} type="button" onClick={onClose} className="press-in relative mt-3 rounded-full bg-cream px-10 py-3 text-base font-bold text-pine shadow-lift">
             {t("gift.done")}

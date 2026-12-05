@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ObieFront } from "@/components/ObieFront";
 import { Furigana } from "@/components/Furigana";
 
 /**
@@ -24,7 +23,6 @@ export function OnThisDayCard({
   return (
     <section aria-label={label} className="quiz-card-in rounded-[var(--radius-card)] border border-line bg-paper p-5">
       <div className="flex items-start gap-3">
-        <ObieFront crop="face" className="obie-act-tilt h-11 w-11 shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold text-apricot">{label}</p>
           <Link href={`/diary/${id}`} className="mt-1 block font-jp text-base font-semibold text-ink hover:text-pine">
