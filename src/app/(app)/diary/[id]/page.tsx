@@ -29,6 +29,8 @@ import type { Correction, MistakeItem, VocabItem, JlptWord, AlternativeWord, Pra
 import { buildMiniLessonFromAI } from "@/lib/lessons";
 import { getTimezoneFromCookie } from "@/lib/tz-server";
 import { todayInTZ } from "@/lib/date-tz";
+import { LivingAvatar } from "@/components/LivingAvatar";
+import { parseAvatar } from "@/lib/avatar";
 import { SavedArrival } from "@/components/SavedArrival";
 import { currentStreak } from "@/lib/streak";
 
@@ -249,6 +251,7 @@ export default async function DiaryDetailPage({
   const authorName =
     authorProfile?.display_name || authorProfile?.username || "Learner";
   const authorInitials = authorName.slice(0, 2).toUpperCase();
+  const authorAvatar = parseAvatar(authorProfile?.avatar);
 
   // Just saved here ("just save" / "ask the community"): the streak for the
   // badge, by the shared currentStreak — read-only, the same function and
@@ -287,7 +290,10 @@ export default async function DiaryDetailPage({
       {/* Author attribution for non-owner view */}
       {!isOwner && authorProfile && (
         <div className="flex items-center gap-3 rounded-2xl bg-mint/40 px-4 py-3">
-          {authorProfile.avatar_url ? (
+          {authorAvatar ? (
+            // The writer, standing and alive — tap them to say hi.
+            <LivingAvatar avatar={authorAvatar} className="-my-2 h-[4.6rem] w-[3.3rem] shrink-0" idle label={authorName} />
+          ) : authorProfile.avatar_url ? (
             <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={authorProfile.avatar_url} alt={authorName} className="h-full w-full object-cover" />
