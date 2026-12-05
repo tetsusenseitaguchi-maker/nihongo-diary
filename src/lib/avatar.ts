@@ -26,7 +26,7 @@ export const BROWS = ["soft", "straight", "thick", "raised"] as const;
 export const MOUTHS = ["smile", "grin", "small", "cat"] as const;
 export const BEARDS = ["none", "stubble", "mustache", "goatee", "full"] as const;
 export const EXTRAS = ["none", "freckles", "mole"] as const;
-export const TOPS = ["tee", "hoodie", "shirt", "sweater", "jacket"] as const;
+export const TOPS = ["tee", "polo", "shirt", "hoodie", "sweater", "cardigan", "jacket"] as const;
 export const BOTTOMS = ["pants", "shorts", "skirt"] as const;
 export const HEIGHTS = ["short", "mid", "tall"] as const;
 

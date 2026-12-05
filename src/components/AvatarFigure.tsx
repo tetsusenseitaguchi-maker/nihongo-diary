@@ -284,7 +284,8 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
   const sx = 60 + 14.6 * d, sy = 91;
   const ex = 60 + 17.6 * d, ey = 103.6;
   const hx = 60 + 19.4 * d, hy = 113.4;
-  const tee = a.top === "tee";
+  // short sleeves
+  const tee = a.top === "tee" || a.top === "polo";
   const fill = tee ? skin : top;
   const O = 10.4;
   const W = 7;
@@ -354,6 +355,28 @@ function Torso({ a }: { a: AvatarConfig }) {
           <path d="M50.6 118.6 L52.6 108.8 H67.4 L69.4 118.6" fill="none" stroke={dark} strokeWidth={1.4} strokeLinejoin="round" />
           {/* ribbed hem */}
           <path d="M43.6 119.2 Q60 121.2 76.4 119.2" fill="none" stroke={dark} strokeWidth={2} opacity={0.5} />
+        </g>
+      )}
+      {a.top === "polo" && (
+        <g>
+          {/* placket with two buttons, and a soft collar folded down */}
+          <path d="M58.4 86 V97.4 H61.6 V86" fill={shade(col, -8)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <circle cx={60} cy={90.6} r={0.9} fill="#FBF6EC" />
+          <circle cx={60} cy={94.6} r={0.9} fill="#FBF6EC" />
+          <path d="M53 84.2 L49.6 90.6 Q53.6 91.4 58.6 89.6 L58.8 86.2 Q55.4 86 53 84.2 Z M67 84.2 L70.4 90.6 Q66.4 91.4 61.4 89.6 L61.2 86.2 Q64.6 86 67 84.2 Z" fill={shade(col, 14)} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
+          <path d="M43.8 118.6 Q60 120.4 76.2 118.6" fill="none" stroke={dark} strokeWidth={1.1} opacity={0.5} />
+        </g>
+      )}
+      {a.top === "cardigan" && (
+        <g>
+          {/* open V over a white tee, buttons down the front edge, two pockets */}
+          <path d="M53.6 85.2 Q56.6 95 59.4 104.6 L60.6 104.6 Q63.4 95 66.4 85.2 Q60 89.4 53.6 85.2 Z" fill="#FBF6EC" stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d="M53.4 85.2 Q56.6 95 59.4 104.6 V123.2 M66.6 85.2 Q63.4 95 60.6 104.6 V123.2" fill="none" stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d="M53.4 85.2 Q56.6 95 59.4 104.6 V123.2" fill="none" stroke={dark} strokeWidth={2.6} opacity={0.35} transform="translate(-1.4 0)" />
+          <circle cx={57.8} cy={108.6} r={1} fill={shade(col, 40)} stroke={LINE} strokeWidth={0.6} />
+          <circle cx={57.8} cy={114.6} r={1} fill={shade(col, 40)} stroke={LINE} strokeWidth={0.6} />
+          <path d="M46.4 109.6 h6.2 v5.6 h-6.2 Z M67.4 109.6 h6.2 v5.6 h-6.2 Z" fill="none" stroke={dark} strokeWidth={1.1} opacity={0.75} />
+          <path d="M43.8 118.8 Q60 120.6 76.2 118.8" fill="none" stroke={dark} strokeWidth={2.4} opacity={0.5} />
         </g>
       )}
       {a.top === "shirt" && (
