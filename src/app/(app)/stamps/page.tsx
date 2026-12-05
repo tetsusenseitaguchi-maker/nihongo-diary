@@ -4,7 +4,6 @@ import { createClient } from "@/lib/supabase/server";
 import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
 import { Wardrobe } from "@/components/Wardrobe";
-import { ObieZukan } from "@/components/ObieZukan";
 import { giftsFor, isAfterGiftStart } from "@/lib/gifts";
 import { DESTINATIONS } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
@@ -38,10 +37,10 @@ export default async function StampsPage() {
     .order("created_at", { ascending: true });
   const dates = (data ?? []).map((r) => r.diary_date as string);
   const total = dates.length;
-  // Obie's gift box: cards came with diaries written before the switch to
-  // wearable items (they stay in the 図鑑); items, with diaries since.
+  // Obie's gift box: wearable items, one per diary since the switch
+  // (lib/gifts.ts). The オビ図鑑 of cards was retired 2026-12-05 — too much
+  // on one page.
   const rows = (data ?? []) as { id: string; created_at: string | null }[];
-  const cardDiaryIds = rows.filter((r) => !isAfterGiftStart(r.created_at)).map((r) => r.id);
   const { items: giftItems, treats } = giftsFor(rows.filter((r) => isAfterGiftStart(r.created_at)).length);
 
   const t = await getServerT();
@@ -126,8 +125,6 @@ export default async function StampsPage() {
           gift box (lib/gifts.ts). */}
       <Wardrobe total={total} gifts={giftItems.map((g) => g.id)} treats={treats} />
 
-      {/* Cards the gift box gave before it switched to wearable things. */}
-      {cardDiaryIds.length > 0 && <ObieZukan diaryIds={cardDiaryIds} t={t} />}
     </div>
   );
 }
