@@ -8,6 +8,11 @@ import { useT } from "@/contexts/locale";
 import { createClient } from "@/lib/supabase/client";
 import {
   BEARDS,
+  BOTTOM_COLORS,
+  BOTTOMS,
+  EXTRAS,
+  EYE_COLORS,
+  HEIGHTS,
   BROWS,
   DEFAULT_AVATAR,
   EYES,
@@ -37,6 +42,11 @@ function randomAvatar(): AvatarConfig {
     beard: Math.random() < 0.6 ? "none" : pick(BEARDS),
     top: pick(TOPS),
     topColor: Math.floor(Math.random() * TOP_COLORS.length),
+    eyeColor: Math.floor(Math.random() * EYE_COLORS.length),
+    extra: Math.random() < 0.7 ? "none" : pick(EXTRAS),
+    bottom: pick(BOTTOMS),
+    bottomColor: Math.floor(Math.random() * BOTTOM_COLORS.length),
+    height: pick(HEIGHTS),
   };
 }
 
@@ -66,7 +76,7 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
   }
 
   /** A row of tiles, each a small avatar wearing that option. */
-  function Options<K extends keyof AvatarConfig>({ k, values, crop = "face" }: { k: K; values: readonly AvatarConfig[K][]; crop?: "face" | "bust" }) {
+  function Options<K extends keyof AvatarConfig>({ k, values, crop = "face" }: { k: K; values: readonly AvatarConfig[K][]; crop?: "face" | "full" }) {
     return (
       <div className="grid grid-cols-4 gap-2 sm:grid-cols-5">
         {values.map((v) => {
@@ -173,7 +183,7 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
         {tab === "beard" && <Options k="beard" values={BEARDS} />}
         {tab === "top" && (
           <>
-            <Options k="top" values={TOPS} crop="bust" />
+            <Options k="top" values={TOPS} crop="full" />
             <Label k="avatar.topColor" />
             <Swatches k="topColor" colors={TOP_COLORS} />
           </>

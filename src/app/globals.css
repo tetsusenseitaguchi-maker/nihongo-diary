@@ -2032,3 +2032,104 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @media (prefers-reduced-motion: reduce) {
   .gift-twinkle, .gift-confetti { animation: none; opacity: 0; }
 }
+
+/* ─────────────────────────────────────────────────────────────
+   A living avatar (LivingAvatar.tsx, AvatarFigure.tsx) — the learner's
+   own figure, with the same kind of life as Obie: it looks at you, blinks
+   unevenly, breathes, and does small things when tapped or left alone.
+   ───────────────────────────────────────────────────────────── */
+.av-live .av-gaze {
+  transform: translate(calc(var(--gx, 0) * 2.4px), calc(var(--gy, 0) * 1.5px));
+  transition: transform 420ms var(--motion-out);
+}
+.av-live .av-look {
+  transform: translate(calc(var(--gx, 0) * 1.6px), calc(var(--gy, 0) * 1.4px));
+  transition: transform 320ms var(--motion-out);
+}
+.av-live .av-head {
+  rotate: calc(var(--gx, 0) * 4deg);
+  transition: rotate 600ms var(--motion-out) 60ms;
+}
+.av-live .av-eye { animation: obie-blink-natural 6.4s 0.8s infinite; }
+.av-live .av-upper { animation: av-breathe 3.6s ease-in-out infinite; }
+@keyframes av-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.014); } }
+
+/* wave — the right arm comes up and waves; a smile with it. */
+.av-act-wave .av-arm-r { animation: av-wave 1.9s var(--motion-out) both; }
+.av-act-wave .av-mouth { animation: obie-hide-while 1.9s step-end both; }
+.av-act-wave .av-mouth-happy { animation: obie-show-while 1.9s step-end both; }
+@keyframes av-wave {
+  0% { transform: rotate(0); }
+  18% { transform: rotate(-142deg); }
+  30% { transform: rotate(-122deg); }
+  42% { transform: rotate(-146deg); }
+  54% { transform: rotate(-122deg); }
+  66% { transform: rotate(-146deg); }
+  80% { transform: rotate(-136deg); }
+  100% { transform: rotate(0); }
+}
+
+/* smile — eyes close happily, a big smile, a little nod. */
+.av-act-smile .av-eye-open { animation: obie-hide-while 1.7s step-end both; }
+.av-act-smile .av-eye-smile { animation: obie-show-while 1.7s step-end both; }
+.av-act-smile .av-mouth { animation: obie-hide-while 1.7s step-end both; }
+.av-act-smile .av-mouth-happy { animation: obie-show-while 1.7s step-end both; }
+.av-act-smile .av-head { animation: av-nod 1.7s ease-in-out both; }
+@keyframes av-nod { 0%, 100% { transform: rotate(0) translateY(0); } 30% { transform: rotate(-3deg) translateY(1px); } 60% { transform: rotate(2deg) translateY(0); } }
+
+/* tilt — "hm?" */
+.av-act-tilt .av-head { animation: av-tilt 1.8s var(--motion-spring) both; }
+.av-act-tilt .av-mouth { animation: obie-hide-while 1.8s step-end both; }
+.av-act-tilt .av-mouth-o { animation: obie-show-while 1.8s step-end both; }
+@keyframes av-tilt { 0%, 100% { transform: rotate(0); } 25%, 75% { transform: rotate(10deg); } }
+
+/* hop — both arms up, a jump with a squash before and after. */
+.av-act-hop svg { animation: av-hop 1.1s both; transform-origin: 50% 98%; }
+.av-act-hop .av-arm-l { animation: av-arm-up-l 1.1s var(--motion-out) both; }
+.av-act-hop .av-arm-r { animation: av-arm-up-r 1.1s var(--motion-out) both; }
+.av-act-hop .av-eye-open, .av-act-hop .av-mouth { animation: obie-hide-while 1.1s step-end both; }
+.av-act-hop .av-eye-smile, .av-act-hop .av-mouth-happy { animation: obie-show-while 1.1s step-end both; }
+@keyframes av-hop {
+  0% { transform: none; }
+  14% { transform: scale(1.04, 0.95); animation-timing-function: cubic-bezier(.2,.7,.3,1); }
+  40% { transform: translateY(-14%) scale(0.97, 1.04); animation-timing-function: cubic-bezier(.6,0,.8,.4); }
+  64% { transform: scale(1.05, 0.94); }
+  80% { transform: scale(0.99, 1.01); }
+  100% { transform: none; }
+}
+@keyframes av-arm-up-l { 0%, 100% { transform: rotate(0); } 25%, 70% { transform: rotate(150deg); } }
+@keyframes av-arm-up-r { 0%, 100% { transform: rotate(0); } 25%, 70% { transform: rotate(-150deg); } }
+
+/* surprise — wide eyes, an "o", a little jump. */
+.av-act-surprise svg { animation: av-jolt 900ms both; transform-origin: 50% 98%; }
+.av-act-surprise .av-eye-open, .av-act-surprise .av-mouth { animation: obie-hide-while 1.4s step-end both; }
+.av-act-surprise .av-eye-wide, .av-act-surprise .av-mouth-o { animation: obie-show-while 1.4s step-end both; }
+.av-act-surprise .av-arm-l { animation: av-arm-jolt-l 900ms var(--motion-out) both; }
+.av-act-surprise .av-arm-r { animation: av-arm-jolt-r 900ms var(--motion-out) both; }
+@keyframes av-jolt { 0%, 100% { transform: none; } 20% { transform: translateY(-6%); } 45% { transform: translateY(0) scale(1.02, 0.98); } }
+@keyframes av-arm-jolt-l { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(40deg); } }
+@keyframes av-arm-jolt-r { 0%, 100% { transform: rotate(0); } 20%, 60% { transform: rotate(-40deg); } }
+
+/* glance — looks off to one side, then the other, then back. */
+.av-act-glance .av-gaze { animation: av-glance-face 2.6s ease-in-out both; }
+.av-act-glance .av-look { animation: av-glance-eyes 2.6s ease-in-out both; }
+.av-act-glance .av-head { animation: av-glance-head 2.6s ease-in-out both; }
+@keyframes av-glance-face { 0%, 100% { transform: none; } 20%, 42% { transform: translateX(3px); } 58%, 80% { transform: translateX(-3px); } }
+@keyframes av-glance-eyes { 0%, 100% { transform: none; } 18%, 42% { transform: translateX(2px); } 56%, 80% { transform: translateX(-2px); } }
+@keyframes av-glance-head { 0%, 100% { transform: none; } 20%, 42% { transform: rotate(5deg); } 58%, 80% { transform: rotate(-5deg); } }
+
+/* stretch — arms up, a long breath, eyes shut. */
+.av-act-stretch .av-arm-l { animation: av-stretch-l 2.4s ease-in-out both; }
+.av-act-stretch .av-arm-r { animation: av-stretch-r 2.4s ease-in-out both; }
+.av-act-stretch .av-upper { animation: av-stretch-body 2.4s ease-in-out both; }
+.av-act-stretch .av-eye-open { animation: obie-hide-while 2.2s step-end both; }
+.av-act-stretch .av-eye-smile { animation: obie-show-while 2.2s step-end both; }
+.av-act-stretch .av-mouth { animation: obie-hide-while 2.2s step-end both; }
+.av-act-stretch .av-mouth-o { animation: obie-show-while 2.2s step-end both; }
+@keyframes av-stretch-l { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(165deg); } }
+@keyframes av-stretch-r { 0%, 100% { transform: rotate(0); } 30%, 70% { transform: rotate(-165deg); } }
+@keyframes av-stretch-body { 0%, 100% { transform: scaleY(1); } 35%, 68% { transform: scaleY(1.04); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .av-live *, .av-live svg { animation: none !important; transition: none !important; }
+}
