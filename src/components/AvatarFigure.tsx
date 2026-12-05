@@ -272,16 +272,23 @@ function Beard({ a, col }: { a: AvatarConfig; col: string }) {
 
 function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string }) {
   const top = TOP_COLORS[a.topColor];
-  const sx = side === "l" ? 42 : 78;
-  const ex = side === "l" ? 35.5 : 84.5;
-  const mx = side === "l" ? 39 : 81;
-  const short = a.top === "tee";
+  const d = side === "l" ? -1 : 1;
+  // shoulder → elbow → wrist, hanging a little out from the body
+  const sx = 60 + 18 * d, sy = 91;
+  const ex = 60 + 21.5 * d, ey = 102;
+  const hx = 60 + 24.5 * d, hy = 112;
+  const sleeve = top;
+  const fore = a.top === "tee" ? skin : top;
   return (
-    <g className={`av-arm-${side}`} style={pv(sx, 91)}>
-      <path d={`M${sx} 91 L${ex} 112`} stroke={LINE} strokeWidth={11.5} strokeLinecap="round" />
-      {short && <path d={`M${mx} 101 L${ex} 112`} stroke={skin} strokeWidth={8} strokeLinecap="round" />}
-      <path d={`M${sx} 91 L${short ? mx : ex} ${short ? 101 : 112}`} stroke={top} strokeWidth={8} strokeLinecap={short ? "butt" : "round"} />
-      <circle cx={ex} cy={115} r={4.6} fill={skin} stroke={LINE} strokeWidth={2} />
+    <g className={`av-arm-${side}`} style={pv(sx, sy)}>
+      <path d={`M${sx} ${sy} L${ex} ${ey}`} stroke={LINE} strokeWidth={11.5} strokeLinecap="round" />
+      <g className={`av-fore-${side}`} style={pv(ex, ey)}>
+        <path d={`M${ex} ${ey} L${hx} ${hy}`} stroke={LINE} strokeWidth={10.5} strokeLinecap="round" />
+        <path d={`M${ex} ${ey} L${hx} ${hy}`} stroke={fore} strokeWidth={7} strokeLinecap="round" />
+        {a.top !== "tee" && <path d={`M${hx - 0.4 * d} ${hy - 1.2} l${0.4 * d} 1.6`} stroke={shade(top, -30)} strokeWidth={7.4} opacity={0.5} />}
+        <circle cx={hx} cy={hy + 2.6} r={4.6} fill={skin} stroke={LINE} strokeWidth={2} />
+      </g>
+      <path d={`M${sx} ${sy} L${ex} ${ey}`} stroke={sleeve} strokeWidth={8} strokeLinecap="round" />
     </g>
   );
 }
