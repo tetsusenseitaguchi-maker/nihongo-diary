@@ -7,8 +7,8 @@
  * learner through the profile's own "update your own row" policy.
  *
  * Every field has a default, so an avatar saved by an older version (fewer
- * fields) still parses into a complete one. Accessories (glasses, hats…) are
- * not here yet — they come from Obie's gift box later.
+ * fields) still parses into a complete one. Glasses, hats and the neck item
+ * come from Obie's gift box (see GLASSES / HATS / NECKS below).
  */
 
 export const SKINS = ["#FCE3CF", "#F5CBA7", "#E9B48A", "#D39A6C", "#B37A4E", "#925C36", "#6F4327", "#4E2F1B"] as const;
@@ -30,6 +30,12 @@ export const TOPS = ["tee", "polo", "shirt", "hoodie", "sweater", "cardigan", "j
 export const BOTTOMS = ["pants", "shorts", "skirt"] as const;
 export const HEIGHTS = ["short", "mid", "tall"] as const;
 
+/* Extras, from Obie's gift box (lib/gifts.ts): the same items he gets, drawn
+   for a person. Locked in the editor until the gift has been received. */
+export const GLASSES = ["none", "roundglasses", "sunglasses", "heartglasses", "starglasses"] as const;
+export const HATS = ["none", "ribbon", "beanie", "partyhat", "sunflower", "headphones", "chefhat", "bunny"] as const;
+export const NECKS = ["none", "necktie", "bell"] as const;
+
 export type AvatarConfig = {
   skin: number;
   hair: (typeof HAIRS)[number];
@@ -45,6 +51,9 @@ export type AvatarConfig = {
   bottom: (typeof BOTTOMS)[number];
   bottomColor: number;
   height: (typeof HEIGHTS)[number];
+  glasses: (typeof GLASSES)[number];
+  hat: (typeof HATS)[number];
+  neck: (typeof NECKS)[number];
 };
 
 export const DEFAULT_AVATAR: AvatarConfig = {
@@ -62,6 +71,9 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   bottom: "pants",
   bottomColor: 0,
   height: "mid",
+  glasses: "none",
+  hat: "none",
+  neck: "none",
 };
 
 function pickIn<T extends string>(list: readonly T[], v: unknown, fallback: T): T {
@@ -91,5 +103,8 @@ export function parseAvatar(raw: unknown): AvatarConfig | null {
     bottom: pickIn(BOTTOMS, r.bottom, d.bottom),
     bottomColor: idx(r.bottomColor, BOTTOM_COLORS.length, d.bottomColor),
     height: pickIn(HEIGHTS, r.height, d.height),
+    glasses: pickIn(GLASSES, r.glasses, d.glasses),
+    hat: pickIn(HATS, r.hat, d.hat),
+    neck: pickIn(NECKS, r.neck, d.neck),
   };
 }

@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AvatarFigure } from "@/components/AvatarFigure";
 import { LivingAvatar, type AvatarAct } from "@/components/LivingAvatar";
 import { useT } from "@/contexts/locale";
 import { createClient } from "@/lib/supabase/client";
+import { readOwnedGifts } from "@/lib/gifts";
 import {
   BEARDS,
   BOTTOM_COLORS,
@@ -16,6 +17,9 @@ import {
   EXTRAS,
   EYE_COLORS,
   EYES,
+  GLASSES,
+  HATS,
+  NECKS,
   HAIR_COLORS,
   HAIRS,
   HEIGHTS,
@@ -26,15 +30,17 @@ import {
   type AvatarConfig,
 } from "@/lib/avatar";
 
-type Tab = "body" | "hair" | "face" | "beard" | "top";
-const TABS: Tab[] = ["body", "hair", "face", "beard", "top"];
+type Tab = "body" | "hair" | "face" | "beard" | "top" | "extras";
+const TABS: Tab[] = ["body", "hair", "face", "beard", "top", "extras"];
 type ColorKey = "skin" | "hairColor" | "eyeColor" | "topColor" | "bottomColor";
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 const pickIdx = (n: number) => Math.floor(Math.random() * n);
 
-function randomAvatar(): AvatarConfig {
+/** The dice changes looks, never what someone has earned and put on. */
+function randomAvatar(keep: Pick<AvatarConfig, "glasses" | "hat" | "neck">): AvatarConfig {
   return {
+    ...keep,
     skin: pickIdx(SKINS.length),
     hair: pick(HAIRS),
     hairColor: pickIdx(HAIR_COLORS.length),
@@ -53,13 +59,20 @@ function randomAvatar(): AvatarConfig {
   };
 }
 
-export function AvatarEditor({ userId, initial }: { userId: string; initial: AvatarConfig | null }) {
+export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { userId: string; initial: AvatarConfig | null; owned?: string[] }) {
   const t = useT();
   const router = useRouter();
   const [a, setA] = useState<AvatarConfig>(initial ?? DEFAULT_AVATAR);
   const [tab, setTab] = useState<Tab>("body");
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [cue, setCue] = useState<{ act: AvatarAct; n: number }>({ act: "smile", n: 0 });
+
+  // Gift items received: the server's count, plus anything unwrapped on this
+  // device that the server-rendered page did not know about yet.
+  const [owned, setOwned] = useState<Set<string>>(() => new Set(ownedOnServer));
+  useEffect(() => {
+    setOwned((prev) => new Set([...prev, ...readOwnedGifts()]));
+  }, []);
 
   const react = (act: AvatarAct) => setCue((c) => ({ act, n: c.n + 1 }));
   const set = (patch: Partial<AvatarConfig>) => {
@@ -104,6 +117,38 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
     );
   }
 
+  /** Gift items: "none" plus each item, locked (a wrapped box) until received. */
+  function Extras<K extends "glasses" | "hat" | "neck">({ k, values, crop = "face" }: { k: K; values: readonly AvatarConfig[K][]; crop?: "face" | "full" }) {
+    return (
+      <div className={`grid gap-2 ${crop === "full" ? "grid-cols-3 sm:grid-cols-5" : "grid-cols-4 sm:grid-cols-6"}`}>
+        {values.map((v) => {
+          const have = v === "none" || owned.has(v);
+          const on = a[k] === v;
+          return (
+            <button
+              key={v}
+              type="button"
+              disabled={!have}
+              aria-pressed={on}
+              aria-label={have ? `${t(`avatar.${k}`)} ${v}` : t("avatar.locked")}
+              title={have ? undefined : t("avatar.locked")}
+              onClick={() => set({ [k]: v } as Partial<AvatarConfig>)}
+              className={`relative ${crop === "full" ? "aspect-[3/4] p-1" : "aspect-square"} overflow-hidden rounded-2xl border-2 transition-colors ${
+                on ? "border-pine bg-mint/60" : have ? "border-line bg-paper hover:border-moss" : "border-dashed border-line bg-cream"
+              }`}
+            >
+              {have ? (
+                <AvatarFigure avatar={{ ...a, [k]: v }} crop={crop} className="h-full w-full" />
+              ) : (
+                <span className="grid h-full w-full place-items-center text-2xl opacity-60">🎁</span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+
   function Swatches({ k, colors }: { k: ColorKey; colors: readonly string[] }) {
     return (
       <div className="flex flex-wrap gap-2">
@@ -136,7 +181,7 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
         <button
           type="button"
           onClick={() => {
-            setA(randomAvatar());
+            setA((prev) => randomAvatar({ glasses: prev.glasses, hat: prev.hat, neck: prev.neck }));
             setState("idle");
             react("surprise");
           }}
@@ -201,6 +246,17 @@ export function AvatarEditor({ userId, initial }: { userId: string; initial: Ava
           </>
         )}
         {tab === "beard" && <Options k="beard" values={BEARDS} />}
+        {tab === "extras" && (
+          <>
+            <p className="mb-4 rounded-2xl bg-mint/50 px-4 py-3 text-sm text-pine">{t("avatar.extrasHint")}</p>
+            <Label k="avatar.glasses" />
+            <Extras k="glasses" values={GLASSES} />
+            <Label k="avatar.hat" />
+            <Extras k="hat" values={HATS} />
+            <Label k="avatar.neck" />
+            <Extras k="neck" values={NECKS} crop="full" />
+          </>
+        )}
         {tab === "top" && (
           <>
             <Label k="avatar.top" />

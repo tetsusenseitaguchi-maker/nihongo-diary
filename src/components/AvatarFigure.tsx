@@ -466,6 +466,166 @@ function Legs({ a, skin, hipY: H }: { a: AvatarConfig; skin: string; hipY: numbe
   );
 }
 
+/* ───────────────────────── extras (gifts) ───────────────────────── */
+
+const star = (cx: number, cy: number, R: number, r: number) =>
+  Array.from({ length: 10 }, (_, i) => {
+    const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rad = i % 2 ? r : R;
+    return `${(cx + rad * Math.cos(ang)).toFixed(2)},${(cy + rad * Math.sin(ang)).toFixed(2)}`;
+  }).join(" ");
+const heart = (cx: number, cy: number, w: number) =>
+  `M${cx} ${cy + w * 0.9} C${cx - w * 1.5} ${cy - w * 0.1} ${cx - w * 0.9} ${cy - w * 1.25} ${cx} ${cy - w * 0.45} C${cx + w * 0.9} ${cy - w * 1.25} ${cx + w * 1.5} ${cy - w * 0.1} ${cx} ${cy + w * 0.9} Z`;
+
+/** In head coordinates, over the eyes (48, 54) and (72, 54). */
+function Glasses({ a }: { a: AvatarConfig }) {
+  const temples = <path d="M41.2 53 L32.6 51.6 M78.8 53 L87.4 51.6" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" />;
+  switch (a.glasses) {
+    case "roundglasses":
+      return (
+        <g>
+          {temples}
+          <circle cx={48} cy={54} r={6.6} fill="#fff" fillOpacity={0.18} stroke={LINE} strokeWidth={1.8} />
+          <circle cx={72} cy={54} r={6.6} fill="#fff" fillOpacity={0.18} stroke={LINE} strokeWidth={1.8} />
+          <path d="M54.6 53.4 Q60 50.8 65.4 53.4" fill="none" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" />
+          <path d="M44.4 50.8 q2 -1.8 4.4 -1.6 M68.4 50.8 q2 -1.8 4.4 -1.6" fill="none" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" opacity={0.8} />
+        </g>
+      );
+    case "sunglasses":
+      return (
+        <g>
+          {temples}
+          <path d="M40.4 49.6 H55.4 Q56 49.6 55.8 50.8 Q55 58.6 48.2 59 Q41.4 58.6 40.2 50.8 Q40 49.6 40.4 49.6 Z" fill="#1F1B22" stroke={LINE} strokeWidth={1.8} strokeLinejoin="round" />
+          <path d="M64.6 49.6 H79.6 Q80 49.6 79.8 50.8 Q78.6 58.6 71.8 59 Q65 58.6 64.2 50.8 Q64 49.6 64.6 49.6 Z" fill="#1F1B22" stroke={LINE} strokeWidth={1.8} strokeLinejoin="round" />
+          <path d="M55.6 51 Q60 49.4 64.4 51" fill="none" stroke={LINE} strokeWidth={1.8} />
+          <path d="M43 52 l4 -1 M67 52 l4 -1" stroke="#fff" strokeWidth={1.4} strokeLinecap="round" opacity={0.55} />
+        </g>
+      );
+    case "heartglasses":
+      return (
+        <g>
+          {temples}
+          <path d={heart(48, 54.4, 5.2)} fill="#F0679A" fillOpacity={0.85} stroke={LINE} strokeWidth={1.7} strokeLinejoin="round" />
+          <path d={heart(72, 54.4, 5.2)} fill="#F0679A" fillOpacity={0.85} stroke={LINE} strokeWidth={1.7} strokeLinejoin="round" />
+          <path d="M54.4 52.6 Q60 50.6 65.6 52.6" fill="none" stroke={LINE} strokeWidth={1.6} />
+          <path d="M44 51.4 q1.2 -1.4 3 -1.4 M68 51.4 q1.2 -1.4 3 -1.4" fill="none" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" opacity={0.85} />
+        </g>
+      );
+    case "starglasses":
+      return (
+        <g>
+          {temples}
+          <polygon points={star(48, 54.4, 8, 3.9)} fill="#F4C542" fillOpacity={0.9} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+          <polygon points={star(72, 54.4, 8, 3.9)} fill="#F4C542" fillOpacity={0.9} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+          <path d="M55.4 53.2 Q60 51 64.6 53.2" fill="none" stroke={LINE} strokeWidth={1.6} />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+/** In head coordinates; the head's top is about y 22, the hair's about y 16. */
+function Hat({ a }: { a: AvatarConfig }) {
+  const s = { stroke: LINE, strokeWidth: 2, strokeLinejoin: "round" as const };
+  switch (a.hat) {
+    case "beanie":
+      return (
+        <g>
+          <path d="M29.4 38 Q28 12 60 11.4 Q92 12 90.6 38 Z" fill="#C8553D" {...s} />
+          <path d="M44 14.6 Q42 26 43 36 M60 12 V36 M76 14.6 Q78 26 77 36" fill="none" stroke="#9E3F2C" strokeWidth={1.3} strokeLinecap="round" />
+          <path d="M27.6 35.6 Q60 31.4 92.4 35.6 L92 44 Q60 39.6 28 44 Z" fill="#E07A5F" {...s} />
+          <path d="M34 38.4 V41.4 M42 37.2 V40.2 M50 36.6 V39.6 M58 36.4 V39.4 M66 36.4 V39.4 M74 36.8 V39.8 M82 37.4 V40.4 M88 38.2 V41.2" stroke="#B5543F" strokeWidth={1.1} strokeLinecap="round" />
+          <circle cx={60} cy={9.4} r={5.4} fill="#F3E6CF" {...s} />
+          <path d="M37 22 Q42 15.6 50 13.8" fill="none" stroke="#E58A73" strokeWidth={2.2} strokeLinecap="round" />
+        </g>
+      );
+    case "partyhat":
+      return (
+        <g transform="rotate(14 66 20)">
+          <path d="M54 26 L66 -6 L78 26 Q66 29.6 54 26 Z" fill="#6FB2E8" {...s} />
+          <path d="M58.6 13.6 L73.6 15.2 M56 20.8 L76.2 22.4" stroke="#F4C542" strokeWidth={3} strokeLinecap="round" />
+          <circle cx={66} cy={-6.4} r={3.6} fill="#F0679A" {...s} />
+        </g>
+      );
+    case "chefhat":
+      return (
+        <g>
+          <path d="M38 34 Q30 26 34 16 Q38 6 48 9 Q52 0 62 2 Q72 0 76 9 Q86 6 88 16 Q90 26 82 34 Z" fill="#FFFDF7" {...s} />
+          <path d="M37 30.6 H83 V39 Q60 41.6 37 39 Z" fill="#F1ECE1" {...s} />
+          <path d="M50 12 Q52 20 50 28 M70 12 Q68 20 70 28" fill="none" stroke="#DDD5C6" strokeWidth={1.3} strokeLinecap="round" />
+        </g>
+      );
+    case "headphones":
+      return (
+        <g>
+          <path d="M28 52 Q24 12 60 11 Q96 12 92 52" fill="none" stroke={LINE} strokeWidth={6.4} strokeLinecap="round" />
+          <path d="M28 52 Q24 12 60 11 Q96 12 92 52" fill="none" stroke="#3A3F4B" strokeWidth={3.4} strokeLinecap="round" />
+          <rect x={23} y={46} width={11} height={17} rx={5} fill="#E0915C" {...s} />
+          <rect x={86} y={46} width={11} height={17} rx={5} fill="#E0915C" {...s} />
+          <path d="M26 50 v9 M89 50 v9" stroke="#F3B488" strokeWidth={1.6} strokeLinecap="round" />
+        </g>
+      );
+    case "bunny":
+      return (
+        <g>
+          <path d="M44 24 Q34 -2 42 -10 Q50 -4 52 22 Z" fill="#FFFDF7" {...s} />
+          <path d="M44.6 18 Q39.6 0 43 -5 Q47 0 48.6 18 Z" fill="#F7B6C8" />
+          <path d="M76 24 Q86 -2 78 -10 Q70 -4 68 22 Z" fill="#FFFDF7" {...s} />
+          <path d="M75.4 18 Q80.4 0 77 -5 Q73 0 71.4 18 Z" fill="#F7B6C8" />
+          <path d="M31 33 Q60 12 89 33" fill="none" stroke={LINE} strokeWidth={4.6} strokeLinecap="round" />
+          <path d="M31 33 Q60 12 89 33" fill="none" stroke="#F7B6C8" strokeWidth={2.2} strokeLinecap="round" />
+        </g>
+      );
+    case "ribbon":
+      return (
+        <g transform="rotate(-12 78 26)">
+          <path d="M78 26 L66 18 Q63 26 66 34 Z" fill="#F0679A" {...s} />
+          <path d="M78 26 L90 18 Q93 26 90 34 Z" fill="#F0679A" {...s} />
+          <circle cx={78} cy={26} r={3.6} fill="#D9497D" {...s} />
+        </g>
+      );
+    case "sunflower":
+      return (
+        <g>
+          {Array.from({ length: 10 }, (_, i) => (
+            <ellipse key={i} cx={80} cy={21} rx={3} ry={6.4} fill="#F4C542" stroke={LINE} strokeWidth={1.3} transform={`rotate(${i * 36} 80 27) translate(0 -1)`} />
+          ))}
+          <circle cx={80} cy={27} r={4.8} fill="#7A4A22" stroke={LINE} strokeWidth={1.5} />
+          <circle cx={78.6} cy={25.6} r={1} fill="#A26A38" />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
+/** On the body, under the collar (upper-body coordinates). */
+function Neck({ a }: { a: AvatarConfig }) {
+  switch (a.neck) {
+    case "necktie":
+      return (
+        <g>
+          <path d="M57.6 86 H62.4 L61.6 90 H58.4 Z" fill="#B23A3A" stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d="M58.4 90 L56.4 106.6 L60 110.4 L63.6 106.6 L61.6 90 Z" fill="#C8453F" stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d="M57.6 97 L62.6 94.6 M57 102.6 L63 99.8" stroke="#8E2C2A" strokeWidth={1.1} strokeLinecap="round" opacity={0.7} />
+        </g>
+      );
+    case "bell":
+      // a little bell pendant on a cord, like Obie's
+      return (
+        <g>
+          <path d="M53.4 85.4 Q60 92.6 66.6 85.4" fill="none" stroke="#B23A3A" strokeWidth={1.6} strokeLinecap="round" />
+          <circle cx={60} cy={92.8} r={3.3} fill="#F4C542" stroke={LINE} strokeWidth={1.4} />
+          <path d="M57 92.6 H63" stroke={LINE} strokeWidth={0.9} />
+          <circle cx={60} cy={94.2} r={0.8} fill={LINE} />
+        </g>
+      );
+    default:
+      return null;
+  }
+}
+
 /* ───────────────────────── figure ───────────────────────── */
 
 export function avatarView(a: AvatarConfig, crop: "full" | "face"): string {
@@ -506,6 +666,7 @@ export function AvatarFigure({
           <Arm side="l" a={a} skin={skin} />
           <Arm side="r" a={a} skin={skin} />
           <Torso a={a} />
+          <Neck a={a} />
 
           <g className="av-head" style={pv(60, 78)}>
             <circle cx={31.5} cy={55} r={5.6} fill={skin} stroke={LINE} strokeWidth={2} />
@@ -568,6 +729,10 @@ export function AvatarFigure({
             </g>
             {hairFront(a, hair, 2)}
             <HairDetail a={a} col={hair} />
+            <g className="av-gaze">
+              <Glasses a={a} />
+            </g>
+            <Hat a={a} />
           </g>
         </g>
       </g>
