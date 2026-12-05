@@ -99,9 +99,7 @@ export default async function ProfilePage() {
               <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" />
             </span>
           ) : (
-            <Link href="/avatar" aria-label={t("avatar.create")} className="rounded-full">
-              <Avatar initials={initials} avatar={avatarRow?.avatar} size={64} />
-            </Link>
+            <Avatar initials={initials} avatar={avatarRow?.avatar} size={64} />
           )}
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
@@ -126,7 +124,6 @@ export default async function ProfilePage() {
 
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <LinkButton href="/profile-setup" variant="secondary">{t("profile.editProfile")}</LinkButton>
-          <LinkButton href="/avatar" variant="secondary">🙂 {t("avatar.create")}</LinkButton>
           <LinkButton href="/stamps#wardrobe" variant="secondary">👕 {t("wardrobe.open")}</LinkButton>
           {profile?.username && (
             <Link href={`/profile/${profile.username}`} className="text-sm font-semibold text-moss-600 hover:text-pine">
