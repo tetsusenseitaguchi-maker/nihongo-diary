@@ -1,4 +1,6 @@
 import { ObieFront } from "@/components/ObieFront";
+import { AvatarFigure } from "@/components/AvatarFigure";
+import { parseAvatar } from "@/lib/avatar";
 
 /**
  * A round Obie face, at 28-56px, in a dozen places across the app.
@@ -43,13 +45,27 @@ export function ObiePhoto({
 /** Initials avatar used for learners in feed / community lists. */
 export function Avatar({
   initials,
+  avatar,
   size = 40,
   className = "",
 }: {
   initials: string;
+  /** profiles.avatar, raw. When it holds an avatar, that is drawn instead of the initials. */
+  avatar?: unknown;
   size?: number;
   className?: string;
 }) {
+  const fig = parseAvatar(avatar);
+  if (fig) {
+    return (
+      <span
+        className={`inline-block shrink-0 overflow-hidden rounded-full bg-mint ${className}`}
+        style={{ width: size, height: size }}
+      >
+        <AvatarFigure avatar={fig} crop="face" className="h-full w-full" />
+      </span>
+    );
+  }
   return (
     <span
       className={`inline-grid shrink-0 place-items-center rounded-full bg-mint font-semibold text-pine ${className}`}

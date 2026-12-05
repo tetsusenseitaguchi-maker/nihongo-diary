@@ -27,7 +27,7 @@ export default async function PublicProfilePage({
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, username, display_name, avatar_url, level, bio, country")
+    .select("id, username, display_name, avatar_url, avatar, level, bio, country")
     .eq("username", username)
     .single();
 
@@ -83,7 +83,7 @@ export default async function PublicProfilePage({
               <img src={profile.avatar_url} alt={name} className="h-full w-full object-cover" />
             </span>
           ) : (
-            <Avatar initials={initials} size={80} />
+            <Avatar initials={initials} avatar={profile.avatar} size={80} />
           )}
           <div className="min-w-0 flex-1 text-center sm:text-left">
             <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-between">

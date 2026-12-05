@@ -12,6 +12,7 @@ interface Profile {
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  avatar?: unknown;
   level: string | null;
 }
 
@@ -41,7 +42,7 @@ export function UserSearch() {
       const supabase = createClient();
       const { data, error: sbErr } = await supabase
         .from("profiles")
-        .select("id, username, display_name, avatar_url, level")
+        .select("id, username, display_name, avatar_url, avatar, level")
         .ilike("username", term)
         .maybeSingle();
 
@@ -123,7 +124,7 @@ export function UserSearch() {
               <img src={result.avatar_url} alt={nameOf(result)} className="h-full w-full object-cover" />
             </span>
           ) : (
-            <Avatar initials={nameOf(result).slice(0, 2).toUpperCase()} size={40} />
+            <Avatar initials={nameOf(result).slice(0, 2).toUpperCase()} avatar={result.avatar} size={40} />
           )}
 
           <div className="min-w-0 flex-1">

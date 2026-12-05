@@ -38,6 +38,7 @@ export async function GET(request: Request) {
            username,
            display_name,
            avatar_url,
+           avatar,
            country
          )`
       )
@@ -135,6 +136,7 @@ export async function POST(request: Request) {
          username,
          display_name,
          avatar_url,
+         avatar,
          country
        )`
     )

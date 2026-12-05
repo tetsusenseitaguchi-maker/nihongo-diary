@@ -32,6 +32,8 @@ export type FeedItem = {
   authorName: string;
   authorUsername: string | null;
   authorAvatar: string | null;
+  /** profiles.avatar (the drawn avatar), raw; used when there is no photo. */
+  authorFigure?: unknown;
   authorCountry: string | null;
   diaryIsPublic: boolean;
   diaryTitle: string | null;
@@ -84,6 +86,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
             ) : (
               <Avatar
                 initials={item.authorName.slice(0, 2).toUpperCase()}
+                avatar={item.authorFigure}
                 size={40}
               />
             )}
@@ -253,7 +256,7 @@ export function FeedTimeline({
     const [{ data: profileData }, { data: rxData }, { data: dData }] = await Promise.all([
       supabase
         .from("profiles")
-        .select("id, username, display_name, avatar_url, country")
+        .select("id, username, display_name, avatar_url, avatar, country")
         .in("id", authorIds),
       activityIds.length
         ? supabase
@@ -269,7 +272,7 @@ export function FeedTimeline({
         : Promise.resolve({ data: [] }),
     ]);
 
-    type Profile = { id: string; username: string | null; display_name: string | null; avatar_url: string | null; country: string | null };
+    type Profile = { id: string; username: string | null; display_name: string | null; avatar_url: string | null; avatar?: unknown; country: string | null };
     const profileMap = new Map<string, Profile>(
       (profileData ?? []).map((p) => [p.id, p as Profile]),
     );
@@ -303,6 +306,7 @@ export function FeedTimeline({
         authorName: p?.display_name || p?.username || "Learner",
         authorUsername: p?.username ?? null,
         authorAvatar: p?.avatar_url ?? null,
+        authorFigure: p?.avatar ?? null,
         authorCountry: p?.country ?? null,
         diaryIsPublic: Boolean(d?.is_public),
         diaryTitle: d?.title ?? null,

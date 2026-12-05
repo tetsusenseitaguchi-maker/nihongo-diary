@@ -8,11 +8,13 @@ export function TopBar({
   name = "Learner",
   initials = "U",
   avatarUrl = "",
+  avatar = null,
   userId = "",
 }: {
   name?: string;
   initials?: string;
   avatarUrl?: string;
+  avatar?: unknown;
   userId?: string;
 }) {
   return (
@@ -40,7 +42,7 @@ export function TopBar({
             <img src={avatarUrl} alt={name} className="h-full w-full object-cover" />
           </span>
         ) : (
-          <Avatar initials={initials} size={32} />
+          <Avatar initials={initials} avatar={avatar} size={32} />
         )}
         <span className="hidden text-sm font-semibold text-ink sm:inline">{name}</span>
         <Icon.arrow className="hidden h-4 w-4 rotate-90 text-muted sm:inline" />

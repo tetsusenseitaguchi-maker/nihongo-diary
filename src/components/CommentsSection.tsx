@@ -16,6 +16,7 @@ type CommentProfile = {
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  avatar?: unknown;
   country: string | null;
 };
 
@@ -128,7 +129,7 @@ export function CommentsSection({
     const [{ data }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
       supabase
         .from("comments")
-        .select("id, user_id, body, created_at, profiles(username, display_name, avatar_url, country)")
+        .select("id, user_id, body, created_at, profiles(username, display_name, avatar_url, avatar, country)")
         .eq("diary_entry_id", diaryEntryId)
         .order("created_at", { ascending: true }),
       supabase.from("blocks").select("blocked_id").eq("blocker_id", currentUserId),
@@ -231,7 +232,7 @@ export function CommentsSection({
                   />
                 </span>
               ) : (
-                <Avatar initials={initialsOf(c.profiles)} size={36} />
+                <Avatar initials={initialsOf(c.profiles)} avatar={c.profiles?.avatar} size={36} />
               )}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">

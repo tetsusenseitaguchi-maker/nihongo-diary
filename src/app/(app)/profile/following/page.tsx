@@ -13,6 +13,7 @@ interface Profile {
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  avatar?: unknown;
   level: string | null;
 }
 
@@ -37,7 +38,7 @@ export default async function FollowingPage() {
     ids.length > 0
       ? ((await supabase
           .from("profiles")
-          .select("id, username, display_name, avatar_url, level")
+          .select("id, username, display_name, avatar_url, avatar, level")
           .in("id", ids)).data ?? [])
       : [];
 
@@ -80,7 +81,7 @@ export default async function FollowingPage() {
                         <img src={p.avatar_url} alt={name} className="h-full w-full object-cover" />
                       </span>
                     ) : (
-                      <Avatar initials={initials} size={40} />
+                      <Avatar initials={initials} avatar={p.avatar} size={40} />
                     )}
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-ink">{name}</p>

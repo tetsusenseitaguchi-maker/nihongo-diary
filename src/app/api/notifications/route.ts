@@ -30,13 +30,13 @@ export async function GET() {
 
   let profileMap: Record<
     string,
-    { display_name: string | null; username: string | null; avatar_url: string | null }
+    { display_name: string | null; username: string | null; avatar_url: string | null; avatar?: unknown }
   > = {};
 
   if (actorIds.length > 0) {
     const { data: profiles } = await supabase
       .from("profiles")
-      .select("id, display_name, username, avatar_url")
+      .select("id, display_name, username, avatar_url, avatar")
       .in("id", actorIds);
     profileMap = Object.fromEntries((profiles ?? []).map((p) => [p.id, p]));
   }

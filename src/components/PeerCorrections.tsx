@@ -15,6 +15,7 @@ type ProfileSnap = {
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  avatar?: unknown;
   country: string | null;
 };
 
@@ -542,7 +543,7 @@ export function PeerCorrections({
                           className="h-7 w-7 shrink-0 rounded-full object-cover"
                         />
                       ) : (
-                        <Avatar initials={initials} size={28} />
+                        <Avatar initials={initials} avatar={profile?.avatar} size={28} />
                       )}
                       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-0.5">
                         {profile?.username ? (

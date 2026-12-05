@@ -39,6 +39,7 @@ export default async function AppLayout({
   let name = "Learner";
   let initials = "U";
   let avatarUrl = "";
+  let avatarFig: unknown = null;
   let currentStreak = 0;
   let preferredLang = "en";
   const userId = user?.id ?? "";
@@ -51,7 +52,7 @@ export default async function AppLayout({
     const [{ data: profile }, { data: dateData }] = await Promise.all([
       supabase
         .from("profiles")
-        .select("display_name, username, avatar_url, preferred_language")
+        .select("display_name, username, avatar_url, avatar, preferred_language")
         .eq("id", user.id)
         .single(),
       supabase.from("diary_entries").select("diary_date").eq("user_id", user.id).gte("diary_date", streakCutoff),
@@ -59,6 +60,7 @@ export default async function AppLayout({
     name = profile?.display_name || profile?.username || user.email?.split("@")[0] || "Learner";
     initials = name.slice(0, 2).toUpperCase();
     avatarUrl = profile?.avatar_url || "";
+    avatarFig = profile?.avatar ?? null;
     if (profile?.preferred_language) preferredLang = profile.preferred_language;
 
     const dateSet = new Set<string>((dateData ?? []).map((r: { diary_date: string }) => r.diary_date));
@@ -139,7 +141,7 @@ export default async function AppLayout({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatarUrl} alt={name} className="h-9 w-9 object-cover" />
                   ) : (
-                    <Avatar initials={initials} size={36} />
+                    <Avatar initials={initials} avatar={avatarFig} size={36} />
                   )}
                 </Link>
               </div>
@@ -149,7 +151,7 @@ export default async function AppLayout({
           <div className="lg:pl-[264px]">
             {/* Desktop top bar */}
             <div className="sticky top-0 z-20 hidden border-b border-line bg-cream/85 px-6 py-3 backdrop-blur lg:block lg:px-10">
-              <TopBar name={name} initials={initials} avatarUrl={avatarUrl} userId={userId} />
+              <TopBar name={name} initials={initials} avatarUrl={avatarUrl} avatar={avatarFig} userId={userId} />
             </div>
 
             <main className="mx-auto max-w-6xl overflow-x-hidden px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">

@@ -11,6 +11,7 @@ interface NotifActor {
   display_name: string | null;
   username: string | null;
   avatar_url: string | null;
+  avatar?: unknown;
 }
 
 interface NotifItem {
@@ -149,6 +150,7 @@ export function NotificationBell({ userId }: { userId: string }) {
         )
           .slice(0, 2)
           .toUpperCase()}
+        avatar={n.actor?.avatar}
         size={36}
       />
     );

@@ -13,6 +13,7 @@ type ReplyProfile = {
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  avatar?: unknown;
   country: string | null;
 };
 
@@ -60,7 +61,7 @@ export function ReplySection({
     const [{ data }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
       supabase
         .from("replies")
-        .select("id, author_id, body, created_at, profiles(username, display_name, avatar_url, country)")
+        .select("id, author_id, body, created_at, profiles(username, display_name, avatar_url, avatar, country)")
         .eq(fk, parentId)
         .order("created_at", { ascending: true }),
       supabase.from("blocks").select("blocked_id").eq("blocker_id", currentUserId),
@@ -140,7 +141,7 @@ export function ReplySection({
                         />
                       </span>
                     ) : (
-                      <Avatar initials={name.slice(0, 2).toUpperCase()} size={24} />
+                      <Avatar initials={name.slice(0, 2).toUpperCase()} avatar={p?.avatar} size={24} />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-baseline gap-x-1.5">

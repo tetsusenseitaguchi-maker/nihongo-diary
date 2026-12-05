@@ -72,13 +72,13 @@ export default async function DiaryDetailPage({
   // diary stayed reachable by URL either way. notFound() rather than a 403, so a
   // block is indistinguishable from a missing diary: a separate error code would
   // tell the other side that a block exists.
-  type AuthorProfile = { username: string | null; display_name: string | null; avatar_url: string | null; country: string | null };
+  type AuthorProfile = { username: string | null; display_name: string | null; avatar_url: string | null; avatar?: unknown; country: string | null };
   let authorProfile: AuthorProfile | null = null;
   if (!isOwner) {
     const [{ data: profileData }, { data: blockedByMe }, { data: blockedMe }] = await Promise.all([
       supabase
         .from("profiles")
-        .select("username, display_name, avatar_url, country")
+        .select("username, display_name, avatar_url, avatar, country")
         .eq("id", entry.user_id)
         .single(),
       supabase
@@ -293,7 +293,7 @@ export default async function DiaryDetailPage({
               <img src={authorProfile.avatar_url} alt={authorName} className="h-full w-full object-cover" />
             </span>
           ) : (
-            <Avatar initials={authorInitials} size={40} />
+            <Avatar initials={authorInitials} avatar={authorProfile.avatar} size={40} />
           )}
           <div className="min-w-0">
             <p className="text-sm text-muted">{t("diary.diaryBy")}</p>

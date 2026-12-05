@@ -29,6 +29,7 @@ type Profile = {
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  avatar?: unknown;
   level: string | null;
   country: string | null;
 };
@@ -216,7 +217,7 @@ export default async function FeedPage({
       discoveryAuthorIds.length
         ? supabase
             .from("profiles")
-            .select("id, username, display_name, avatar_url, level, country")
+            .select("id, username, display_name, avatar_url, avatar, level, country")
             .in("id", discoveryAuthorIds)
         : Promise.resolve({ data: [] as Profile[] }),
       discoveryDiaryIds.length
@@ -267,6 +268,7 @@ export default async function FeedPage({
         authorName: nameOf(p),
         authorUsername: p?.username ?? null,
         authorAvatar: p?.avatar_url ?? null,
+        authorFigure: p?.avatar ?? null,
         authorCountry: p?.country ?? null,
         // Everything the view returns is public by definition.
         diaryIsPublic: true,
@@ -347,7 +349,7 @@ export default async function FeedPage({
     feedUserIds.length
       ? supabase
           .from("profiles")
-          .select("id, username, display_name, avatar_url, level, country")
+          .select("id, username, display_name, avatar_url, avatar, level, country")
           .in("id", feedUserIds)
       : Promise.resolve({ data: [] as Profile[] }),
     // Diary dates for streak + monthly count per user
@@ -360,7 +362,7 @@ export default async function FeedPage({
           .order("diary_date", { ascending: false })
       : Promise.resolve({ data: [] as { user_id: string; diary_date: string }[] }),
     // People to suggest (not already following)
-    supabase.from("profiles").select("id, username, display_name, avatar_url, level").limit(20),
+    supabase.from("profiles").select("id, username, display_name, avatar_url, avatar, level").limit(20),
     // Obie's picks: recent public diaries written at my level, by others.
     myLevel
       ? supabase
@@ -510,6 +512,7 @@ export default async function FeedPage({
       authorName: nameOf(p),
       authorUsername: p?.username ?? null,
       authorAvatar: p?.avatar_url ?? null,
+        authorFigure: p?.avatar ?? null,
       authorCountry: p?.country ?? null,
       diaryIsPublic: Boolean(d?.is_public),
       diaryTitle: d?.title ?? null,
@@ -629,7 +632,7 @@ export default async function FeedPage({
                         <img src={p.avatar_url} alt={nameOf(p)} className="h-full w-full object-cover" />
                       </span>
                     ) : (
-                      <Avatar initials={initialsOf(p)} size={36} />
+                      <Avatar initials={initialsOf(p)} avatar={p.avatar} size={36} />
                     )}
                     <div className="w-full min-w-0 lg:w-auto lg:flex-1">
                       {p.username ? (
