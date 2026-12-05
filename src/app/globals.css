@@ -2102,8 +2102,8 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @keyframes av-shrug-l { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(8deg); } 55% { transform: rotate(3deg); } }
 @keyframes av-shrug-r { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-8deg); } 55% { transform: rotate(-3deg); } }
 
-/* tilt — "hm?": head tilts, the body leans the same way a little, one hand
-   comes up toward the chin. */
+/* tilt — "hm?": head tilts, the body leans the same way a little, one arm
+   opens out a touch. (Arms sit behind the body, so no hand-to-chin.) */
 .av-act-tilt .av-head { animation: av-tilt 2s cubic-bezier(.4,0,.3,1); }
 .av-act-tilt .av-upper { animation: av-tilt-body 2s ease-in-out; }
 .av-act-tilt .av-arm-l { animation: av-think-arm 2s ease-in-out; }
@@ -2112,8 +2112,8 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .av-act-tilt .av-mouth-o { animation: obie-show-while 1.9s step-end; }
 @keyframes av-tilt { 0%, 100% { transform: rotate(0); } 28%, 74% { transform: rotate(11deg); } }
 @keyframes av-tilt-body { 0%, 100% { transform: rotate(0); } 30%, 72% { transform: rotate(2deg); } }
-@keyframes av-think-arm { 0%, 100% { transform: rotate(0); } 30%, 72% { transform: rotate(-28deg); } }
-@keyframes av-think-fore { 0%, 100% { transform: rotate(0); } 30%, 72% { transform: rotate(-118deg); } }
+@keyframes av-think-arm { 0%, 100% { transform: rotate(0); } 30%, 72% { transform: rotate(14deg); } }
+@keyframes av-think-fore { 0%, 100% { transform: rotate(0); } 30%, 72% { transform: rotate(18deg); } }
 
 /* hop — crouch (arms swing back), up (arms rise, elbows bent), land with a
    squash; the head lags behind the body on the way up and down. */
@@ -2139,7 +2139,7 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @keyframes av-hop-fore-r { 0%, 100% { transform: rotate(0); } 40%, 58% { transform: rotate(-30deg); } }
 @keyframes av-hop-head { 0%, 100% { transform: translateY(0); } 18% { transform: translateY(1.2px); } 44% { transform: translateY(-0.8px); } 68% { transform: translateY(1.6px); } 84% { transform: translateY(-0.3px); } }
 
-/* surprise — a small jump back, hands come up near the chest, wide eyes. */
+/* surprise — a small jump back, arms fly open, wide eyes. */
 .av-act-surprise svg { animation: av-jolt 1s; transform-origin: 50% 98%; }
 .av-act-surprise .av-eye-open, .av-act-surprise .av-mouth { animation: obie-hide-while 1.4s step-end; }
 .av-act-surprise .av-eye-wide, .av-act-surprise .av-mouth-o { animation: obie-show-while 1.4s step-end; }
@@ -2149,10 +2149,10 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .av-act-surprise .av-fore-r { animation: av-jolt-fore-r 1.4s ease-out; }
 .av-act-surprise .av-head { animation: av-jolt-head 1.4s ease-out; }
 @keyframes av-jolt { 0%, 100% { transform: none; } 18% { transform: translateY(-5%) scale(0.98, 1.02); } 40% { transform: scale(1.02, 0.98); } 60% { transform: none; } }
-@keyframes av-jolt-arm-l { 0%, 100% { transform: rotate(0); } 15%, 70% { transform: rotate(-18deg); } }
-@keyframes av-jolt-arm-r { 0%, 100% { transform: rotate(0); } 15%, 70% { transform: rotate(18deg); } }
-@keyframes av-jolt-fore-l { 0%, 100% { transform: rotate(0); } 15%, 70% { transform: rotate(-100deg); } }
-@keyframes av-jolt-fore-r { 0%, 100% { transform: rotate(0); } 15%, 70% { transform: rotate(100deg); } }
+@keyframes av-jolt-arm-l { 0%, 100% { transform: rotate(0); } 15%, 70% { transform: rotate(34deg); } }
+@keyframes av-jolt-arm-r { 0%, 100% { transform: rotate(0); } 15%, 70% { transform: rotate(-34deg); } }
+@keyframes av-jolt-fore-l { 0%, 100% { transform: rotate(0); } 15%, 70% { transform: rotate(40deg); } }
+@keyframes av-jolt-fore-r { 0%, 100% { transform: rotate(0); } 15%, 70% { transform: rotate(-40deg); } }
 @keyframes av-jolt-head { 0%, 100% { transform: translateY(0) rotate(0); } 18% { transform: translateY(-1px) rotate(-2deg); } 42% { transform: translateY(0.6px) rotate(0); } }
 
 /* glance — the eyes go first, then the head, then the shoulders follow. */
