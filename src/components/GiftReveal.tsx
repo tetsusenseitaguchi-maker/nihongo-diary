@@ -10,6 +10,8 @@ import type { GiftItem } from "@/lib/gifts";
 import type { Rarity } from "@/lib/obie-cards";
 import { playGiftOpen } from "@/lib/sfx";
 import { saveFace, saveOutfit, type FaceId, type OutfitId } from "@/lib/wardrobe";
+import { createClient } from "@/lib/supabase/client";
+import { GLASSES, HATS, NECKS, parseAvatar, type AvatarConfig } from "@/lib/avatar";
 
 /**
  * Obie's gift, full screen — the Duolingo-style moment.
@@ -60,6 +62,49 @@ export function GiftReveal({
   const treat = gift === "treat";
 
   useEffect(() => setMounted(true), []);
+
+  // The learner's own avatar, so the gift can go on them too ("自分にも付ける").
+  // Only offered when they have made one and the item has a place on a person.
+  const [me, setMe] = useState<{ id: string; avatar: AvatarConfig } | null>(null);
+  const [woreMe, setWoreMe] = useState<"idle" | "saving" | "done">("idle");
+  useEffect(() => {
+    if (treat) return;
+    let cancelled = false;
+    (async () => {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase.from("profiles").select("avatar").eq("id", user.id).maybeSingle();
+      const avatar = parseAvatar(data?.avatar);
+      if (!cancelled && avatar) setMe({ id: user.id, avatar });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [treat]);
+
+  /** Which part of the avatar this gift goes on, or null if it has none. */
+  const slotOnMe = (): Partial<AvatarConfig> | null => {
+    if (gift === "treat") return null;
+    const id = gift.id;
+    if ((GLASSES as readonly string[]).includes(id)) return { glasses: id as AvatarConfig["glasses"] };
+    if ((HATS as readonly string[]).includes(id)) return { hat: id as AvatarConfig["hat"] };
+    if ((NECKS as readonly string[]).includes(id)) return { neck: id as AvatarConfig["neck"] };
+    return null;
+  };
+
+  async function wearOnMe() {
+    const patch = slotOnMe();
+    if (!me || !patch || woreMe !== "idle") return;
+    setWoreMe("saving");
+    const { error } = await createClient()
+      .from("profiles")
+      .update({ avatar: { ...me.avatar, ...patch } })
+      .eq("id", me.id);
+    setWoreMe(error ? "idle" : "done");
+  }
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -197,6 +242,16 @@ export function GiftReveal({
           <button ref={button} type="button" onClick={wear} className="press-in relative mt-6 rounded-full bg-cream px-10 py-3 text-base font-bold text-pine shadow-lift">
             {treat ? t("gift.done") : t("gift.wear")}
           </button>
+          {!treat && me && slotOnMe() && (
+            <button
+              type="button"
+              onClick={wearOnMe}
+              disabled={woreMe !== "idle"}
+              className="press-in relative mt-3 rounded-full border-2 border-cream/70 px-8 py-2.5 text-sm font-bold text-cream disabled:opacity-90"
+            >
+              {woreMe === "done" ? `✓ ${t("gift.woreMe")}` : t("gift.wearMe")}
+            </button>
+          )}
           {!treat && (
             <button type="button" onClick={onClose} className="relative mt-3 text-sm font-semibold text-cream/80 underline-offset-4 hover:underline">
               {t("gift.later")}
