@@ -13,13 +13,14 @@
 
 export const SKINS = ["#FCE3CF", "#F5CBA7", "#E9B48A", "#D39A6C", "#B37A4E", "#925C36", "#6F4327", "#4E2F1B"] as const;
 export const HAIR_COLORS = ["#231710", "#45291A", "#6E4024", "#A2582A", "#C98A45", "#E2C07E", "#EFE6D2", "#9C9C9C", "#B8402B", "#2F3E66"] as const;
-export const EYE_COLORS = ["#2B1A12", "#6B3E1F", "#9A6B2F", "#3E6FA8", "#4A7D4A", "#7A7F86"] as const;
+export const EYE_COLORS = ["#2B1A12", "#6B3E1F", "#9A6B2F", "#3E6FA8", "#4A7D4A", "#7A7F86", "#6FB8D8", "#8A5AA8", "#C9A227", "#B7412F"] as const;
 export const TOP_COLORS = ["#233d30", "#E0915C", "#4B7FC4", "#F3E6CF", "#6E6E73", "#E88AA6", "#5E9E7A", "#3A3F4B", "#E9C25A", "#B23A3A"] as const;
 export const BOTTOM_COLORS = ["#2E3A55", "#4F6E9C", "#B9A47E", "#2B2B2E", "#7C7C80", "#59613F"] as const;
 
 export const HAIRS = [
   "short", "side", "spiky", "curly", "afro", "buzz",
-  "bob", "hime", "long", "wavy", "bun", "ponytail", "twintails", "none",
+  "bob", "hime", "long", "wavy", "bun", "ponytail", "twintails",
+  "pompadour", "mohawk", "messy", "braid", "dreads", "combover", "none",
 ] as const;
 export const EYES = ["round", "almond", "lashes", "sleepy", "smile"] as const;
 export const BROWS = ["soft", "straight", "thick", "raised"] as const;

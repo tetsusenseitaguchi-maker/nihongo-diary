@@ -11,6 +11,10 @@ import { FeedTabs } from "@/components/FeedTabs";
 import { ObieFront } from "@/components/ObieFront";
 import { UserSearch } from "@/components/UserSearch";
 import { getServerT } from "@/lib/i18n-server";
+import { TodayWriters, type TodayWriter } from "@/components/TodayWriters";
+import { parseAvatar } from "@/lib/avatar";
+import { todayInTZ } from "@/lib/date-tz";
+import { getTimezoneFromCookie } from "@/lib/tz-server";
 import { diaryHeadline } from "@/lib/diary-headline";
 import { DiscoveryFilters } from "@/components/DiscoveryFilters";
 import { seededShuffle, parseSeed, newSeed } from "@/lib/discovery/shuffle";
@@ -119,6 +123,40 @@ export default async function FeedPage({
     ...(blockedMe ?? []).map((r) => r.blocker_id as string),
   ]);
   const feedUserIds = [user.id, ...followingIds.filter((id) => !blockedUserIds.has(id))];
+
+  // ── Today's writers (top of both tabs) ────────────────────────────────────
+  // Who has written a public diary today (the viewer's today, from the same
+  // user_tz cookie as everywhere else), drawn as their avatars. Public only:
+  // discovery_entries already drops private diaries and opted-out learners;
+  // followed people's public diaries are added from diary_entries. Only people
+  // with an avatar are shown — this row is about seeing people.
+  const today = todayInTZ(await getTimezoneFromCookie());
+  const [{ data: todayPublic }, { data: todayFollowed }] = await Promise.all([
+    supabase.from("discovery_entries").select("user_id").eq("diary_date", today).limit(200),
+    supabase.from("diary_entries").select("user_id").eq("diary_date", today).eq("is_public", true).in("user_id", feedUserIds),
+  ]);
+  const todayIds = Array.from(
+    new Set([...(todayFollowed ?? []), ...(todayPublic ?? [])].map((r) => r.user_id as string)),
+  ).filter((id) => !blockedUserIds.has(id));
+  let todayWriters: TodayWriter[] = [];
+  if (todayIds.length > 0) {
+    const { data: todayProfiles } = await supabase
+      .from("profiles")
+      .select("id, username, display_name, avatar")
+      .in("id", todayIds.slice(0, 60));
+    todayWriters = (todayProfiles ?? [])
+      .map((p) => ({
+        id: p.id as string,
+        username: (p.username as string | null) ?? null,
+        name: ((p.display_name as string | null) || (p.username as string | null) || "").trim(),
+        avatar: parseAvatar(p.avatar),
+        isMe: p.id === user.id,
+      }))
+      .filter((w): w is TodayWriter => w.avatar !== null)
+      // you first, then the people you follow, then everyone else
+      .sort((a, b) => Number(b.isMe) - Number(a.isMe) || Number(followingIds.includes(b.id)) - Number(followingIds.includes(a.id)))
+      .slice(0, 24);
+  }
 
   const params = await searchParams;
   const tab = params.tab === "discovery" ? "discovery" : "following";
@@ -304,6 +342,10 @@ export default async function FeedPage({
         </div>
 
         {tabs}
+
+      <TodayWriters writers={todayWriters} title={t("feed.todayWriters")} youLabel={t("feed.todayYou")} />
+
+        <TodayWriters writers={todayWriters} title={t("feed.todayWriters")} youLabel={t("feed.todayYou")} />
 
         <DiscoveryFilters sort={sort} seed={seed} filters={filters} />
 

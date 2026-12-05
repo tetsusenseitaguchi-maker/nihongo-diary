@@ -72,6 +72,29 @@ function hairFront(a: AvatarConfig, fill: string, w: number): ReactNode {
     case "ponytail":
     case "twintails":
       return <path d="M30 51 Q27 18 60 18 Q93 18 90 51 Q87 40 77 37 Q68 33 60 37 Q52 33 43 37 Q33 40 30 51 Z" {...s} />;
+    case "pompadour":
+      return <path d="M30 51 Q27 30 34 22 Q36 10 52 7 Q62 2 74 7 Q90 10 91 26 Q92 38 90 51 Q88 41 83 36 Q76 25 62 27 Q50 28 44 35 Q35 39 30 51 Z" {...s} />;
+    case "mohawk":
+      return (
+        <g>
+          <path d="M32 46 Q31 25 60 25 Q89 25 88 46 Q76 34 60 34 Q44 34 32 46 Z" {...s} opacity={w ? 0.55 : 1} />
+          <path d="M51 34 L49 20 L54 22 L53 8 L58 12 L60 -2 L62 12 L67 8 L66 22 L71 20 L69 34 Q60 31 51 34 Z" {...s} />
+        </g>
+      );
+    case "messy":
+      return <path d="M30 52 Q24 44 28 38 Q22 30 32 26 Q30 14 44 16 Q48 6 60 11 Q72 4 78 15 Q92 14 90 26 Q98 32 92 40 Q95 46 90 52 Q88 41 81 37 L77 44 L72 35 L66 42 L61 34 L54 41 L49 34 Q39 36 34 45 Z" {...s} />;
+    case "braid":
+      return <path d="M30 52 Q27 16 60 16 Q93 16 90 52 Q88 40 82 35 Q68 46 43 35 Q36 38 33 46 Q31 49 30 52 Z" {...s} />;
+    case "dreads":
+      return <path d="M30 56 Q26 17 60 17 Q94 17 90 56 Q88 42 82 38 Q80 46 76 40 Q72 46 68 38 Q64 46 60 38 Q56 46 52 38 Q48 46 44 40 Q40 46 38 38 Q32 42 30 56 Z" {...s} />;
+    case "combover":
+      // a bald top with hair left only around the sides, and three brave strands across
+      return (
+        <g>
+          <path d="M30 60 Q27 44 33 37 Q36 46 35.6 58 Z M90 60 Q93 44 87 37 Q84 46 84.4 58 Z" {...s} />
+          {w > 0 && <path d="M35 37 Q58 22 85 33 M36 34 Q60 19 84 30 M38 31 Q60 18 82 27" fill="none" stroke={fill} strokeWidth={1.6} strokeLinecap="round" />}
+        </g>
+      );
     default:
       return null;
   }
@@ -105,6 +128,28 @@ function HairBack({ a, col }: { a: AvatarConfig; col: string }) {
           <path d="M80 34 l6 6" stroke={TOP_COLORS[1]} strokeWidth={4} strokeLinecap="round" />
         </g>
       );
+    case "braid":
+      // one braid over the shoulder
+      return (
+        <g>
+          {[0, 1, 2, 3, 4].map((i) => (
+            <ellipse key={i} cx={84 + i * 0.9} cy={58 + i * 9} rx={6 - i * 0.4} ry={5.6} fill={dark} stroke={LINE} strokeWidth={1.8} />
+          ))}
+          <path d="M84.4 98 l-1 6 M88 98 l1 6 M86 98 v7" stroke={dark} strokeWidth={2.2} strokeLinecap="round" />
+          <circle cx={87.2} cy={96} r={2.4} fill={TOP_COLORS[1]} stroke={LINE} strokeWidth={1.3} />
+        </g>
+      );
+    case "dreads":
+      return (
+        <g>
+          {[30, 36, 42, 78, 84, 90].map((x, i) => (
+            <path key={x} d={`M${x} 46 Q${x + (i < 3 ? -2 : 2)} 70 ${x + (i < 3 ? -1 : 1)} ${86 + (i % 3) * 3}`} stroke={LINE} strokeWidth={7.6} strokeLinecap="round" fill="none" />
+          ))}
+          {[30, 36, 42, 78, 84, 90].map((x, i) => (
+            <path key={`f${x}`} d={`M${x} 46 Q${x + (i < 3 ? -2 : 2)} 70 ${x + (i < 3 ? -1 : 1)} ${86 + (i % 3) * 3}`} stroke={dark} strokeWidth={4.4} strokeLinecap="round" fill="none" />
+          ))}
+        </g>
+      );
     case "twintails":
       return (
         <g>
@@ -136,6 +181,21 @@ function HairDetail({ a, col }: { a: AvatarConfig; col: string }) {
       );
     case "buzz":
       return <g>{shine("M44 27 Q50 25 55 25")}</g>;
+    case "mohawk":
+      return <g>{shine("M57 12 Q58.6 6 60 3")}</g>;
+    case "dreads":
+      return <g>{lock("M44 26 Q46 32 44 38 M60 22 V36 M76 26 Q74 32 76 38")}</g>;
+    case "combover":
+      return <path d="M48 26 Q54 22.6 60 22.6" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" opacity={0.45} />;
+    case "pompadour":
+      return (
+        <g>
+          {shine("M44 14 Q56 7 70 9")}
+          {lock("M46 20 Q62 13 80 20")}
+          {lock("M83 36 Q86 28 82 22")}
+          {lock("M36 36 Q34 30 37 25")}
+        </g>
+      );
     case "none":
       return <path d="M46 26 Q52 23 58 23" fill="none" stroke="#fff" strokeWidth={2} strokeLinecap="round" opacity={0.35} />;
     case "side":

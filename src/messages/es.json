@@ -73,6 +73,8 @@
   "dashboard.feedDesc": "Mira lo que escriben los demás — inspírate y conecta.",
   "dashboard.feedButton": "Ver Feed",
   "feed.title": "Feed de Aprendizaje",
+  "feed.todayWriters": "Escribieron hoy",
+  "feed.todayYou": "Tú",
   "feed.subtitle": "Anímate mutuamente — un poco cada día.",
   "feed.empty": "Tu feed está vacío por ahora",
   "feed.emptyDesc": "Sigue a otros estudiantes para ver su progreso aquí.",

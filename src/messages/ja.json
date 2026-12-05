@@ -73,6 +73,8 @@
   "dashboard.feedDesc": "他の学習者の日記を読んで、つながろう。",
   "dashboard.feedButton": "フィードを見る",
   "feed.title": "みんなの学習",
+  "feed.todayWriters": "今日書いた人",
+  "feed.todayYou": "あなた",
   "feed.subtitle": "毎日ちょっとずつ、いっしょに。",
   "feed.empty": "まだフィードに投稿がありません",
   "feed.emptyDesc": "他の学習者をフォローすると、ここに表示されます。",

@@ -73,6 +73,8 @@
   "dashboard.feedDesc": "다른 사람들이 무엇을 쓰는지 보세요 — 영감을 얻고 연결되세요.",
   "dashboard.feedButton": "피드 보기",
   "feed.title": "학습 피드",
+  "feed.todayWriters": "오늘 쓴 사람",
+  "feed.todayYou": "나",
   "feed.subtitle": "서로 응원해요 — 매일 조금씩.",
   "feed.empty": "피드가 아직 비어있어요",
   "feed.emptyDesc": "다른 학습자를 팔로우하면 여기서 진행 상황을 볼 수 있어요.",

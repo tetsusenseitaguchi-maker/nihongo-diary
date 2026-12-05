@@ -73,6 +73,8 @@
   "dashboard.feedDesc": "See what others are writing — get inspired and connect.",
   "dashboard.feedButton": "View Feed",
   "feed.title": "Learning Feed",
+  "feed.todayWriters": "Wrote today",
+  "feed.todayYou": "You",
   "feed.subtitle": "Cheer each other on — a little every day.",
   "feed.empty": "Your feed is quiet for now",
   "feed.emptyDesc": "Follow other learners to see their progress here.",

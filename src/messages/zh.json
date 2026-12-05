@@ -73,6 +73,8 @@
   "dashboard.feedDesc": "看看其他人在写什么 — 获得灵感，相互交流。",
   "dashboard.feedButton": "查看动态",
   "feed.title": "学习动态",
+  "feed.todayWriters": "今天写了日记的人",
+  "feed.todayYou": "你",
   "feed.subtitle": "相互加油 — 每天进步一点。",
   "feed.empty": "你的动态还没有内容",
   "feed.emptyDesc": "关注其他学习者，在这里看到他们的进步。",
