@@ -328,7 +328,6 @@ function Torso({ a }: { a: AvatarConfig }) {
     "M44.2 90.4 Q44.4 87.2 47.6 86.4 L53.6 85 Q60 86.6 66.4 85 L72.4 86.4 Q75.6 87.2 75.8 90.4 L76.6 119.8 Q76.6 122.6 73.8 122.8 Q60 123.6 46.2 122.8 Q43.4 122.6 43.4 119.8 Z";
   return (
     <g>
-      {a.top === "hoodie" && <path d="M45.6 90.6 Q45.4 78.6 60 78.8 Q74.6 78.6 74.4 90.6 Q60 95.6 45.6 90.6 Z" fill={dark} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />}
       <path d={body} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
       {/* light from the upper left: shade down the right side, a little under the collar */}
       <path d="M70.6 86 L72.4 86.4 Q75.6 87.2 75.8 90.4 L76.6 119.8 Q76.6 122.6 73.8 122.8 L70.4 123 Q72 104 70.6 86 Z" fill={dark} opacity={0.28} />
@@ -344,11 +343,17 @@ function Torso({ a }: { a: AvatarConfig }) {
       )}
       {a.top === "hoodie" && (
         <g>
-          <path d="M56 91 Q55.6 96 56.2 100 M64 91 Q64.4 96 63.8 100" fill="none" stroke={LINE} strokeWidth={1.2} strokeLinecap="round" />
-          <circle cx={56.2} cy={101} r={1.2} fill={LINE} />
-          <circle cx={63.8} cy={101} r={1.2} fill={LINE} />
-          <path d="M50 119.8 Q50.6 111.6 52.6 109.6 H67.4 Q69.4 111.6 70 119.8" fill={shade(col, -10)} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
-          <path d="M43.8 118.4 Q60 120.6 76.2 118.4" fill="none" stroke={dark} strokeWidth={2.2} opacity={0.55} />
+          {/* the neckline: two sides of the hood crossing in front */}
+          <path d="M52.6 85.2 Q55 91.6 60.6 93.4 L62.4 91.2 Q57.4 89 55.6 85 Z" fill={shade(col, -14)} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
+          <path d="M67.4 85.2 Q65.6 90.8 60.6 93.4 L58.8 91.4 Q63.2 89.2 64.4 85 Z" fill={shade(col, -6)} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
+          {/* drawstrings */}
+          <path d="M57 90.6 Q56.6 95 57.2 99 M63.4 90.6 Q63.8 95 63.2 99" fill="none" stroke="#FBF6EC" strokeWidth={1.4} strokeLinecap="round" />
+          <circle cx={57.2} cy={99.6} r={1} fill="#FBF6EC" stroke={LINE} strokeWidth={0.6} />
+          <circle cx={63.2} cy={99.6} r={1} fill="#FBF6EC" stroke={LINE} strokeWidth={0.6} />
+          {/* kangaroo pocket */}
+          <path d="M50.6 118.6 L52.6 108.8 H67.4 L69.4 118.6" fill="none" stroke={dark} strokeWidth={1.4} strokeLinejoin="round" />
+          {/* ribbed hem */}
+          <path d="M43.6 119.2 Q60 121.2 76.4 119.2" fill="none" stroke={dark} strokeWidth={2} opacity={0.5} />
         </g>
       )}
       {a.top === "shirt" && (
@@ -472,6 +477,16 @@ export function AvatarFigure({
       <g transform={`translate(0 ${ty})`}>
         <g className="av-upper" style={pv(60, 121)}>
           <HairBack a={a} col={hair} />
+          {a.top === "hoodie" && (
+            // the hood, lying on the shoulders behind the neck
+            <path
+              d="M47 88 Q46.4 81.4 52.4 79.6 Q60 77.8 67.6 79.6 Q73.6 81.4 73 88 Z"
+              fill={shade(TOP_COLORS[a.topColor], -24)}
+              stroke={LINE}
+              strokeWidth={2}
+              strokeLinejoin="round"
+            />
+          )}
           {/* neck */}
           <path d="M52.8 72 H67.2 V89 Q60 92 52.8 89 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
           <path d="M52.8 76 Q60 82 67.2 76 V73 H52.8 Z" fill={skinShadow} opacity={0.55} />
