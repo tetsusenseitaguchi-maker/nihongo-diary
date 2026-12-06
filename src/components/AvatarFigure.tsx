@@ -59,7 +59,8 @@ function hairFront(a: AvatarConfig, fill: string, w: number): ReactNode {
     case "afro":
       return <Blob parts={fluff(60, 27, 32, 12, 12, 8, 0.4)} fill={fill} w={w} />;
     case "buzz":
-      return <path d="M31 47 Q30 22 60 22 Q90 22 89 47 Q78 33 60 33 Q42 33 31 47 Z" {...s} />;
+      // very short: a soft tone over the scalp with a gentle hairline, no hard outline
+      return <path d="M31.2 47 Q30 22.6 60 22.4 Q90 22.6 88.8 47 Q86 38 80 35.4 Q70 32.6 60 33 Q50 32.6 40 35.4 Q34 38 31.2 47 Z" fill={fill} opacity={w ? 0.62 : 1} />;
     case "bob":
       return <path d="M28 68 Q25 16 60 16 Q95 16 92 68 L86 68 Q87 48 80 38 Q72 44 60 40 Q48 44 40 38 Q33 48 34 68 Z" {...s} />;
     case "hime":
@@ -76,14 +77,14 @@ function hairFront(a: AvatarConfig, fill: string, w: number): ReactNode {
       // short, with the fringe brushed up and back off the forehead
       return <path d="M30 50 Q27 28 35 21 Q38 11 50 9 Q56 4 64 7 Q70 3 76 9 Q88 11 90 25 Q93 37 90 50 Q88 41 84 37 Q82 30 76 30 Q77 22 70 20 Q64 26 58 22 Q54 28 48 27 Q46 33 40 34 Q34 38 30 50 Z" {...s} />;
     case "centerpart":
-      return <path d="M30 54 Q27 16 60 16 Q93 16 90 54 Q88 42 83 35 Q74 28 62 24.4 L60 21.6 L58 24.4 Q46 28 37 35 Q32 42 30 54 Z" {...s} />;
+      return <path d="M30 56 Q27 16 60 16 Q93 16 90 56 Q88.6 44 84 37.6 Q77 31 68 28.6 Q63 26 60.8 21.8 L60 20.6 L59.2 21.8 Q57 26 52 28.6 Q43 31 36 37.6 Q31.4 44 30 56 Z" {...s} />;
     case "pompadour":
       return <path d="M30 51 Q27 30 34 22 Q36 10 52 7 Q62 2 74 7 Q90 10 91 26 Q92 38 90 51 Q88 41 83 36 Q76 25 62 27 Q50 28 44 35 Q35 39 30 51 Z" {...s} />;
     case "mohawk":
       return (
         <g>
-          <path d="M32 46 Q31 25 60 25 Q89 25 88 46 Q76 34 60 34 Q44 34 32 46 Z" {...s} opacity={w ? 0.55 : 1} />
-          <path d="M51 34 L49 20 L54 22 L53 8 L58 12 L60 -2 L62 12 L67 8 L66 22 L71 20 L69 34 Q60 31 51 34 Z" {...s} />
+          <path d="M31.4 46 Q30.4 23 60 22.8 Q89.6 23 88.6 46 Q80 35 60 34.6 Q40 35 31.4 46 Z" fill={fill} opacity={w ? 0.28 : 0} />
+          <path d="M51.4 35.4 Q49.4 29 50 23 Q47.6 19 47.4 14.6 Q51 16.4 53 18.4 Q52.6 12 54.4 7.6 Q57 10.6 58.2 14.4 Q59 7.4 61.4 3.4 Q63.2 8 63.4 13.6 Q65.6 9.6 68.6 8 Q69.4 13 68.2 18 Q70.6 16.4 73 15.6 Q72.6 20.6 70.2 23.6 Q70.8 29.4 68.6 35.4 Q60 32.8 51.4 35.4 Z" {...s} />
         </g>
       );
     case "messy":
@@ -96,8 +97,8 @@ function hairFront(a: AvatarConfig, fill: string, w: number): ReactNode {
       // a bald top with hair left only around the sides, and three brave strands across
       return (
         <g>
-          <path d="M30 60 Q27 44 33 37 Q36 46 35.6 58 Z M90 60 Q93 44 87 37 Q84 46 84.4 58 Z" {...s} />
-          {w > 0 && <path d="M35 37 Q58 22 85 33 M36 34 Q60 19 84 30 M38 31 Q60 18 82 27" fill="none" stroke={fill} strokeWidth={1.6} strokeLinecap="round" />}
+          <path d="M31.2 52 Q30.4 43 34.4 38.4 Q36.4 44 36 50.6 Q33.6 51.6 31.2 52 Z M88.8 52 Q89.6 43 85.6 38.4 Q83.6 44 84 50.6 Q86.4 51.6 88.8 52 Z" fill={fill} stroke={w ? LINE : "none"} strokeWidth={w ? 1.4 : 0} strokeLinejoin="round" />
+          {w > 0 && <path d="M36 36.4 Q58 24.6 84.4 33.6 M37.6 33 Q60 21.6 83 30.4" fill="none" stroke={fill} strokeWidth={1.3} strokeLinecap="round" opacity={0.9} />}
         </g>
       );
     default:
@@ -187,7 +188,12 @@ function HairDetail({ a, col }: { a: AvatarConfig; col: string }) {
     case "buzz":
       return <g>{shine("M44 27 Q50 25 55 25")}</g>;
     case "mohawk":
-      return <g>{shine("M57 12 Q58.6 6 60 3")}</g>;
+      return (
+        <g>
+          {shine("M56.6 16 Q57.6 11 60.6 6.4")}
+          {lock("M60 34 Q59.6 26 61 18")}
+        </g>
+      );
     case "upbang":
       return (
         <g>
@@ -202,9 +208,9 @@ function HairDetail({ a, col }: { a: AvatarConfig; col: string }) {
         <g>
           {shine("M40 27 Q45 22 52 20")}
           {shine("M68 20 Q75 22 80 27")}
-          {lock("M60 18 V23")}
-          {lock("M56 25 Q44 30 38 42")}
-          {lock("M64 25 Q76 30 82 42")}
+          {lock("M57.6 23.6 Q47 28 39 38")}
+          {lock("M62.4 23.6 Q73 28 81 38")}
+          {lock("M54 19 Q46 22 41 29")}
         </g>
       );
     case "dreads":

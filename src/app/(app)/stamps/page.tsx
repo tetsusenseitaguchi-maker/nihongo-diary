@@ -4,7 +4,8 @@ import { createClient } from "@/lib/supabase/server";
 import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
 import { Wardrobe } from "@/components/Wardrobe";
-import { giftsFor, isAfterGiftStart } from "@/lib/gifts";
+import { giftDaysCount, giftsFor } from "@/lib/gifts";
+import { getTimezoneFromCookie } from "@/lib/tz-server";
 import { DESTINATIONS } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
 import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
@@ -41,7 +42,7 @@ export default async function StampsPage() {
   // (lib/gifts.ts). The オビ図鑑 of cards was retired 2026-12-05 — too much
   // on one page.
   const rows = (data ?? []) as { id: string; created_at: string | null }[];
-  const { items: giftItems, treats } = giftsFor(rows.filter((r) => isAfterGiftStart(r.created_at)).length);
+  const { items: giftItems, treats } = giftsFor(giftDaysCount(rows, await getTimezoneFromCookie()));
 
   const t = await getServerT();
   const locale = await getLocaleFromCookie();

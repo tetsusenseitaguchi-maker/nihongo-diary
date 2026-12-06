@@ -1,7 +1,8 @@
 /**
  * What Obie's gift box gives (from 2026-12-05): things for him to wear.
  *
- * One new item per diary, in this fixed order — so nobody gets the same item
+ * One new item a day (the first diary of the day — see "One gift a day"
+ * below), in this fixed order — so nobody gets the same item
  * twice until they have all of them, and the box keeps meaning something for
  * someone who writes every day. After the last item, each gift is a treat
  * (おやつ) for Obie; adding new items to the end of the list later turns the
@@ -130,19 +131,39 @@ export function addOwnedGift(id: string): void {
   }
 }
 
+/* ── One gift a day (2026-12-06) ────────────────────────────────────────────
+   The box comes with the first diary of each day, not with every diary — so
+   writing five in an afternoon does not empty the list. "Day" is the day the
+   diary was actually written (created_at) in the learner's time zone, not its
+   diary_date, which can be set to a past day. */
+
+/** The local calendar day (YYYY-MM-DD) a timestamp falls on in `tz`. */
+export function giftDayOf(createdAt: string, tz: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(createdAt));
+  } catch {
+    return createdAt.slice(0, 10);
+  }
+}
+
+/** How many gifts have come: the number of distinct days with a diary since GIFT_START. */
+export function giftDaysCount(rows: { created_at: string | null }[], tz: string): number {
+  return new Set(rows.filter((r) => isAfterGiftStart(r.created_at)).map((r) => giftDayOf(r.created_at as string, tz))).size;
+}
+
 /**
- * Which gift a diary brought: its place among the learner's diaries since
- * GIFT_START, oldest first. -1 for a diary from before the switch (it brought
- * a card then, and nothing now). Used by the complete card, so the item it
- * shows is the same one the server counts as owned.
+ * Which gift a diary brought: -1 if none (written before GIFT_START, or not
+ * the first diary of its day); otherwise how many earlier days since
+ * GIFT_START had a diary. Used by the complete card, so the item it shows is
+ * the same one the server counts as owned.
  */
-export function giftIndexOf(
-  rows: { id: string; created_at: string | null }[],
-  diaryId: string,
-): number {
+export function giftIndexOf(rows: { id: string; created_at: string | null }[], diaryId: string, tz: string): number {
   const self = rows.find((r) => r.id === diaryId);
   // Just saved and not in the list yet: it is the newest.
   const at = self?.created_at ?? new Date().toISOString();
   if (!isAfterGiftStart(at)) return -1;
-  return rows.filter((r) => r.id !== diaryId && isAfterGiftStart(r.created_at) && (r.created_at as string) < at).length;
+  const day = giftDayOf(at, tz);
+  const earlier = rows.filter((r) => r.id !== diaryId && isAfterGiftStart(r.created_at) && (r.created_at as string) < at);
+  if (earlier.some((r) => giftDayOf(r.created_at as string, tz) === day)) return -1;
+  return new Set(earlier.map((r) => giftDayOf(r.created_at as string, tz))).size;
 }
