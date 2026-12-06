@@ -1,3 +1,5 @@
+import { GIFT_ITEMS } from "@/lib/gifts";
+
 /**
  * The learner's own avatar — a small, round, full-body figure drawn in Obie's
  * style, who stands beside Obie and stands in for the learner wherever a
@@ -20,22 +22,24 @@ export const BOTTOM_COLORS = ["#2E3A55", "#4F6E9C", "#B9A47E", "#2B2B2E", "#7C7C
 export const HAIRS = [
   "short", "side", "spiky", "curly", "afro", "buzz",
   "bob", "hime", "long", "wavy", "bun", "ponytail", "twintails",
-  "pompadour", "mohawk", "messy", "braid", "dreads", "combover", "none",
+  "upbang", "centerpart", "pompadour", "mohawk", "messy", "braid", "dreads", "combover", "none",
 ] as const;
 export const EYES = ["round", "almond", "lashes", "sleepy", "smile"] as const;
 export const BROWS = ["soft", "straight", "thick", "raised"] as const;
 export const MOUTHS = ["smile", "grin", "small", "cat"] as const;
 export const BEARDS = ["none", "stubble", "mustache", "goatee", "full"] as const;
 export const EXTRAS = ["none", "freckles", "mole"] as const;
-export const TOPS = ["tee", "polo", "shirt", "hoodie", "sweater", "cardigan", "jacket"] as const;
-export const BOTTOMS = ["pants", "shorts", "skirt"] as const;
+export const TOPS = ["tee", "shirt", "hoodie", "sweater", "border", "polo", "cardigan", "jacket", "denim", "down"] as const;
+export const BOTTOMS = ["pants", "jeans", "shorts", "skirt"] as const;
+export const SHOES = ["sneakers", "hightops", "boots", "loafers"] as const;
 export const HEIGHTS = ["short", "mid", "tall"] as const;
 
-/* Extras, from Obie's gift box (lib/gifts.ts): the same items he gets, drawn
-   for a person. Locked in the editor until the gift has been received. */
-export const GLASSES = ["none", "roundglasses", "sunglasses", "heartglasses", "starglasses"] as const;
-export const HATS = ["none", "ribbon", "beanie", "partyhat", "sunflower", "headphones", "chefhat", "bunny"] as const;
-export const NECKS = ["none", "necktie", "bell"] as const;
+/* Extras. Plain round glasses are there from the start (for people who wear
+   glasses); everything else here comes from the gift box. */
+export const GLASSES = ["none", "round", "square", "roundglasses", "sunglasses", "heartglasses", "starglasses"] as const;
+export const HATS = ["none", "cap", "knit", "ribbon", "beanie", "partyhat", "sunflower", "headphones", "chefhat", "bunny"] as const;
+export const NECKS = ["none", "scarf", "necklace", "necktie", "bell"] as const;
+export const WRISTS = ["none", "watch"] as const;
 
 export type AvatarConfig = {
   skin: number;
@@ -51,10 +55,12 @@ export type AvatarConfig = {
   topColor: number;
   bottom: (typeof BOTTOMS)[number];
   bottomColor: number;
+  shoes: (typeof SHOES)[number];
   height: (typeof HEIGHTS)[number];
   glasses: (typeof GLASSES)[number];
   hat: (typeof HATS)[number];
   neck: (typeof NECKS)[number];
+  wrist: (typeof WRISTS)[number];
 };
 
 export const DEFAULT_AVATAR: AvatarConfig = {
@@ -71,10 +77,12 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   topColor: 0,
   bottom: "pants",
   bottomColor: 0,
+  shoes: "sneakers",
   height: "mid",
   glasses: "none",
   hat: "none",
   neck: "none",
+  wrist: "none",
 };
 
 function pickIn<T extends string>(list: readonly T[], v: unknown, fallback: T): T {
@@ -103,9 +111,29 @@ export function parseAvatar(raw: unknown): AvatarConfig | null {
     topColor: idx(r.topColor, TOP_COLORS.length, d.topColor),
     bottom: pickIn(BOTTOMS, r.bottom, d.bottom),
     bottomColor: idx(r.bottomColor, BOTTOM_COLORS.length, d.bottomColor),
+    shoes: pickIn(SHOES, r.shoes, d.shoes),
     height: pickIn(HEIGHTS, r.height, d.height),
     glasses: pickIn(GLASSES, r.glasses, d.glasses),
     hat: pickIn(HATS, r.hat, d.hat),
     neck: pickIn(NECKS, r.neck, d.neck),
+    wrist: pickIn(WRISTS, r.wrist, d.wrist),
   };
 }
+
+/* ── What is earned, and what is there from the start ─────────────────────
+   Skin, eyes, face, beards, and hair that is about who you are (curly, afro,
+   dreads, braids, buzz, bald…) are always free: nobody should have to earn
+   looking like themselves. Fashion — most clothes, shoes, accessories and a
+   few playful hairstyles — comes from the gift box (lib/gifts.ts), one per
+   diary. Obie's own items that a person can wear (his glasses, hats, tie,
+   bell) unlock for the avatar when he gets them. */
+
+/** The gift id that unlocks this value of this part, or null if it is free. */
+export function giftIdFor(part: string, value: string): string | null {
+  if (value === "none") return null;
+  for (const g of GIFT_ITEMS) {
+    if (g.slot === "avatar" ? g.part === part && g.value === value : g.id === value && OBIE_PARTS.includes(part)) return g.id;
+  }
+  return null;
+}
+const OBIE_PARTS = ["glasses", "hat", "neck"];

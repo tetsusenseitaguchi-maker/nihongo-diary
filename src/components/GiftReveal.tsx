@@ -6,12 +6,13 @@ import { Furigana } from "@/components/Furigana";
 import { LivingObie, type Act } from "@/components/LivingObie";
 import { ObieGiftBox } from "@/components/ObieGiftBox";
 import { useT } from "@/contexts/locale";
-import type { GiftItem } from "@/lib/gifts";
+import { giftNameKey, type GiftItem } from "@/lib/gifts";
 import type { Rarity } from "@/lib/obie-cards";
 import { playGiftOpen } from "@/lib/sfx";
 import { saveFace, saveOutfit, type FaceId, type OutfitId } from "@/lib/wardrobe";
 import { createClient } from "@/lib/supabase/client";
-import { GLASSES, HATS, NECKS, parseAvatar, type AvatarConfig } from "@/lib/avatar";
+import { DEFAULT_AVATAR, GLASSES, HATS, NECKS, parseAvatar, type AvatarConfig } from "@/lib/avatar";
+import { LivingAvatar } from "@/components/LivingAvatar";
 
 /**
  * Obie's gift, full screen — the Duolingo-style moment.
@@ -88,6 +89,7 @@ export function GiftReveal({
   /** Which part of the avatar this gift goes on, or null if it has none. */
   const slotOnMe = (): Partial<AvatarConfig> | null => {
     if (gift === "treat") return null;
+    if (gift.slot === "avatar" && gift.part && gift.value) return { [gift.part]: gift.value } as Partial<AvatarConfig>;
     const id = gift.id;
     if ((GLASSES as readonly string[]).includes(id)) return { glasses: id as AvatarConfig["glasses"] };
     if ((HATS as readonly string[]).includes(id)) return { hat: id as AvatarConfig["hat"] };
@@ -134,7 +136,18 @@ export function GiftReveal({
     }, 820);
   }
 
-  function wear() {
+  async function wear() {
+    if (gift !== "treat" && gift.slot === "avatar") {
+      // Something for the learner: put it on them (their avatar), or, with no
+      // avatar yet, take them to make one.
+      if (me) {
+        await wearOnMe();
+        onClose();
+      } else {
+        window.location.assign("/avatar");
+      }
+      return;
+    }
     if (gift !== "treat") {
       if (gift.slot === "face") saveFace(gift.id as FaceId);
       else saveOutfit(gift.id as OutfitId);
@@ -144,7 +157,9 @@ export function GiftReveal({
 
   if (!mounted) return null;
 
-  const name = gift === "treat" ? "" : t(gift.slot === "face" ? `wardrobe.face.${gift.id}` : `wardrobe.item.${gift.id}`);
+  const name = gift === "treat" ? "" : t(giftNameKey(gift));
+  const forMe = gift !== "treat" && gift.slot === "avatar";
+  const meWearing = forMe ? ({ ...(me?.avatar ?? DEFAULT_AVATAR), ...(slotOnMe() ?? {}) } as AvatarConfig) : null;
 
   return createPortal(
     <div role="dialog" aria-modal="true" aria-label={t("gift.title")} className="gift-stage fixed inset-0 z-[60] flex flex-col items-center justify-center overflow-hidden bg-pine px-6 text-center">
@@ -220,14 +235,21 @@ export function GiftReveal({
                 <span className="rounded-full bg-cream px-2.5 py-0.5 text-xs font-bold text-pine">NEW</span>
               </div>
             )}
-            {/* Obie, already wearing it (the same preview attributes as the wardrobe tiles). */}
-            <span
-              className="mt-3 block"
-              data-outfit-preview={!treat && gift.slot === "outfit" ? gift.id : undefined}
-              data-face-preview={!treat && gift.slot === "face" ? gift.id : undefined}
-            >
-              <LivingObie className="h-60 w-60" interactive={false} cue={cue} />
-            </span>
+            {meWearing ? (
+              // Something for you: your avatar, already wearing it.
+              <span className="mt-3 block">
+                <LivingAvatar avatar={meWearing} className="h-60 w-44" interactive={false} act="hop" />
+              </span>
+            ) : (
+              // Obie, already wearing it (the same preview attributes as the wardrobe tiles).
+              <span
+                className="mt-3 block"
+                data-outfit-preview={!treat && gift.slot === "outfit" ? gift.id : undefined}
+                data-face-preview={!treat && gift.slot === "face" ? gift.id : undefined}
+              >
+                <LivingObie className="h-60 w-60" interactive={false} cue={cue} />
+              </span>
+            )}
             {treat && (
               <span aria-hidden className="-mt-6 text-5xl">
                 🦴
@@ -240,9 +262,9 @@ export function GiftReveal({
           </div>
 
           <button ref={button} type="button" onClick={wear} className="press-in relative mt-6 rounded-full bg-cream px-10 py-3 text-base font-bold text-pine shadow-lift">
-            {treat ? t("gift.done") : t("gift.wear")}
+            {treat ? t("gift.done") : forMe ? (me ? t("gift.tryOn") : t("avatar.makeYours")) : t("gift.wear")}
           </button>
-          {!treat && me && slotOnMe() && (
+          {!treat && !forMe && me && slotOnMe() && (
             <button
               type="button"
               onClick={wearOnMe}

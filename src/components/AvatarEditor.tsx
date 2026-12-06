@@ -20,6 +20,9 @@ import {
   GLASSES,
   HATS,
   NECKS,
+  SHOES,
+  WRISTS,
+  giftIdFor,
   HAIR_COLORS,
   HAIRS,
   HEIGHTS,
@@ -37,12 +40,14 @@ type ColorKey = "skin" | "hairColor" | "eyeColor" | "topColor" | "bottomColor";
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
 const pickIdx = (n: number) => Math.floor(Math.random() * n);
 
-/** The dice changes looks, never what someone has earned and put on. */
-function randomAvatar(keep: Pick<AvatarConfig, "glasses" | "hat" | "neck">): AvatarConfig {
+/** The dice changes looks, only among what this learner has, and leaves the
+ *  extras they have put on alone. */
+function randomAvatar(prev: AvatarConfig, has: (part: string, v: string) => boolean): AvatarConfig {
+  const pickHave = <T extends string>(part: string, list: readonly T[]) => pick(list.filter((v) => has(part, v)));
   return {
-    ...keep,
+    ...prev,
     skin: pickIdx(SKINS.length),
-    hair: pick(HAIRS),
+    hair: pickHave("hair", HAIRS),
     hairColor: pickIdx(HAIR_COLORS.length),
     eyes: pick(EYES),
     eyeColor: pickIdx(EYE_COLORS.length),
@@ -51,10 +56,11 @@ function randomAvatar(keep: Pick<AvatarConfig, "glasses" | "hat" | "neck">): Ava
     // Most people have no beard or freckles; keep the dice honest about that.
     beard: Math.random() < 0.65 ? "none" : pick(BEARDS),
     extra: Math.random() < 0.7 ? "none" : pick(EXTRAS),
-    top: pick(TOPS),
+    top: pickHave("top", TOPS),
     topColor: pickIdx(TOP_COLORS.length),
-    bottom: pick(BOTTOMS),
+    bottom: pickHave("bottom", BOTTOMS),
     bottomColor: pickIdx(BOTTOM_COLORS.length),
+    shoes: pickHave("shoes", SHOES),
     height: pick(HEIGHTS),
   };
 }
@@ -73,6 +79,12 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
   useEffect(() => {
     setOwned((prev) => new Set([...prev, ...readOwnedGifts()]));
   }, []);
+
+  /** Free, or the gift that unlocks it has been received. */
+  const has = (part: string, v: string) => {
+    const id = giftIdFor(part, v);
+    return !id || owned.has(id);
+  };
 
   const react = (act: AvatarAct) => setCue((c) => ({ act, n: c.n + 1 }));
   const set = (patch: Partial<AvatarConfig>) => {
@@ -94,50 +106,28 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
     router.refresh();
   }
 
-  /** A grid of tiles, each the avatar itself wearing that option. */
+  /** A grid of tiles, each the avatar itself wearing that option. One not
+   *  received yet shows a wrapped box and can't be picked. */
   function Options<K extends keyof AvatarConfig>({ k, values, crop = "face" }: { k: K; values: readonly AvatarConfig[K][]; crop?: "face" | "full" }) {
     return (
       <div className={`grid gap-2 ${crop === "full" ? "grid-cols-3 sm:grid-cols-5" : "grid-cols-4 sm:grid-cols-6"}`}>
         {values.map((v) => {
+          const ok = has(String(k), String(v));
           const on = a[k] === v;
           return (
             <button
               key={String(v)}
               type="button"
+              disabled={!ok}
               aria-pressed={on}
-              aria-label={`${t(`avatar.${String(k)}`)} ${String(v)}`}
-              onClick={() => set({ [k]: v } as Partial<AvatarConfig>)}
-              className={`${crop === "full" ? "aspect-[3/4] p-1" : "aspect-square"} overflow-hidden rounded-2xl border-2 transition-colors ${on ? "border-pine bg-mint/60" : "border-line bg-paper hover:border-moss"}`}
-            >
-              <AvatarFigure avatar={{ ...a, [k]: v }} crop={crop} className="h-full w-full" />
-            </button>
-          );
-        })}
-      </div>
-    );
-  }
-
-  /** Gift items: "none" plus each item, locked (a wrapped box) until received. */
-  function Extras<K extends "glasses" | "hat" | "neck">({ k, values, crop = "face" }: { k: K; values: readonly AvatarConfig[K][]; crop?: "face" | "full" }) {
-    return (
-      <div className={`grid gap-2 ${crop === "full" ? "grid-cols-3 sm:grid-cols-5" : "grid-cols-4 sm:grid-cols-6"}`}>
-        {values.map((v) => {
-          const have = v === "none" || owned.has(v);
-          const on = a[k] === v;
-          return (
-            <button
-              key={v}
-              type="button"
-              disabled={!have}
-              aria-pressed={on}
-              aria-label={have ? `${t(`avatar.${k}`)} ${v}` : t("avatar.locked")}
-              title={have ? undefined : t("avatar.locked")}
+              aria-label={ok ? `${t(`avatar.${String(k)}`)} ${String(v)}` : t("avatar.locked")}
+              title={ok ? undefined : t("avatar.locked")}
               onClick={() => set({ [k]: v } as Partial<AvatarConfig>)}
               className={`relative ${crop === "full" ? "aspect-[3/4] p-1" : "aspect-square"} overflow-hidden rounded-2xl border-2 transition-colors ${
-                on ? "border-pine bg-mint/60" : have ? "border-line bg-paper hover:border-moss" : "border-dashed border-line bg-cream"
+                on ? "border-pine bg-mint/60" : ok ? "border-line bg-paper hover:border-moss" : "border-dashed border-line bg-cream"
               }`}
             >
-              {have ? (
+              {ok ? (
                 <AvatarFigure avatar={{ ...a, [k]: v }} crop={crop} className="h-full w-full" />
               ) : (
                 <span className="grid h-full w-full place-items-center text-2xl opacity-60">🎁</span>
@@ -181,7 +171,7 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
         <button
           type="button"
           onClick={() => {
-            setA((prev) => randomAvatar({ glasses: prev.glasses, hat: prev.hat, neck: prev.neck }));
+            setA((prev) => randomAvatar(prev, has));
             setState("idle");
             react("surprise");
           }}
@@ -215,6 +205,9 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
       </div>
 
       <div className="mt-5 min-h-[260px]">
+        {(tab === "hair" || tab === "top" || tab === "extras") && (
+          <p className="mb-4 rounded-2xl bg-mint/50 px-4 py-3 text-sm text-pine">🎁 {t("avatar.extrasHint")}</p>
+        )}
         {tab === "body" && (
           <>
             <Label k="avatar.skin" />
@@ -248,13 +241,14 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
         {tab === "beard" && <Options k="beard" values={BEARDS} />}
         {tab === "extras" && (
           <>
-            <p className="mb-4 rounded-2xl bg-mint/50 px-4 py-3 text-sm text-pine">{t("avatar.extrasHint")}</p>
             <Label k="avatar.glasses" />
-            <Extras k="glasses" values={GLASSES} />
+            <Options k="glasses" values={GLASSES} />
             <Label k="avatar.hat" />
-            <Extras k="hat" values={HATS} />
+            <Options k="hat" values={HATS} />
             <Label k="avatar.neck" />
-            <Extras k="neck" values={NECKS} crop="full" />
+            <Options k="neck" values={NECKS} crop="full" />
+            <Label k="avatar.wrist" />
+            <Options k="wrist" values={WRISTS} crop="full" />
           </>
         )}
         {tab === "top" && (
@@ -267,6 +261,8 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
             <Options k="bottom" values={BOTTOMS} crop="full" />
             <Label k="avatar.bottomColor" />
             <Swatches k="bottomColor" colors={BOTTOM_COLORS} />
+            <Label k="avatar.shoes" />
+            <Options k="shoes" values={SHOES} crop="full" />
           </>
         )}
       </div>

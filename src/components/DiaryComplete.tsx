@@ -6,7 +6,9 @@ import { Furigana } from "@/components/Furigana";
 import { useT } from "@/contexts/locale";
 import { createClient } from "@/lib/supabase/client";
 import type { Rarity } from "@/lib/obie-cards";
-import { addOwnedGift, giftAt, giftIndexOf, type GiftItem } from "@/lib/gifts";
+import { addOwnedGift, giftAt, giftIndexOf, giftNameKey, type GiftItem } from "@/lib/gifts";
+import { AvatarFigure } from "@/components/AvatarFigure";
+import { DEFAULT_AVATAR } from "@/lib/avatar";
 import { ObieFront } from "@/components/ObieFront";
 import { isGiftOpened, markGiftOpened } from "@/lib/obie-gift-opened";
 import { playTick } from "@/lib/sfx";
@@ -281,20 +283,26 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
             </div>
           ) : (
             <div className="flex items-center gap-3">
-              <span
-                className="card-reveal shrink-0 rounded-xl border border-line bg-paper p-1"
-                data-outfit-preview={gift.slot === "outfit" ? gift.id : undefined}
-                data-face-preview={gift.slot === "face" ? gift.id : undefined}
-              >
-                <ObieFront className="h-20 w-20" />
-              </span>
+              {gift.slot === "avatar" ? (
+                <span className="card-reveal shrink-0 rounded-xl border border-line bg-paper p-1">
+                  <AvatarFigure avatar={{ ...(me ?? DEFAULT_AVATAR), ...(gift.part && gift.value ? { [gift.part]: gift.value } : {}) } as AvatarConfig} className="h-20 w-14" />
+                </span>
+              ) : (
+                <span
+                  className="card-reveal shrink-0 rounded-xl border border-line bg-paper p-1"
+                  data-outfit-preview={gift.slot === "outfit" ? gift.id : undefined}
+                  data-face-preview={gift.slot === "face" ? gift.id : undefined}
+                >
+                  <ObieFront className="h-20 w-20" />
+                </span>
+              )}
               <div className="min-w-0 flex-1">
                 <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${RARITY_STYLE[gift.rarity]}`}>{t(`gift.rarity.${gift.rarity}`)}</span>
                 <p className="mt-1 font-jp text-lg font-bold leading-snug text-ink">
-                  {t(gift.slot === "face" ? `wardrobe.face.${gift.id}` : `wardrobe.item.${gift.id}`)}
+                  {t(giftNameKey(gift))}
                 </p>
-                <Link href="/stamps#wardrobe" className="mt-1 inline-block text-sm font-semibold text-moss-600 hover:text-pine">
-                  {t("gift.toWardrobe")} →
+                <Link href={gift.slot === "avatar" ? "/avatar" : "/stamps#wardrobe"} className="mt-1 inline-block text-sm font-semibold text-moss-600 hover:text-pine">
+                  {gift.slot === "avatar" ? t("gift.toAvatar") : t("gift.toWardrobe")} →
                 </Link>
               </div>
             </div>

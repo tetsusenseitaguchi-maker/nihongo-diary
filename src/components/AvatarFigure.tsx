@@ -72,6 +72,11 @@ function hairFront(a: AvatarConfig, fill: string, w: number): ReactNode {
     case "ponytail":
     case "twintails":
       return <path d="M30 51 Q27 18 60 18 Q93 18 90 51 Q87 40 77 37 Q68 33 60 37 Q52 33 43 37 Q33 40 30 51 Z" {...s} />;
+    case "upbang":
+      // short, with the fringe brushed up and back off the forehead
+      return <path d="M30 50 Q27 28 35 21 Q38 11 50 9 Q56 4 64 7 Q70 3 76 9 Q88 11 90 25 Q93 37 90 50 Q88 41 84 37 Q82 30 76 30 Q77 22 70 20 Q64 26 58 22 Q54 28 48 27 Q46 33 40 34 Q34 38 30 50 Z" {...s} />;
+    case "centerpart":
+      return <path d="M30 54 Q27 16 60 16 Q93 16 90 54 Q88 42 83 35 Q74 28 62 24.4 L60 21.6 L58 24.4 Q46 28 37 35 Q32 42 30 54 Z" {...s} />;
     case "pompadour":
       return <path d="M30 51 Q27 30 34 22 Q36 10 52 7 Q62 2 74 7 Q90 10 91 26 Q92 38 90 51 Q88 41 83 36 Q76 25 62 27 Q50 28 44 35 Q35 39 30 51 Z" {...s} />;
     case "mohawk":
@@ -183,6 +188,25 @@ function HairDetail({ a, col }: { a: AvatarConfig; col: string }) {
       return <g>{shine("M44 27 Q50 25 55 25")}</g>;
     case "mohawk":
       return <g>{shine("M57 12 Q58.6 6 60 3")}</g>;
+    case "upbang":
+      return (
+        <g>
+          {shine("M42 16 Q50 9 60 9")}
+          {lock("M58 22 Q58 14 62 9")}
+          {lock("M70 20 Q71 14 75 11")}
+          {lock("M48 27 Q47 19 51 13")}
+        </g>
+      );
+    case "centerpart":
+      return (
+        <g>
+          {shine("M40 27 Q45 22 52 20")}
+          {shine("M68 20 Q75 22 80 27")}
+          {lock("M60 18 V23")}
+          {lock("M56 25 Q44 30 38 42")}
+          {lock("M64 25 Q76 30 82 42")}
+        </g>
+      );
     case "dreads":
       return <g>{lock("M44 26 Q46 32 44 38 M60 22 V36 M76 26 Q74 32 76 38")}</g>;
     case "combover":
@@ -330,6 +354,16 @@ function Beard({ a, col }: { a: AvatarConfig; col: string }) {
 
 /* ───────────────────────── body ───────────────────────── */
 
+const CREAM = "#F7F3EA";
+const DENIM = "#4F6E9C";
+/** The garment's main colour: a border tee is cream with stripes in the
+ *  chosen colour; a denim jacket is denim over a tee in the chosen colour. */
+function topFill(a: AvatarConfig): string {
+  if (a.top === "border") return CREAM;
+  if (a.top === "denim") return DENIM;
+  return TOP_COLORS[a.topColor];
+}
+
 /**
  * One continuous arm, hanging beside a slim body: every outline is drawn
  * first and every fill on top, so the elbow has no seam. The forearm lives in
@@ -338,14 +372,14 @@ function Beard({ a, col }: { a: AvatarConfig; col: string }) {
  * not a puff.
  */
 function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string }) {
-  const top = TOP_COLORS[a.topColor];
+  const top = topFill(a);
   const dark = shade(top, -30);
   const d = side === "l" ? -1 : 1;
   const sx = 60 + 14.6 * d, sy = 91;
   const ex = 60 + 17.6 * d, ey = 103.6;
   const hx = 60 + 19.4 * d, hy = 113.4;
   // short sleeves
-  const tee = a.top === "tee" || a.top === "polo";
+  const tee = a.top === "tee" || a.top === "polo" || a.top === "border";
   const fill = tee ? skin : top;
   const O = 10.4;
   const W = 7;
@@ -366,12 +400,22 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
         {!tee && (
           <path d={`M${hx - 3.2} ${hy - 2} L${hx + 3.2} ${hy - 2}`} transform={`rotate(${8 * d} ${hx} ${hy - 2})`} stroke={dark} strokeWidth={1.3} strokeLinecap="round" opacity={0.8} />
         )}
+        {side === "l" && a.wrist === "watch" && (
+          <g transform={`rotate(${8 * d} ${hx} ${hy - 1.4})`}>
+            <rect x={hx - 4.4} y={hy - 3.2} width={8.8} height={3.4} rx={1.2} fill="#C9A227" stroke={LINE} strokeWidth={1.1} />
+            <circle cx={hx} cy={hy - 1.5} r={2.6} fill="#F7F3EA" stroke="#9C7A14" strokeWidth={1.2} />
+            <path d={`M${hx} ${hy - 1.5} v-1.4 M${hx} ${hy - 1.5} h1.1`} stroke={LINE} strokeWidth={0.6} strokeLinecap="round" />
+          </g>
+        )}
         <circle cx={hx} cy={hy + 2.6} r={4.1} fill={skin} stroke={LINE} strokeWidth={2} />
       </g>
       {tee && (
         <>
           <path d={sleeve} stroke={LINE} strokeWidth={O + 2.4} strokeLinecap="butt" />
           <path d={sleeve} stroke={top} strokeWidth={W + 2.4} strokeLinecap="butt" />
+          {a.top === "border" && (
+            <path d={`M${sx + (cx - sx) * 0.55 - 4.4} ${sy + (cy - sy) * 0.55} h8.8`} transform={`rotate(${12 * d} ${sx + (cx - sx) * 0.55} ${sy + (cy - sy) * 0.55})`} stroke={TOP_COLORS[a.topColor]} strokeWidth={2.2} />
+          )}
           <path d={`M${sx + 1.2 * d} ${sy + 1} L${cx + 0.6 * d} ${cy - 0.6}`} stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.35} />
         </>
       )}
@@ -382,7 +426,7 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
 /** A slim, straight body — shoulders level with the arms, sides that fall
  *  straight, a hem — so it reads as a garment, not a balloon. */
 function Torso({ a }: { a: AvatarConfig }) {
-  const col = TOP_COLORS[a.topColor];
+  const col = topFill(a);
   const dark = shade(col, -30);
   const light = shade(col, 22);
   const body =
@@ -458,6 +502,39 @@ function Torso({ a }: { a: AvatarConfig }) {
           <path d="M48.5 106.4 l2.9 2.4 2.9 -2.4 2.9 2.4 2.9 -2.4 2.9 2.4 2.9 -2.4 2.9 2.4" fill="none" stroke={dark} strokeWidth={1.1} strokeLinejoin="round" opacity={0.55} />
         </g>
       )}
+      {a.top === "border" && (
+        <g>
+          {[95, 101, 107, 113, 119].map((y) => (
+            <path key={y} d={`M44 ${y} H76.2`} stroke={TOP_COLORS[a.topColor]} strokeWidth={2.6} />
+          ))}
+          <path d="M53.4 85.2 Q60 91.4 66.6 85.2" fill="none" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" />
+        </g>
+      )}
+      {a.top === "denim" && (
+        <g>
+          {/* the tee underneath, open front, two chest pockets, orange stitching */}
+          <path d="M54 85.2 Q57 104 58.6 123.4 H61.4 Q63 104 66 85.2 Q60 88.6 54 85.2 Z" fill={TOP_COLORS[a.topColor]} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d="M53.8 85.2 Q51.6 89 51 94.6 L55.6 96.6 Q54.8 90.6 53.8 85.2 Z M66.2 85.2 Q68.4 89 69 94.6 L64.4 96.6 Q65.2 90.6 66.2 85.2 Z" fill={shade(DENIM, -18)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M46.4 99 h7 v6 l-3.5 1.6 l-3.5 -1.6 Z M66.6 99 h7 v6 l-3.5 1.6 l-3.5 -1.6 Z" fill="none" stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
+          <path d="M46.4 101.4 h7 M66.6 101.4 h7 M44.2 113.6 H57.6 M62.4 113.6 H75.8" stroke="#E0915C" strokeWidth={0.9} strokeDasharray="1.4 1.2" />
+          <circle cx={56.8} cy={109} r={1} fill="#C9A227" />
+          <circle cx={56.6} cy={117.6} r={1} fill="#C9A227" />
+        </g>
+      )}
+      {a.top === "down" && (
+        <g>
+          {/* quilted down: stitched channels, a stand-up collar, a zip */}
+          {[96, 104, 112].map((y) => (
+            <path key={y} d={`M43.8 ${y} Q60 ${y + 2.6} 76.4 ${y}`} fill="none" stroke={dark} strokeWidth={1.3} opacity={0.75} />
+          ))}
+          {[92, 100, 108, 116].map((y) => (
+            <path key={`h${y}`} d={`M47 ${y} Q52 ${y - 1.4} 56 ${y}`} fill="none" stroke={light} strokeWidth={1.6} strokeLinecap="round" opacity={0.7} />
+          ))}
+          <path d="M60 86.6 V123.4" stroke={LINE} strokeWidth={1.2} />
+          <path d="M51.6 81.4 Q60 84.6 68.4 81.4 L68.8 87.4 Q60 91 51.2 87.4 Z" fill={shade(col, -8)} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+          <rect x={59} y={88.6} width={2} height={3.4} rx={0.6} fill="#C9C2B4" stroke={LINE} strokeWidth={0.6} />
+        </g>
+      )}
       {a.top === "jacket" && (
         <g>
           <path d="M54 85.2 Q57 104 60 123.4 Q63 104 66 85.2 Q60 88.4 54 85.2 Z" fill="#FBF6EC" stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
@@ -493,7 +570,7 @@ function Legs({ a, skin, hipY: H }: { a: AvatarConfig; skin: string; hipY: numbe
           {skinLeg(69, H + 8)}
         </>
       )}
-      {a.bottom === "pants" && (
+      {(a.bottom === "pants" || a.bottom === "jeans") && (
         <g>
           <path d={pantsTo(F - 1, false)} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
           <path d={`M70 ${H + 6} Q71 ${(H + F) / 2} 69.6 ${F - 3}`} fill="none" stroke={dark} strokeWidth={2.6} strokeLinecap="round" opacity={0.4} />
@@ -514,15 +591,62 @@ function Legs({ a, skin, hipY: H }: { a: AvatarConfig; skin: string; hipY: numbe
           <path d={`M75 ${H + 2} L80 ${H + 14.6}`} stroke={dark} strokeWidth={3} strokeLinecap="round" opacity={0.3} />
         </g>
       )}
-      {/* sneakers */}
-      {[51, 69].map((x) => (
-        <g key={x}>
-          <path d={`M${x - 7.4} 166 Q${x - 8} 157.6 ${x} 157.6 Q${x + 8.6} 157.6 ${x + 8.6} 166 Z`} fill="#F7F3EA" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-          <path d={`M${x - 6.8} 163.4 H${x + 8}`} stroke={LINE} strokeWidth={1.1} opacity={0.45} />
-          <path d={`M${x - 2} 160 h4`} stroke={shade(col, -10)} strokeWidth={1.2} strokeLinecap="round" opacity={0.6} />
+      {a.bottom === "jeans" && (
+        <g>
+          {/* front pockets, a coin pocket, gold stitching and rolled cuffs */}
+          <path d={`M45.4 ${H + 1.6} Q49 ${H + 6} 52.6 ${H + 1.6} M67.4 ${H + 1.6} Q71 ${H + 6} 74.6 ${H + 1.6}`} fill="none" stroke="#D9A441" strokeWidth={1} strokeDasharray="1.4 1" />
+          <path d={`M52.6 ${H + 6} V${F - 6} M67.4 ${H + 6} V${F - 6}`} stroke="#D9A441" strokeWidth={0.8} strokeDasharray="1.4 1.2" opacity={0.8} />
+          <path d={`M44.6 ${F - 4.6} H57.8 V${F} H44.4 Z M62.2 ${F - 4.6} H75.4 L75.6 ${F} H62.4 Z`} fill={light} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
         </g>
-      ))}
+      )}
+      <Shoes a={a} />
     </g>
+  );
+}
+
+function Shoes({ a }: { a: AvatarConfig }) {
+  return (
+    <>
+      {[51, 69].map((x) => {
+        const k = x;
+        switch (a.shoes) {
+          case "hightops":
+            return (
+              <g key={k}>
+                <path d={`M${x - 7.4} 166 L${x - 6.6} 153.4 Q${x} 151.8 ${x + 5.6} 153.6 L${x + 6} 158.4 Q${x + 8.8} 159.6 ${x + 8.6} 166 Z`} fill="#B23A3A" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+                <path d={`M${x - 7.2} 162.4 H${x + 8.4} V166 H${x - 7.4} Z`} fill={CREAM} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+                <circle cx={x - 3.4} cy={157.6} r={2.4} fill={CREAM} stroke={LINE} strokeWidth={1} />
+                <path d={`M${x + 0.6} 154.6 l3 1 M${x + 0.6} 157 l3 1`} stroke={CREAM} strokeWidth={1.1} strokeLinecap="round" />
+              </g>
+            );
+          case "boots":
+            return (
+              <g key={k}>
+                <path d={`M${x - 7} 166 L${x - 6.4} 151.6 H${x + 5.8} L${x + 6.2} 158 Q${x + 9} 159.4 ${x + 8.8} 166 Z`} fill="#7A4A22" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+                <path d={`M${x - 7} 163.6 H${x + 8.8}`} stroke="#4A2C14" strokeWidth={2.4} />
+                <path d={`M${x - 6.4} 154 H${x + 5.8}`} stroke="#9A6234" strokeWidth={1.4} />
+                <path d={`M${x - 4} 156 v4`} stroke="#A87444" strokeWidth={1.4} strokeLinecap="round" opacity={0.8} />
+              </g>
+            );
+          case "loafers":
+            return (
+              <g key={k}>
+                <path d={`M${x - 7.4} 166 Q${x - 7.8} 158.6 ${x} 158.6 Q${x + 8.8} 158.6 ${x + 8.8} 166 Z`} fill="#3A2A22" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+                <path d={`M${x - 3.6} 160.6 h7.2`} stroke="#6B4A36" strokeWidth={1.6} strokeLinecap="round" />
+                <path d={`M${x + 3} 160.2 q2.4 0.4 3.4 2.4`} fill="none" stroke="#fff" strokeWidth={1} strokeLinecap="round" opacity={0.45} />
+              </g>
+            );
+          default:
+            return (
+              <g key={k}>
+                <path d={`M${x - 7.4} 166 Q${x - 8} 157.6 ${x} 157.6 Q${x + 8.6} 157.6 ${x + 8.6} 166 Z`} fill={CREAM} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+                <path d={`M${x - 6.8} 163.4 H${x + 8}`} stroke={LINE} strokeWidth={1.1} opacity={0.45} />
+                <path d={`M${x - 2} 160 h4`} stroke={shade(BOTTOM_COLORS[a.bottomColor], -10)} strokeWidth={1.2} strokeLinecap="round" opacity={0.6} />
+              </g>
+            );
+        }
+      })}
+    </>
   );
 }
 
@@ -541,13 +665,32 @@ const heart = (cx: number, cy: number, w: number) =>
 function Glasses({ a }: { a: AvatarConfig }) {
   const temples = <path d="M41.2 53 L32.6 51.6 M78.8 53 L87.4 51.6" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" />;
   switch (a.glasses) {
-    case "roundglasses":
+    case "round":
       return (
         <g>
-          {temples}
-          <circle cx={48} cy={54} r={6.6} fill="#fff" fillOpacity={0.18} stroke={LINE} strokeWidth={1.8} />
-          <circle cx={72} cy={54} r={6.6} fill="#fff" fillOpacity={0.18} stroke={LINE} strokeWidth={1.8} />
-          <path d="M54.6 53.4 Q60 50.8 65.4 53.4" fill="none" stroke={LINE} strokeWidth={1.6} strokeLinecap="round" />
+          <path d="M41.4 53 L32.6 51.6 M78.6 53 L87.4 51.6" stroke="#1F1B22" strokeWidth={1.6} strokeLinecap="round" />
+          <circle cx={48} cy={54} r={6.4} fill="#fff" fillOpacity={0.12} stroke="#1F1B22" strokeWidth={2} />
+          <circle cx={72} cy={54} r={6.4} fill="#fff" fillOpacity={0.12} stroke="#1F1B22" strokeWidth={2} />
+          <path d="M54.4 53.4 Q60 51 65.6 53.4" fill="none" stroke="#1F1B22" strokeWidth={1.7} strokeLinecap="round" />
+        </g>
+      );
+    case "square":
+      return (
+        <g>
+          <path d="M40.6 52.6 L32.6 51.6 M79.4 52.6 L87.4 51.6" stroke="#1F1B22" strokeWidth={1.6} strokeLinecap="round" />
+          <rect x={40.6} y={49} width={14.6} height={10.4} rx={2.4} fill="#fff" fillOpacity={0.12} stroke="#1F1B22" strokeWidth={2.1} />
+          <rect x={64.8} y={49} width={14.6} height={10.4} rx={2.4} fill="#fff" fillOpacity={0.12} stroke="#1F1B22" strokeWidth={2.1} />
+          <path d="M55.2 52.4 Q60 50.6 64.8 52.4" fill="none" stroke="#1F1B22" strokeWidth={1.8} />
+        </g>
+      );
+    case "roundglasses":
+      // the gift pair: thin gold wire with a warm tint
+      return (
+        <g>
+          <path d="M41.2 53 L32.6 51.6 M78.8 53 L87.4 51.6" stroke="#B88A1E" strokeWidth={1.4} strokeLinecap="round" />
+          <circle cx={48} cy={54} r={6.6} fill="#F4C542" fillOpacity={0.16} stroke="#B88A1E" strokeWidth={1.6} />
+          <circle cx={72} cy={54} r={6.6} fill="#F4C542" fillOpacity={0.16} stroke="#B88A1E" strokeWidth={1.6} />
+          <path d="M54.6 53.4 Q60 50.8 65.4 53.4" fill="none" stroke="#B88A1E" strokeWidth={1.4} strokeLinecap="round" />
           <path d="M44.4 50.8 q2 -1.8 4.4 -1.6 M68.4 50.8 q2 -1.8 4.4 -1.6" fill="none" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" opacity={0.8} />
         </g>
       );
@@ -589,6 +732,25 @@ function Glasses({ a }: { a: AvatarConfig }) {
 function Hat({ a }: { a: AvatarConfig }) {
   const s = { stroke: LINE, strokeWidth: 2, strokeLinejoin: "round" as const };
   switch (a.hat) {
+    case "cap":
+      return (
+        <g>
+          <path d="M30 40 Q28 13 60 12.4 Q92 13 90 40 Q60 35 30 40 Z" fill="#2E3A55" {...s} />
+          <path d="M60 12.6 V36 M44 15.6 Q42 26 42 37.4 M76 15.6 Q78 26 78 37.4" fill="none" stroke="#1F2840" strokeWidth={1.2} strokeLinecap="round" />
+          <path d="M26 41.6 Q60 31.6 94 41.6 Q96 46 90 46 Q60 39.6 30 46 Q24 46 26 41.6 Z" fill="#26304A" {...s} />
+          <circle cx={60} cy={12.4} r={2.2} fill="#26304A" stroke={LINE} strokeWidth={1.4} />
+          <path d="M38 22 Q44 16 52 14.6" fill="none" stroke="#4A5878" strokeWidth={2.2} strokeLinecap="round" />
+        </g>
+      );
+    case "knit":
+      return (
+        <g>
+          <path d="M29.4 38 Q28 12.4 60 11.8 Q92 12.4 90.6 38 Z" fill="#6E6E73" {...s} />
+          <path d="M44 14.6 Q42 26 43 36 M52 12.6 Q51 26 51.6 36 M60 12 V36 M68 12.6 Q69 26 68.4 36 M76 14.6 Q78 26 77 36" fill="none" stroke="#58585D" strokeWidth={1.1} strokeLinecap="round" />
+          <path d="M27.6 35.6 Q60 31.4 92.4 35.6 L92 44 Q60 39.6 28 44 Z" fill="#7C7C82" {...s} />
+          <path d="M37 22 Q42 15.6 50 13.8" fill="none" stroke="#8C8C92" strokeWidth={2.2} strokeLinecap="round" />
+        </g>
+      );
     case "beanie":
       return (
         <g>
@@ -663,6 +825,23 @@ function Hat({ a }: { a: AvatarConfig }) {
 /** On the body, under the collar (upper-body coordinates). */
 function Neck({ a }: { a: AvatarConfig }) {
   switch (a.neck) {
+    case "necklace":
+      return (
+        <g>
+          <path d="M53.6 85.4 Q60 96 66.4 85.4" fill="none" stroke="#C9A227" strokeWidth={1.1} strokeDasharray="1 0.7" strokeLinecap="round" />
+          <path d="M60 92.4 L62.4 95.4 L60 98.6 L57.6 95.4 Z" fill="#7FC3E8" stroke={LINE} strokeWidth={1} strokeLinejoin="round" />
+          <path d="M59.2 94.4 l1 -1" stroke="#fff" strokeWidth={0.7} strokeLinecap="round" />
+        </g>
+      );
+    case "scarf":
+      return (
+        <g>
+          <path d="M66.6 88 Q71.4 98 69.6 110 L63.8 110.6 Q64.6 99 61.6 90 Z" fill="#B8402B" stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+          <path d="M64 106.6 l5.8 -0.6 M63.6 110.6 l0.4 2.4 M66 110.4 l0.3 2.6 M68.4 110.2 l0.2 2.6" stroke={LINE} strokeWidth={1.1} strokeLinecap="round" />
+          <path d="M50.6 82.6 Q60 87.6 69.4 82.6 L70.8 89.6 Q60 95.6 49.2 89.6 Z" fill="#C8553D" stroke={LINE} strokeWidth={1.8} strokeLinejoin="round" />
+          <path d="M51.2 86.2 Q60 91 68.8 86.2" fill="none" stroke="#E07A5F" strokeWidth={1.6} strokeLinecap="round" />
+        </g>
+      );
     case "necktie":
       return (
         <g>

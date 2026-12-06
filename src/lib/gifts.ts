@@ -12,6 +12,9 @@
  * the walk works from the diary count. Deleting a diary moves the count back
  * one, which is fine: the item comes back with the next diary.
  *
+ * From 2026-12-06 the list goes on with things for the learner's own avatar
+ * (slot "avatar"): clothes, shoes, accessories and a few playful hairstyles.
+ *
  * Before GIFT_START the gift was a card (lib/obie-cards.ts). Those cards stay
  * in the オビ図鑑 as they were; no diary after it gives a card.
  */
@@ -19,9 +22,17 @@ import type { Rarity } from "@/lib/obie-cards";
 
 export const GIFT_START = "2026-12-05T13:30:00Z";
 
-export type GiftSlot = "outfit" | "face";
+export type GiftSlot = "outfit" | "face" | "avatar";
 
-export type GiftItem = { id: string; slot: GiftSlot; rarity: Rarity };
+/**
+ * outfit / face: something for Obie (lib/wardrobe.ts), which the learner's
+ * avatar can wear too where it has a place for it (lib/avatar.ts).
+ * avatar: something only for the learner's avatar — `part` is the field of
+ * AvatarConfig it sets and `value` what it sets it to.
+ */
+export type GiftItem = { id: string; slot: GiftSlot; rarity: Rarity; part?: string; value?: string };
+
+const av = (part: string, value: string, rarity: Rarity): GiftItem => ({ id: `av-${value}`, slot: "avatar", rarity, part, value });
 
 /** The order they come in. Append only — never reorder or remove. */
 export const GIFT_ITEMS: GiftItem[] = [
@@ -38,7 +49,42 @@ export const GIFT_ITEMS: GiftItem[] = [
   { id: "heartglasses", slot: "face", rarity: "special" },
   { id: "bunny", slot: "outfit", rarity: "special" },
   { id: "starglasses", slot: "face", rarity: "special" },
+  // 2026-12-06: after Obie's things, things for your own avatar.
+  av("top", "border", "common"),
+  av("hat", "cap", "common"),
+  av("hair", "centerpart", "common"),
+  av("bottom", "jeans", "common"),
+  av("neck", "scarf", "common"),
+  av("shoes", "hightops", "rare"),
+  av("top", "polo", "common"),
+  av("hat", "knit", "common"),
+  av("hair", "upbang", "rare"),
+  av("neck", "necklace", "rare"),
+  av("top", "denim", "rare"),
+  av("glasses", "square", "common"),
+  av("shoes", "boots", "rare"),
+  av("hair", "messy", "common"),
+  av("wrist", "watch", "special"),
+  av("top", "cardigan", "common"),
+  av("hair", "pompadour", "rare"),
+  av("top", "down", "special"),
+  av("shoes", "loafers", "rare"),
+  av("hair", "twintails", "common"),
+  av("top", "jacket", "rare"),
+  av("hair", "spiky", "common"),
+  av("hair", "hime", "rare"),
+  av("hair", "wavy", "common"),
+  av("hair", "mohawk", "special"),
+  av("hair", "bun", "common"),
+  av("hair", "combover", "special"),
 ];
+
+/** The i18n key for a gift's name. */
+export function giftNameKey(g: GiftItem): string {
+  if (g.slot === "face") return `wardrobe.face.${g.id}`;
+  if (g.slot === "outfit") return `wardrobe.item.${g.id}`;
+  return `avatar.item.${g.value}`;
+}
 
 export function isAfterGiftStart(createdAt: string | null | undefined): boolean {
   return !!createdAt && createdAt >= GIFT_START;
