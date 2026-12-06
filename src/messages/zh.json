@@ -399,6 +399,7 @@
   "write.wait.tip": "小提示",
   "write.romaji.toggle": "用罗马字输入",
   "write.romaji.hint": "在用罗马字打字吗？打开后会自动变成假名。",
+  "write.romaji.caps": "大写字母开头的词会保持英文（Netflix）",
   "guide.open": "和 Obie 一起写",
   "guide.nudge": "不知道写什么？一起来造个句子吧。",
   "guide.ask.when": "什么时候？",

@@ -428,6 +428,7 @@
   "write.wait.tip": "Tip",
   "write.romaji.toggle": "Type in romaji",
   "write.romaji.hint": "Typing in romaji? Turn this on and it becomes kana as you type.",
+  "write.romaji.caps": "Start a word with a capital to keep it in English (Netflix).",
   "guide.open": "Write with Obie",
   "guide.nudge": "Not sure what to write? Let's make a sentence together.",
   "guide.ask.when": "When?",

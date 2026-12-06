@@ -399,6 +399,7 @@
   "write.wait.tip": "팁",
   "write.romaji.toggle": "로마자로 입력",
   "write.romaji.hint": "로마자로 쓰고 있나요? 켜면 가나로 바뀌어요.",
+  "write.romaji.caps": "대문자로 시작하면 영어 그대로 (Netflix)",
   "guide.open": "오비와 쓰기",
   "guide.nudge": "뭘 쓸지 모르겠어요? 같이 문장을 만들어 봐요.",
   "guide.ask.when": "언제?",

@@ -399,6 +399,7 @@
   "write.wait.tip": "ヒント",
   "write.romaji.toggle": "ローマ字入力",
   "write.romaji.hint": "ローマ字で打ってる？オンにすると、かなに変わるよ。",
+  "write.romaji.caps": "大文字で始めると英語のまま（Netflix）",
   "guide.open": "オビと書く",
   "guide.nudge": "なにを書くか、いっしょに考える？",
   "guide.ask.when": "いつ？",

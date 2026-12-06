@@ -1434,23 +1434,37 @@ export default function WritePage() {
                 value={text}
                 onChange={(e) => {
                   const value = e.target.value;
-                  // With romaji on, only the text before the caret is
-                  // converted (that is where typing happens), and the caret
-                  // is put back after it. IMEMode keeps a lone trailing "n"
-                  // until the next letter decides ん or な行. Skipped while
-                  // a real Japanese keyboard is composing.
+                  // With romaji on, only the word being typed — the run of
+                  // letters just before the caret — becomes kana, so English
+                  // already in the entry (a pasted line, a name) is never
+                  // touched again. A word that starts with a capital stays as
+                  // letters: "Netflix", "OK", "Tetsu". IMEMode keeps a lone
+                  // trailing "n" until the next letter decides ん or な行.
+                  // Skipped while a real Japanese keyboard is composing.
                   const native = e.nativeEvent as InputEvent;
-                  if (!romaji || native.isComposing || !/[a-zA-Z.,!?\-]/.test(value)) {
+                  if (!romaji || native.isComposing) {
                     setText(value);
                     return;
                   }
                   const el = e.target;
                   const caret = el.selectionStart ?? value.length;
-                  const before = toKana(value.slice(0, caret), { IMEMode: true });
+                  const head = value.slice(0, caret);
+                  const run = /(?:[A-Za-z][A-Za-z'-]*)?[.,!? ]?$/.exec(head)?.[0] ?? "";
+                  if (!run || /^[A-Z]/.test(run)) {
+                    setText(value);
+                    return;
+                  }
+                  // A space just finishes the word (so a last "n" becomes ん); it stays a space.
+                  const word = run.endsWith(" ") ? run.slice(0, -1) : run;
+                  const before = head.slice(0, head.length - run.length) + toKana(word, { IMEMode: !run.endsWith(" ") }) + (word === run ? "" : " ");
                   setText(before + value.slice(caret));
                   requestAnimationFrame(() => el.setSelectionRange(before.length, before.length));
                 }}
                 placeholder={romaji ? "kyouha… → きょうは…" : photoFile ? "この写真は、…" : "今日は、…"}
+                // Romaji mode: no automatic capital at the start of a sentence
+                // (a capital keeps a word in letters — see above).
+                autoCapitalize={romaji ? "none" : undefined}
+                autoCorrect={romaji ? "off" : undefined}
                 rows={7}
                 className="notebook block w-full resize-none rounded-lg bg-transparent px-3 pt-[7px] font-jp text-lg leading-[34px] text-ink placeholder:text-muted/60 focus:outline-none"
               />
@@ -1470,6 +1484,7 @@ export default function WritePage() {
                   <span aria-hidden className="font-jp">a→あ</span>
                   {t("write.romaji.toggle")}
                 </button>
+                {romaji && <span className="text-xs text-muted">{t("write.romaji.caps")}</span>}
                 {!romaji && /[a-zA-Z]{5,}/.test(text) && !/[぀-ヿ一-鿿]/.test(text) && (
                   <span className="nudge-in text-xs text-apricot">{t("write.romaji.hint")}</span>
                 )}
