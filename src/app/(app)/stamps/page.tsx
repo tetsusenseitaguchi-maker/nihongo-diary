@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
 import { Wardrobe } from "@/components/Wardrobe";
-import { giftDaysCount, giftsFor } from "@/lib/gifts";
+import { giftDaysCount, giftsFor, giftsPerDay } from "@/lib/gifts";
 import { getTimezoneFromCookie } from "@/lib/tz-server";
 import { DESTINATIONS } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
@@ -42,7 +42,9 @@ export default async function StampsPage() {
   // (lib/gifts.ts). The オビ図鑑 of cards was retired 2026-12-05 — too much
   // on one page.
   const rows = (data ?? []) as { id: string; created_at: string | null }[];
-  const { items: giftItems, treats } = giftsFor(giftDaysCount(rows, await getTimezoneFromCookie()));
+  // The plan, read only and on its own, for how many gifts a day (giftsPerDay).
+  const { data: planRow } = await supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle();
+  const { items: giftItems, treats } = giftsFor(giftDaysCount(rows, await getTimezoneFromCookie(), giftsPerDay(planRow?.plan as string | null | undefined)));
 
   const t = await getServerT();
   const locale = await getLocaleFromCookie();

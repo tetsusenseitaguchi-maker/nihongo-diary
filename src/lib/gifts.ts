@@ -20,6 +20,7 @@
  * in the オビ図鑑 as they were; no diary after it gives a card.
  */
 import type { Rarity } from "@/lib/obie-cards";
+import { normalizePlan } from "@/lib/plans";
 
 export const GIFT_START = "2026-12-05T13:30:00Z";
 
@@ -132,7 +133,8 @@ export function addOwnedGift(id: string): void {
 }
 
 /* ── One gift a day (2026-12-06) ────────────────────────────────────────────
-   The box comes with the first diary of each day, not with every diary — so
+   The box comes with the first diary of each day (the first two for a paying
+   learner — giftsPerDay), not with every diary — so
    writing five in an afternoon does not empty the list. "Day" is the day the
    diary was actually written (created_at) in the learner's time zone, not its
    diary_date, which can be set to a past day. */
@@ -146,24 +148,49 @@ export function giftDayOf(createdAt: string, tz: string): string {
   }
 }
 
-/** How many gifts have come: the number of distinct days with a diary since GIFT_START. */
-export function giftDaysCount(rows: { created_at: string | null }[], tz: string): number {
-  return new Set(rows.filter((r) => isAfterGiftStart(r.created_at)).map((r) => giftDayOf(r.created_at as string, tz))).size;
+/**
+ * Gifts per day: one, or two for a paying learner (Plus / Pro / Teacher) —
+ * their first two diaries of a day each bring one. Reads the plan only (via
+ * normalizePlan); nothing about plans or billing is decided here.
+ */
+export function giftsPerDay(plan: string | null | undefined): number {
+  return normalizePlan(plan) === "free" ? 1 : 2;
+}
+
+/** Diaries since GIFT_START grouped by the day they were written, in order. */
+function byDay(rows: { created_at: string | null }[], tz: string): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const r of rows) {
+    if (!isAfterGiftStart(r.created_at)) continue;
+    const d = giftDayOf(r.created_at as string, tz);
+    m.set(d, (m.get(d) ?? 0) + 1);
+  }
+  return m;
+}
+
+/** How many gifts have come: per day with a diary since GIFT_START, up to `perDay`. */
+export function giftDaysCount(rows: { created_at: string | null }[], tz: string, perDay = 1): number {
+  let n = 0;
+  for (const c of byDay(rows, tz).values()) n += Math.min(c, perDay);
+  return n;
 }
 
 /**
- * Which gift a diary brought: -1 if none (written before GIFT_START, or not
- * the first diary of its day); otherwise how many earlier days since
- * GIFT_START had a diary. Used by the complete card, so the item it shows is
+ * Which gift a diary brought: -1 if none (written before GIFT_START, or the
+ * day's gifts were already given to earlier diaries); otherwise how many
+ * gifts came before it. Used by the complete card, so the item it shows is
  * the same one the server counts as owned.
  */
-export function giftIndexOf(rows: { id: string; created_at: string | null }[], diaryId: string, tz: string): number {
+export function giftIndexOf(rows: { id: string; created_at: string | null }[], diaryId: string, tz: string, perDay = 1): number {
   const self = rows.find((r) => r.id === diaryId);
   // Just saved and not in the list yet: it is the newest.
   const at = self?.created_at ?? new Date().toISOString();
   if (!isAfterGiftStart(at)) return -1;
   const day = giftDayOf(at, tz);
   const earlier = rows.filter((r) => r.id !== diaryId && isAfterGiftStart(r.created_at) && (r.created_at as string) < at);
-  if (earlier.some((r) => giftDayOf(r.created_at as string, tz) === day)) return -1;
-  return new Set(earlier.map((r) => giftDayOf(r.created_at as string, tz))).size;
+  const counts = byDay(earlier, tz);
+  if ((counts.get(day) ?? 0) >= perDay) return -1;
+  let n = 0;
+  for (const c of counts.values()) n += Math.min(c, perDay);
+  return n;
 }

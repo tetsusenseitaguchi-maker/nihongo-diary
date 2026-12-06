@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AvatarEditor } from "@/components/AvatarEditor";
 import { parseAvatar } from "@/lib/avatar";
-import { giftDaysCount, giftsFor } from "@/lib/gifts";
+import { giftDaysCount, giftsFor, giftsPerDay } from "@/lib/gifts";
 import { getTimezoneFromCookie } from "@/lib/tz-server";
 
 export const dynamic = "force-dynamic";
@@ -21,7 +21,11 @@ export default async function AvatarPage() {
   // Which gift items this learner has, worked out the same way as the wardrobe
   // (lib/gifts.ts): one per day with a diary since GIFT_START.
   const { data: rows } = await supabase.from("diary_entries").select("created_at").eq("user_id", user.id);
-  const owned = giftsFor(giftDaysCount((rows ?? []) as { created_at: string | null }[], await getTimezoneFromCookie())).items.map((g) => g.id);
+  // The plan, read only and on its own, for how many gifts a day (giftsPerDay).
+  const { data: planRow } = await supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle();
+  const owned = giftsFor(
+    giftDaysCount((rows ?? []) as { created_at: string | null }[], await getTimezoneFromCookie(), giftsPerDay(planRow?.plan as string | null | undefined)),
+  ).items.map((g) => g.id);
 
   return <AvatarEditor userId={user.id} initial={parseAvatar(data?.avatar)} owned={owned} />;
 }

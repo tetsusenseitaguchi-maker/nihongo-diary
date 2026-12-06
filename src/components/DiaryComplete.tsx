@@ -6,7 +6,7 @@ import { Furigana } from "@/components/Furigana";
 import { useT } from "@/contexts/locale";
 import { createClient } from "@/lib/supabase/client";
 import type { Rarity } from "@/lib/obie-cards";
-import { addOwnedGift, giftAt, giftIndexOf, giftNameKey, isAfterGiftStart, type GiftItem } from "@/lib/gifts";
+import { addOwnedGift, giftAt, giftIndexOf, giftNameKey, giftsPerDay, isAfterGiftStart, type GiftItem } from "@/lib/gifts";
 import { AvatarFigure } from "@/components/AvatarFigure";
 import { DEFAULT_AVATAR } from "@/lib/avatar";
 import { ObieFront } from "@/components/ObieFront";
@@ -162,7 +162,11 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
         .then(({ data: row }) => {
           if (!cancelled) setMe(parseAvatar(row?.avatar));
         });
-      const { data } = await supabase.from("diary_entries").select("id, original_text, created_at").eq("user_id", user.id);
+      const [{ data }, { data: planRow }] = await Promise.all([
+        supabase.from("diary_entries").select("id, original_text, created_at").eq("user_id", user.id),
+        // The plan, read only, for how many gifts a day (lib/gifts.ts giftsPerDay).
+        supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle(),
+      ]);
       if (cancelled) return;
       if (!data) {
         setHistory(fallback);
@@ -171,7 +175,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       const others = data.filter((r) => r.id !== diaryId);
       const longestBefore = others.reduce((m, r) => Math.max(m, countChars((r.original_text as string) ?? "")), 0);
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-      const giftIndex = giftIndexOf(data as { id: string; created_at: string | null }[], diaryId, tz);
+      const giftIndex = giftIndexOf(data as { id: string; created_at: string | null }[], diaryId, tz, giftsPerDay(planRow?.plan as string | null | undefined));
       const selfAt = (data.find((r) => r.id === diaryId)?.created_at as string | undefined) ?? new Date().toISOString();
       setHistory({
         total: others.length + 1,
