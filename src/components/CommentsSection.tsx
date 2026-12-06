@@ -11,6 +11,7 @@ import { WordTranslateText } from "@/components/WordTranslateText";
 import { ReplySection } from "@/components/ReplySection";
 import { CommentReactionBar } from "@/components/CommentReactionBar";
 import { ReportButton } from "@/components/ReportButton";
+import { parseAvatar } from "@/lib/avatar";
 
 type CommentProfile = {
   username: string | null;
@@ -222,7 +223,7 @@ export function CommentsSection({
         <ul className="space-y-3">
           {comments.map((c) => (
             <li key={c.id} className="flex items-start gap-3 rounded-2xl bg-paper p-4">
-              {c.profiles?.avatar_url ? (
+              {c.profiles?.avatar_url && !parseAvatar(c.profiles?.avatar) ? (
                 <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img

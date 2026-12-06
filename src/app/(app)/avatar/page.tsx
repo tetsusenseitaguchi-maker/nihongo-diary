@@ -25,6 +25,7 @@ export default async function AvatarPage() {
   const { data: planRow } = await supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle();
   const owned = giftsFor(
     giftDaysCount((rows ?? []) as { created_at: string | null }[], await getTimezoneFromCookie(), giftsPerDay(planRow?.plan as string | null | undefined)),
+    user.id,
   ).items.map((g) => g.id);
 
   return <AvatarEditor userId={user.id} initial={parseAvatar(data?.avatar)} owned={owned} />;

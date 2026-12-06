@@ -668,7 +668,7 @@ export default async function FeedPage({
                     key={p.id}
                     className="flex w-36 shrink-0 flex-col items-center gap-2 rounded-2xl border border-line p-3 text-center lg:w-auto lg:flex-row lg:gap-3 lg:rounded-none lg:border-0 lg:p-0 lg:text-left"
                   >
-                    {p.avatar_url ? (
+                    {p.avatar_url && !parseAvatar(p.avatar) ? (
                       <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={p.avatar_url} alt={nameOf(p)} className="h-full w-full object-cover" />

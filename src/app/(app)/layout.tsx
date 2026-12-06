@@ -25,6 +25,7 @@ import { getInitialMessages, getServerT } from "@/lib/i18n-server";
 import { todayInTZ } from "@/lib/date-tz";
 import { validateTZ } from "@/lib/tz-server";
 import { FACE_COOKIE, OUTFIT_COOKIE, isFaceId, isOutfitId } from "@/lib/wardrobe";
+import { parseAvatar } from "@/lib/avatar";
 
 export default async function AppLayout({
   children,
@@ -137,7 +138,7 @@ export default async function AppLayout({
                 <LanguageSwitcher compact />
                 {userId && <NotificationBell userId={userId} />}
                 <Link href="/profile" aria-label="プロフィール" className="overflow-hidden rounded-full ring-1 ring-line hover:ring-moss">
-                  {avatarUrl ? (
+                  {avatarUrl && !parseAvatar(avatarFig) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatarUrl} alt={name} className="h-9 w-9 object-cover" />
                   ) : (

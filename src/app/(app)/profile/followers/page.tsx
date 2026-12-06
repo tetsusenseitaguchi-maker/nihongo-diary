@@ -5,6 +5,7 @@ import { Card } from "@/components/ui";
 import { Avatar } from "@/components/ObiePhoto";
 import { FollowButton } from "@/components/FollowButton";
 import { Icon } from "@/components/icons";
+import { parseAvatar } from "@/lib/avatar";
 
 export const dynamic = "force-dynamic";
 
@@ -79,7 +80,7 @@ export default async function FollowersPage() {
               <li key={p.id}>
                 <Card className="flex items-center gap-3 p-4">
                   <Link href={p.username ? `/profile/${p.username}` : "#"} className="flex min-w-0 flex-1 items-center gap-3">
-                    {p.avatar_url ? (
+                    {p.avatar_url && !parseAvatar(p.avatar) ? (
                       <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={p.avatar_url} alt={name} className="h-full w-full object-cover" />

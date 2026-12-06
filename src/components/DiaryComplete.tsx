@@ -96,7 +96,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
   const [seen, setSeen] = useState(false);
   /** giftIndex: which gift this diary brought (lib/gifts.ts), -1 if none or unknown.
    *  doneToday: none, because an earlier diary today already brought one. */
-  const [history, setHistory] = useState<{ total: number; best: boolean; giftIndex: number; doneToday?: boolean } | null>(null);
+  const [history, setHistory] = useState<{ total: number; best: boolean; giftIndex: number; doneToday?: boolean; uid?: string } | null>(null);
   const [opened, setOpened] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const [cue, setCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
@@ -109,7 +109,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
   // moment should not depend on the learner scrolling down to find it. Once
   // per diary per browser: an opened gift just shows what it was here.
   // Waits for the read below, which is what says which gift this is.
-  const gift: GiftItem | "treat" | null = history && history.giftIndex >= 0 ? giftAt(history.giftIndex) : null;
+  const gift: GiftItem | "treat" | null = history && history.giftIndex >= 0 && history.uid ? giftAt(history.giftIndex, history.uid) : null;
   useEffect(() => {
     setOpened(isGiftOpened(diaryId));
   }, [diaryId]);
@@ -182,6 +182,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
         // Only a real record: a handful of diaries before, and longer than all of them.
         best: others.length >= 3 && chars > longestBefore,
         giftIndex,
+        uid: user.id,
         doneToday: giftIndex < 0 && isAfterGiftStart(selfAt),
       });
     })();

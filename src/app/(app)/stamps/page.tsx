@@ -44,7 +44,7 @@ export default async function StampsPage() {
   const rows = (data ?? []) as { id: string; created_at: string | null }[];
   // The plan, read only and on its own, for how many gifts a day (giftsPerDay).
   const { data: planRow } = await supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle();
-  const { items: giftItems, treats } = giftsFor(giftDaysCount(rows, await getTimezoneFromCookie(), giftsPerDay(planRow?.plan as string | null | undefined)));
+  const { items: giftItems, treats } = giftsFor(giftDaysCount(rows, await getTimezoneFromCookie(), giftsPerDay(planRow?.plan as string | null | undefined)), user.id);
 
   const t = await getServerT();
   const locale = await getLocaleFromCookie();

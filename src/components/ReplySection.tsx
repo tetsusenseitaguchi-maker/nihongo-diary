@@ -8,6 +8,7 @@ import { relativeTime } from "@/lib/activity";
 import { useLocale, useT } from "@/contexts/locale";
 import { countryFlag } from "@/lib/countryFlag";
 import { ReportButton } from "@/components/ReportButton";
+import { parseAvatar } from "@/lib/avatar";
 
 type ReplyProfile = {
   username: string | null;
@@ -131,7 +132,7 @@ export function ReplySection({
                 const name = p?.display_name || p?.username || "Learner";
                 return (
                   <li key={r.id} className="flex items-start gap-2">
-                    {p?.avatar_url ? (
+                    {p?.avatar_url && !parseAvatar(p?.avatar) ? (
                       <span className="grid h-6 w-6 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img

@@ -10,6 +10,7 @@ import { countryFlag } from "@/lib/countryFlag";
 import { segmentJapanese } from "@/lib/segmenter";
 import { ReplySection } from "@/components/ReplySection";
 import { ReportButton } from "@/components/ReportButton";
+import { parseAvatar } from "@/lib/avatar";
 
 type ProfileSnap = {
   username: string | null;
@@ -535,7 +536,7 @@ export function PeerCorrections({
                   >
                     {/* Corrector header */}
                     <div className="flex items-center gap-2">
-                      {profile?.avatar_url ? (
+                      {profile?.avatar_url && !parseAvatar(profile?.avatar) ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={profile.avatar_url}

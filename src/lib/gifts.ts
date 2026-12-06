@@ -93,15 +93,69 @@ export function isAfterGiftStart(createdAt: string | null | undefined): boolean 
 }
 
 /** The gift for the n-th diary since GIFT_START (0-based). */
-export function giftAt(n: number): GiftItem | "treat" {
-  return n < GIFT_ITEMS.length ? GIFT_ITEMS[n] : "treat";
+/* ── Each learner's own order (2026-12-07) ──────────────────────────────────
+   The box no longer hands everyone the same list in the same order (which
+   put glasses on several early days running). Each learner gets their own
+   shuffle of GIFT_ITEMS, seeded by their user id — so it is fixed for them
+   and the server and the complete card agree without storing anything:
+     · no two gifts in a row of the same kind (glasses, hat, top, hair…)
+     · nothing "special" in the first five
+   GIFT_ITEMS stays append-only: a new item joins everyone's order at the end. */
+
+/** What kind of thing a gift is, so two of a kind don't come back to back. */
+function kindOf(g: GiftItem): string {
+  if (g.slot === "face") return "glasses";
+  if (g.slot === "avatar") return g.part ?? "avatar";
+  return ["bell", "necktie"].includes(g.id) ? "neck" : "hat";
 }
 
-/** Items owned and treats earned, from the number of diaries since GIFT_START. */
-export function giftsFor(countSinceStart: number): { items: GiftItem[]; treats: number } {
+function seeded(seed: string): () => number {
+  let h = 2166136261;
+  for (let i = 0; i < seed.length; i++) h = Math.imul(h ^ seed.charCodeAt(i), 16777619);
+  return () => {
+    h = (h + 0x6d2b79f5) | 0;
+    let t = Math.imul(h ^ (h >>> 15), 1 | h);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const orderCache = new Map<string, GiftItem[]>();
+
+/** This learner's gift order. */
+export function giftOrder(userId: string): GiftItem[] {
+  const hit = orderCache.get(userId);
+  if (hit) return hit;
+  const rand = seeded(userId);
+  const pool = [...GIFT_ITEMS];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  const out: GiftItem[] = [];
+  while (pool.length) {
+    const last = out.length ? kindOf(out[out.length - 1]) : "";
+    const early = out.length < 5;
+    let k = pool.findIndex((g) => kindOf(g) !== last && !(early && g.rarity === "special"));
+    if (k < 0) k = pool.findIndex((g) => kindOf(g) !== last);
+    if (k < 0) k = 0;
+    out.push(pool.splice(k, 1)[0]);
+  }
+  orderCache.set(userId, out);
+  return out;
+}
+
+export function giftAt(n: number, userId: string): GiftItem | "treat" {
+  const order = giftOrder(userId);
+  return n < order.length ? order[n] : "treat";
+}
+
+/** Items owned and treats earned, from how many gifts have come. */
+export function giftsFor(countSinceStart: number, userId: string): { items: GiftItem[]; treats: number } {
+  const order = giftOrder(userId);
   return {
-    items: GIFT_ITEMS.slice(0, countSinceStart),
-    treats: Math.max(0, countSinceStart - GIFT_ITEMS.length),
+    items: order.slice(0, countSinceStart),
+    treats: Math.max(0, countSinceStart - order.length),
   };
 }
 

@@ -3,6 +3,7 @@ import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ObiePhoto";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { NotificationBell } from "@/components/NotificationBell";
+import { parseAvatar } from "@/lib/avatar";
 
 export function TopBar({
   name = "Learner",
@@ -36,7 +37,7 @@ export function TopBar({
         href="/profile"
         className="flex h-11 items-center gap-2 rounded-full border border-line bg-paper pl-1.5 pr-3 hover:border-moss"
       >
-        {avatarUrl ? (
+        {avatarUrl && !parseAvatar(avatar) ? (
           <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={avatarUrl} alt={name} className="h-full w-full object-cover" />

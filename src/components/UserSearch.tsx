@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Avatar } from "@/components/ObiePhoto";
 import { Icon } from "@/components/icons";
 import { useT } from "@/contexts/locale";
+import { parseAvatar } from "@/lib/avatar";
 
 interface Profile {
   id: string;
@@ -118,7 +119,7 @@ export function UserSearch() {
       {/* Result */}
       {result && result !== "not-found" && (
         <div className="mt-3 flex items-center gap-3 rounded-xl border border-line bg-paper/80 p-3">
-          {result.avatar_url ? (
+          {result.avatar_url && !parseAvatar(result.avatar) ? (
             <span className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full bg-sage">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={result.avatar_url} alt={nameOf(result)} className="h-full w-full object-cover" />

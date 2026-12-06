@@ -13,6 +13,7 @@ import { ObieSleeping } from "@/components/ObieSleeping";
 import { StreakFlame } from "@/components/StreakFlame";
 import { diaryHeadline } from "@/lib/diary-headline";
 import { useLocale, useT } from "@/contexts/locale";
+import { parseAvatar } from "@/lib/avatar";
 
 export type FeedItem = {
   /**
@@ -76,7 +77,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
             href={item.authorUsername ? `/profile/${item.authorUsername}` : "#"}
             className="shrink-0"
           >
-            {item.authorAvatar ? (
+            {item.authorAvatar && !parseAvatar(item.authorFigure) ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={item.authorAvatar}
