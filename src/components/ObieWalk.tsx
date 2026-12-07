@@ -8,6 +8,7 @@ import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
 import { planWalk, seasonOf, type Destination, type Season, type WalkStep } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
 import { WalkReplay } from "@/components/WalkReplay";
+import { WalkScenery, WalkSnow } from "@/components/WalkScenery";
 
 /**
  * Obie's walk: one footprint per diary, Obie at the front, the next two places
@@ -217,6 +218,7 @@ export async function ObieWalk({
           return d ? { at: d.at, name: d.name, art: walkArtFor(d.slug) } : null;
         })()}
       >
+      <div className="relative">
       <div
         role="region"
         aria-label={t("dashboard.walk.scrollLabel")}
@@ -228,7 +230,15 @@ export async function ObieWalk({
             When it does not fit, auto margins are zero and row-reverse starts
             at the right. pl-5 leaves the oldest footprint clear of the left
             fade (walk-scene in globals.css) once scrolled all the way back. */}
-        <div className="walk-land mx-auto flex shrink-0 pl-5">
+        <div className="walk-land relative mx-auto flex shrink-0 pl-5">
+          {/* The world behind the road, as wide as the road is long. */}
+          <WalkScenery
+            season={seasonOf(todayStr)}
+            width={plan.legs.reduce((sum, leg) => sum + leg.steps.length * STEP + (leg.reached ? Math.max(MARK_W, nameWidth(leg.reached.name, 11) + 8) : 0), 0) + OBIE_W + 240}
+            height={H}
+            roadTop={ROAD_TOP}
+            roadBottom={ROAD_BOTTOM}
+          />
           {plan.legs.map((leg, k) => {
             const start = offset;
             offset += leg.steps.length;
@@ -312,6 +322,8 @@ export async function ObieWalk({
             tint={SEASON_TINT[seasonOf(todayStr)]}
           />
         </div>
+      </div>
+      {seasonOf(todayStr) === "winter" && <WalkSnow />}
       </div>
       </WalkArrival>
       {/* The walk's three doors in one quiet row under the road (they used to

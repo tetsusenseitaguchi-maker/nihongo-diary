@@ -128,10 +128,10 @@ export function Blob({ parts, fill, w }: { parts: Part[]; fill: string; w?: numb
           curls don't each get their own and nothing stacks at the seams). */}
       <defs>
         <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={x0 + bw * 0.36} cy={y0 + bh * 0.28} r={Math.max(bw, bh) * 0.8}>
-          <stop offset="0" stopColor="#FFE9D6" stopOpacity="0.3" />
+          <stop offset="0" stopColor="#FFE9D6" stopOpacity="0.15" />
           <stop offset="0.5" stopColor="#FFE9D6" stopOpacity="0" />
           <stop offset="0.66" stopColor="#3A0F05" stopOpacity="0" />
-          <stop offset="1" stopColor="#3A0F05" stopOpacity="0.34" />
+          <stop offset="1" stopColor="#3A0F05" stopOpacity="0.26" />
         </radialGradient>
         <clipPath id={`${id}-c`}>
           {parts.map((p, i) => (
@@ -206,8 +206,8 @@ export function Glow({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; r
     <>
       <defs>
         <radialGradient id={id}>
-          <stop offset="0" stopColor="#FFD9B8" stopOpacity="0.45" />
-          <stop offset="0.55" stopColor={FUR_HI} stopOpacity="0.3" />
+          <stop offset="0" stopColor="#FFD9B8" stopOpacity="0.22" />
+          <stop offset="0.55" stopColor={FUR_HI} stopOpacity="0.18" />
           <stop offset="1" stopColor={FUR_HI} stopOpacity="0" />
         </radialGradient>
       </defs>
