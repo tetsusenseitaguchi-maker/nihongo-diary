@@ -352,7 +352,14 @@ function Beard({ a, col }: { a: AvatarConfig; col: string }) {
         </g>
       );
     case "full":
-      return <path d="M32 54 Q32 82 60 84 Q88 82 88 54 Q84 68 75 69.5 Q68 62.5 60 62.5 Q52 62.5 45 69.5 Q36 68 32 54 Z" fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />;
+      // Beard below the mouth and a moustache above it, so the mouth (and
+      // every expression) still shows.
+      return (
+        <g>
+          <path d="M32 54 Q32 82 60 84 Q88 82 88 54 Q85.4 65.6 77.6 68.8 Q71 71.2 67.2 70.6 Q60 74.6 52.8 70.6 Q49 71.2 42.4 68.8 Q34.6 65.6 32 54 Z" fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d="M48.6 65 Q54 62 60 63.6 Q66 62 71.4 65 Q66 65.2 60 64.6 Q54 65.2 48.6 65 Z" fill={col} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+        </g>
+      );
     default:
       return null;
   }
@@ -873,6 +880,14 @@ function Neck({ a }: { a: AvatarConfig }) {
 
 /* ───────────────────────── figure ───────────────────────── */
 
+/** The part of the head each covering hat hides (tucked just inside its outline). */
+const HAT_DOME: Partial<Record<AvatarConfig["hat"], string>> = {
+  cap: "M23 47 Q21 3 60 3 Q99 3 97 47 Z",
+  knit: "M28.8 41 Q27.6 12.8 60 12.2 Q92.4 12.8 91.2 41 Z",
+  beanie: "M28.8 41 Q27.6 12.6 60 12 Q92.4 12.6 91.2 41 Z",
+  chefhat: "M37.6 39 Q30 26 34.4 16 Q38 6 48 9 Q52 0.4 62 2.4 Q72 0.4 76 9 Q86 6 87.6 16 Q90 26 82.4 39 Z",
+};
+
 export function avatarView(a: AvatarConfig, crop: "full" | "face"): string {
   const ty = 42 - HEIGHT_LEG[a.height];
   return crop === "face" ? `15 ${ty + 8} 90 90` : "0 0 120 170";
@@ -892,10 +907,17 @@ export function AvatarFigure({
   const hair = HAIR_COLORS[a.hairColor];
   const ty = 42 - HEIGHT_LEG[a.height];
   const id = idOf(a);
+  const covered = a.hat === "cap" || a.hat === "knit" || a.hat === "beanie" || a.hat === "chefhat";
 
   return (
     <svg aria-hidden focusable="false" viewBox={avatarView(a, crop)} className={className} preserveAspectRatio="xMidYMax meet" overflow="visible">
       <defs>
+        {/* Under a cap / knit hat / beanie / chef's hat only the hair below the
+            brim shows — no tufts poking through the top. */}
+        <clipPath id={`${id}-under-hat`}>
+          {/* everything except the hat's dome, so hair can still puff out at the sides */}
+          <path clipRule="evenodd" d={`M-40 -40 H160 V280 H-40 Z ${HAT_DOME[a.hat] ?? HAT_DOME.knit}`} />
+        </clipPath>
         <clipPath id={`${id}-head`}>
           <ellipse cx={60} cy={50} rx={29} ry={28} />
         </clipPath>
@@ -904,7 +926,9 @@ export function AvatarFigure({
       {crop === "full" && <Legs a={a} skin={skin} hipY={118 + ty} />}
       <g transform={`translate(0 ${ty})`}>
         <g className="av-upper" style={pv(60, 121)}>
-          <HairBack a={a} col={hair} />
+          <g clipPath={covered ? `url(#${id}-under-hat)` : undefined}>
+            <HairBack a={a} col={hair} />
+          </g>
           {/* neck */}
           <path d="M52.8 72 H67.2 V89 Q60 92 52.8 89 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
           <path d="M52.8 76 Q60 82 67.2 76 V73 H52.8 Z" fill={skinShadow} opacity={0.55} />
@@ -926,8 +950,8 @@ export function AvatarFigure({
               </g>
             </g>
             <g className="av-gaze">
-              <ellipse cx={42} cy={62.5} rx={5} ry={3} fill="#F08C7A" opacity={0.42} />
-              <ellipse cx={78} cy={62.5} rx={5} ry={3} fill="#F08C7A" opacity={0.42} />
+              <ellipse cx={42} cy={62.5} rx={4.6} ry={2.6} fill="#F08C7A" opacity={0.3} />
+              <ellipse cx={78} cy={62.5} rx={4.6} ry={2.6} fill="#F08C7A" opacity={0.3} />
               {a.extra === "freckles" && (
                 <g fill={skinShadow} opacity={0.75}>
                   <circle cx={40} cy={60} r={0.8} />
@@ -957,7 +981,7 @@ export function AvatarFigure({
               </g>
               <Brows a={a} col={hair} />
               <path d="M58.5 60.5 Q60 62 61.5 60.5" fill="none" stroke={skinShadow} strokeWidth={1.6} strokeLinecap="round" />
-              {a.beard !== "full" && (
+              {(
                 <>
                   <g className="av-mouth">
                     <Mouth a={a} />
@@ -972,8 +996,10 @@ export function AvatarFigure({
                 </>
               )}
             </g>
-            {hairFront(a, hair, 2)}
-            <HairDetail a={a} col={hair} />
+            <g clipPath={covered ? `url(#${id}-under-hat)` : undefined}>
+              {hairFront(a, hair, 2)}
+              <HairDetail a={a} col={hair} />
+            </g>
             <g className="av-gaze">
               <Glasses a={a} />
             </g>
