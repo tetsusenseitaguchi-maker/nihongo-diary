@@ -35,6 +35,13 @@ import {
 
 type Tab = "body" | "hair" | "face" | "beard" | "top" | "extras";
 const TABS: Tab[] = ["body", "hair", "face", "beard", "top", "extras"];
+/** Which parts each tab holds — for the dot that says a tab has something new. */
+const TAB_PARTS: Partial<Record<Tab, [string, readonly string[]][]>> = {
+  hair: [["hair", HAIRS]],
+  top: [["top", TOPS], ["bottom", BOTTOMS], ["shoes", SHOES]],
+  extras: [["glasses", GLASSES], ["hat", HATS], ["neck", NECKS], ["wrist", WRISTS]],
+};
+const SEEN_KEY = "nd_avatar_seen";
 type ColorKey = "skin" | "hairColor" | "eyeColor" | "topColor" | "bottomColor";
 
 const pick = <T,>(list: readonly T[]) => list[Math.floor(Math.random() * list.length)];
@@ -80,6 +87,33 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
     setOwned((prev) => new Set([...prev, ...readOwnedGifts()]));
   }, []);
 
+  // Items received but not yet tried on show "NEW" until tapped or saved
+  // (per device, like the rest of the gift bookkeeping).
+  const [seen, setSeen] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    try {
+      setSeen(new Set(JSON.parse(window.localStorage.getItem(SEEN_KEY) || "[]") as string[]));
+    } catch {
+      /* nothing seen yet */
+    }
+  }, []);
+  const markSeen = (ids: string[]) =>
+    setSeen((prev) => {
+      const next = new Set([...prev, ...ids]);
+      try {
+        window.localStorage.setItem(SEEN_KEY, JSON.stringify([...next]));
+      } catch {
+        /* private mode */
+      }
+      return next;
+    });
+  const isNew = (part: string, v: string) => {
+    const id = giftIdFor(part, v);
+    return !!id && owned.has(id) && !seen.has(id);
+  };
+  const tabHasNew = (tabId: Tab) =>
+    (TAB_PARTS[tabId] ?? []).some(([part, values]) => values.some((v) => isNew(part, v)));
+
   /** Free, or the gift that unlocks it has been received. */
   const has = (part: string, v: string) => {
     const id = giftIdFor(part, v);
@@ -101,6 +135,7 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
       return;
     }
     setState("saved");
+    markSeen([...owned]);
     if (next) react("hop");
     else setA(DEFAULT_AVATAR);
     router.refresh();
@@ -122,11 +157,18 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
               aria-pressed={on}
               aria-label={ok ? `${t(`avatar.${String(k)}`)} ${String(v)}` : t("avatar.locked")}
               title={ok ? undefined : t("avatar.locked")}
-              onClick={() => set({ [k]: v } as Partial<AvatarConfig>)}
+              onClick={() => {
+                set({ [k]: v } as Partial<AvatarConfig>);
+                const id = giftIdFor(String(k), String(v));
+                if (id) markSeen([id]);
+              }}
               className={`relative ${crop === "full" ? "aspect-[3/4] p-1" : "aspect-square"} overflow-hidden rounded-2xl border-2 transition-colors ${
                 on ? "border-pine bg-mint/60" : ok ? "border-line bg-paper hover:border-moss" : "border-dashed border-line bg-cream"
               }`}
             >
+              {ok && isNew(String(k), String(v)) && (
+                <span className="chip-pop absolute right-1 top-1 z-10 rounded-full bg-apricot px-1.5 py-px text-[9px] font-bold tracking-wide text-white">NEW</span>
+              )}
               {ok ? (
                 <AvatarFigure avatar={{ ...a, [k]: v }} crop={crop} className="h-full w-full" />
               ) : (
@@ -200,6 +242,7 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
             className={`flex-1 whitespace-nowrap rounded-full px-3 py-2 text-sm font-semibold transition-colors ${tab === id ? "bg-pine text-white" : "text-ink/70 hover:text-pine"}`}
           >
             {t(`avatar.tab.${id}`)}
+            {tabHasNew(id) && <span aria-hidden className="ml-1 inline-block h-1.5 w-1.5 -translate-y-1.5 rounded-full bg-apricot" />}
           </button>
         ))}
       </div>
