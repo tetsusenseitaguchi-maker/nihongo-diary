@@ -817,25 +817,38 @@ ruby rt {
 @keyframes walk-sway { from { transform: rotate(-1.8deg); } to { transform: rotate(1.8deg); } }
 @keyframes walk-grass { from { transform: skewX(-8deg); } to { transform: skewX(7deg); } }
 @keyframes walk-drift { from { transform: translateX(-24px); } to { transform: translateX(24px); } }
-/* Two layers of flakes at different sizes and speeds, drifting a little sideways. */
+/* Two layers of flakes at different sizes and speeds. Each layer is one tile
+   taller than the scene and slides down exactly one tile, so the loop is
+   seamless and the browser only moves a picture — no repaint per frame. A
+   slow sideways sway on the wrapper stands in for wind. */
 .walk-snow {
+  filter: drop-shadow(0 0 0.6px rgba(120, 140, 170, 0.6));
+  will-change: transform;
+}
+.walk-snow-a {
+  top: -90px;
   background-image:
     radial-gradient(circle at 20% 30%, #fff 0 1.6px, transparent 2.2px),
     radial-gradient(circle at 70% 60%, #fff 0 1.3px, transparent 1.9px),
-    radial-gradient(circle at 45% 85%, #fff 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at 45% 85%, #fff 0 1.8px, transparent 2.4px);
+  background-size: 90px 90px;
+  animation: walk-snow-a 9s linear infinite;
+}
+.walk-snow-b {
+  top: -60px;
+  background-image:
     radial-gradient(circle at 85% 15%, rgba(255,255,255,.9) 0 1px, transparent 1.6px),
     radial-gradient(circle at 10% 70%, rgba(255,255,255,.85) 0 1px, transparent 1.5px),
     radial-gradient(circle at 55% 40%, rgba(255,255,255,.85) 0 0.9px, transparent 1.4px);
-  background-size: 90px 90px, 90px 90px, 90px 90px, 60px 60px, 60px 60px, 60px 60px;
-  filter: drop-shadow(0 0 0.6px rgba(120, 140, 170, 0.6));
-  animation: walk-snow 9s linear infinite;
+  background-size: 60px 60px;
+  animation: walk-snow-b 9s linear infinite;
 }
-@keyframes walk-snow {
-  from { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
-  to { background-position: 30px 90px, 20px 90px, 26px 90px, -20px 60px, -14px 60px, -18px 60px; }
-}
+.walk-snow-sway { animation: walk-snow-sway 5s ease-in-out infinite alternate; }
+@keyframes walk-snow-a { from { transform: translateY(0); } to { transform: translateY(90px); } }
+@keyframes walk-snow-b { from { transform: translateY(0); } to { transform: translateY(60px); } }
+@keyframes walk-snow-sway { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
 @media (prefers-reduced-motion: reduce) {
-  .walk-tree, .walk-tuft, .walk-cloud, .walk-snow { animation: none; }
+  .walk-tree, .walk-tuft, .walk-cloud, .walk-snow, .walk-snow-sway { animation: none; }
 }
 
 /* ── The arrival: a new diary since the last visit — see WalkArrival.tsx ──────

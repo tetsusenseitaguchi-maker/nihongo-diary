@@ -18,6 +18,9 @@ import type { Season } from "@/lib/walk";
  * the bottom, its bottom edge `roadBottom`.
  */
 
+/** How much of the scene, from its right end, has moving trees, grass and clouds. */
+const LIVE_PX = 720;
+
 type Palette = {
   sky: string;
   far: string;
@@ -125,6 +128,11 @@ export function WalkScenery({
   const trees = Math.max(2, Math.floor(width / 110));
   const tufts = Math.max(4, Math.floor(width / 30));
   const clouds = Math.max(2, Math.floor(width / 240));
+  // Only the stretch you see moves. The scroller opens at the right end
+  // (Obie and the road ahead), and the scene grows with every diary — at
+  // 300 diaries it is ~7000px with 200+ tufts. Animating all of them cost
+  // real frames on slower phones; the far past holds still instead.
+  const live = (x: number) => x > width - LIVE_PX;
   const style: CSSProperties = {
     background: [
       `linear-gradient(to top, ${p.ground} 0 ${roadBottom}px, transparent ${roadBottom}px)`,
@@ -135,23 +143,27 @@ export function WalkScenery({
   };
   return (
     <div aria-hidden className="walk-scenery pointer-events-none absolute inset-0 overflow-hidden" style={style}>
-      {Array.from({ length: clouds }, (_, i) => (
-        <span
-          key={`c${i}`}
-          className="walk-cloud absolute"
-          style={{ left: Math.round((i + 0.3 + rnd(i, 1) * 0.5) * (width / clouds)), top: 6 + Math.round(rnd(i, 2) * 18), animationDelay: `${-rnd(i, 3) * 40}s` }}
-        >
-          <Cloud />
-        </span>
-      ))}
+      {Array.from({ length: clouds }, (_, i) => {
+        const left = Math.round((i + 0.3 + rnd(i, 1) * 0.5) * (width / clouds));
+        return (
+          <span
+            key={`c${i}`}
+            className={`${live(left) ? "walk-cloud " : ""}absolute`}
+            style={{ left, top: 6 + Math.round(rnd(i, 2) * 18), animationDelay: `${-rnd(i, 3) * 40}s` }}
+          >
+            <Cloud />
+          </span>
+        );
+      })}
       {Array.from({ length: trees }, (_, i) => {
         const h = 22 + Math.round(rnd(i, 4) * 14);
+        const left = Math.round((i + rnd(i, 5) * 0.7) * (width / trees));
         return (
           <span
             key={`t${i}`}
-            className="walk-tree absolute"
+            className={`${live(left) ? "walk-tree " : ""}absolute`}
             style={{
-              left: Math.round((i + rnd(i, 5) * 0.7) * (width / trees)),
+              left,
               bottom: roadTop - 3 + Math.round(rnd(i, 6) * 6),
               animationDelay: `${-rnd(i, 7) * 4}s`,
               animationDuration: `${3.2 + rnd(i, 8) * 1.6}s`,
@@ -163,12 +175,13 @@ export function WalkScenery({
       })}
       {Array.from({ length: tufts }, (_, i) => {
         const below = i % 3 === 1;
+        const left = Math.round(i * (width / tufts) + rnd(i, 9) * 12);
         return (
           <span
             key={`g${i}`}
-            className="walk-tuft absolute"
+            className={`${live(left) ? "walk-tuft " : ""}absolute`}
             style={{
-              left: Math.round(i * (width / tufts) + rnd(i, 9) * 12),
+              left,
               bottom: below ? roadBottom - 9 : roadTop - 2,
               animationDelay: `${-rnd(i, 10) * 3}s`,
               scale: String(0.8 + rnd(i, 11) * 0.5),
@@ -184,5 +197,14 @@ export function WalkScenery({
 
 /** Snow falling over the visible part of the walk (winter only). */
 export function WalkSnow() {
-  return <div aria-hidden className="walk-snow pointer-events-none absolute inset-0" />;
+  // Two layers of flakes that fall by moving (transform), not by repainting:
+  // each is one tile taller than the box and slides down exactly one tile.
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="walk-snow-sway absolute -inset-x-2 inset-y-0">
+        <div className="walk-snow walk-snow-a absolute inset-x-0 bottom-0" />
+        <div className="walk-snow walk-snow-b absolute inset-x-0 bottom-0" />
+      </div>
+    </div>
+  );
 }
