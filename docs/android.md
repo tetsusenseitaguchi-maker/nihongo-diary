@@ -12,7 +12,25 @@ Web を更新すれば Android にも反映されるので、この手順が必�
 
 アップロード鍵は「このアプリを出しているのは本人です」と示すハンコです。**誰にも送らない・どこにも貼らない**でください（GitHub の Secrets 画面だけは例外です）。
 
-Mac のターミナルで実行します：
+実際に使っているのは、openssl で作った **.p12 ファイル**です（Java のインストールがいらないため）。Mac のターミナルで実行します：
+
+```bash
+cd ~/Desktop
+openssl req -x509 -newkey rsa:2048 -days 10000 -nodes \
+  -keyout upload-key.pem -out upload-cert.pem -subj "/CN=Nihongo Diary"
+openssl pkcs12 -export -name upload \
+  -inkey upload-key.pem -in upload-cert.pem -out nihongo-upload.p12
+rm upload-key.pem upload-cert.pem
+```
+
+- 2つ目のコマンドでパスワードを2回聞かれます。自分で決めて、パスワード管理アプリに保存してください。
+- `-name upload` が鍵の名前（エイリアス）になります。下の `ANDROID_KEY_ALIAS` と同じにします。
+- 最後の `rm` で、鍵の中身がむき出しの一時ファイルを消しています。
+
+ワークフローは Java 21 で動いていて、.p12 をそのまま読めます（中で `upload.jks` という名前に置いていますが、形式は自動で判別されます）。
+
+<details>
+<summary>Java（keytool）で .jks を作る場合</summary>
 
 ```bash
 cd ~/Desktop
@@ -20,14 +38,13 @@ keytool -genkeypair -v -keystore nihongo-upload.jks -alias upload \
   -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-- パスワードを2回聞かれます。自分で決めて、パスワード管理アプリに保存してください。
-- 名前などの質問は Enter で飛ばしても大丈夫です。
-- 「Unable to locate a Java Runtime」と出たら、https://adoptium.net から Temurin をインストールして、もう一度実行します。
+「Unable to locate a Java Runtime」と出たら、https://adoptium.net から Temurin をインストールします。以下の手順はファイル名を .jks に読み替えてください。
+</details>
 
 できたファイルを文字に変換して、クリップボードにコピーします：
 
 ```bash
-base64 -i ~/Desktop/nihongo-upload.jks | pbcopy
+base64 -i ~/Desktop/nihongo-upload.p12 | pbcopy
 ```
 
 GitHub のリポジトリで **Settings → Secrets and variables → Actions → New repository secret** を開き、次の4つを登録します。
@@ -37,9 +54,9 @@ GitHub のリポジトリで **Settings → Secrets and variables → Actions �
 | `ANDROID_KEYSTORE_BASE64` | いまコピーしたもの（⌘V で貼る） |
 | `ANDROID_KEYSTORE_PASSWORD` | 決めたパスワード |
 | `ANDROID_KEY_ALIAS` | `upload` |
-| `ANDROID_KEY_PASSWORD` | 決めたパスワード（同じもの） |
+| `ANDROID_KEY_PASSWORD` | 決めたパスワード（同じもの。.p12 は鍵とファイルのパスワードが同じです） |
 
-`nihongo-upload.jks` はデスクトップから安全な場所（パスワード管理アプリの添付など）に移しておきます。
+`nihongo-upload.p12` はデスクトップから安全な場所（パスワード管理アプリの添付など）に移しておきます。
 なくしても Play Console から鍵のリセットを申請できますが、手間がかかります。
 
 ## 3. ストア用ファイル（.aab）を作る
