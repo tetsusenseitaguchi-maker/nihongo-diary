@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { Blob, Curls, EAR, FUR, FUR_FAR, FUR_HI, Glow, LINE, fluff, pivot } from "@/components/ObieRig";
+import { Blob, COLLAR_LINE, Curls, EAR, Eye, FUR, FUR_FAR, FUR_HI, Glow, LINE, Shade, fluff, pivot } from "@/components/ObieRig";
 import { ObieFace, SeasonHead, SeasonNeck } from "@/components/ObieSeason";
 
 /**
@@ -78,6 +78,10 @@ export function ObieFront({
           <Blob parts={fluff(80, 120, 29, 32, 14, 7, 0.15)} fill={FUR} />
           <Glow cx={80} cy={108} rx={13} ry={9} />
           <Curls at={[[66, 120], [88, 128], [76, 136]]} />
+          {/* under the chin, and where the front legs press against the chest */}
+          <Shade cx={80} cy={99} rx={23} ry={8} o={0.3} />
+          <Shade cx={69} cy={124} rx={9} ry={7} o={0.22} />
+          <Shade cx={91} cy={124} rx={9} ry={7} o={0.22} />
           <Blob parts={fluff(46, 152, 9, 5.5, 6, 3.5)} fill={FUR_FAR} />
           <Blob parts={fluff(114, 152, 9, 5.5, 6, 3.5)} fill={FUR_FAR} />
           <FrontLeg x={69} />
@@ -89,7 +93,7 @@ export function ObieFront({
           <g className="obie-front-gaze">
           {/* Neck, so no background shows between chin and collar. */}
           <Blob parts={[[66, 90, 12], [94, 90, 12], [80, 94, 12]]} fill={FUR} />
-          <path d="M58 89 Q80 102 102 89" fill="none" stroke={LINE} strokeWidth={8.6} strokeLinecap="round" />
+          <path d="M58 89 Q80 102 102 89" fill="none" stroke={COLLAR_LINE} strokeWidth={8.6} strokeLinecap="round" />
           <path d="M58 89 Q80 102 102 89" fill="none" stroke="#2E6B47" strokeWidth={5} strokeLinecap="round" />
           <SeasonNeck view="front" />
           <Blob parts={fluff(80, 56, 30, 28, 16, 7.5, 0.1)} fill={FUR} />
@@ -104,10 +108,8 @@ export function ObieFront({
           <g className="obie-front-eye" style={pivot(80, 60)}>
             <g className="obie-front-eye-open">
               <g className="obie-front-look">
-                <ellipse cx={68} cy={60} rx={4.4} ry={5.1} fill="#1C110C" />
-                <circle cx={69.4} cy={58.3} r={1.1} fill="#fff" opacity={0.85} />
-                <ellipse cx={92} cy={60} rx={4.4} ry={5.1} fill="#1C110C" />
-                <circle cx={93.4} cy={58.3} r={1.1} fill="#fff" opacity={0.85} />
+                <Eye cx={68} cy={60} rx={4.4} ry={5.1} />
+                <Eye cx={92} cy={60} rx={4.4} ry={5.1} />
               </g>
             </g>
             {/* Wide, surprised eyes — shown only during the surprise act. */}
@@ -147,6 +149,9 @@ export function ObieFront({
           {/* A small round "o" — the surprise act. */}
           <ellipse className="obie-front-mouth-o" cx={80} cy={79} rx={2.6} ry={3.2} fill="#7A2A20" stroke={LINE} strokeWidth={1.1} opacity={0} />
           <circle cx={80} cy={98} r={3.4} fill="#E3B341" stroke={LINE} strokeWidth={1.3} />
+          {/* where the ears hang over the head */}
+          <Shade cx={57} cy={60} rx={7} ry={15} o={0.26} />
+          <Shade cx={103} cy={60} rx={7} ry={15} o={0.26} />
           <Ear side="l" />
           <Ear side="r" />
           <ObieFace view="front" />

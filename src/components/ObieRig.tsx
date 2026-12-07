@@ -30,6 +30,20 @@ export const FUR_DEEP = "#8C2C14";
 export const EAR = "#A6391B";
 export const EAR_FAR = "#8A2F16";
 export const LINE = "#56261A";
+/** Collar outline: the collar's own green, deepened (not the fur's brown). */
+export const COLLAR_LINE = "#1E4A33";
+
+/** a → b by t (hex colours). */
+function mix(a: string, b: string, t: number): string {
+  const pa = parseInt(a.slice(1), 16), pb = parseInt(b.slice(1), 16);
+  const c = (s: number) => Math.round(((pa >> s) & 255) * (1 - t) + ((pb >> s) & 255) * t);
+  return `#${((c(16) << 16) | (c(8) << 8) | c(0)).toString(16).padStart(6, "0")}`;
+}
+/** A shape's outline in its own colour, deepened — the way an illustrator
+ *  inks colour art, softer than one dark line everywhere. */
+export function lineFor(fill: string): string {
+  return /^#[0-9a-f]{6}$/i.test(fill) ? mix(fill, "#2A0A03", 0.62) : LINE;
+}
 
 /** The visible box, in scene units: tail tip to far ear, head top to shadow. */
 export const RIG_VIEW = { x: 40, y: 22, w: 144, h: 125 } as const;
@@ -104,7 +118,7 @@ export function Blob({ parts, fill, w }: { parts: Part[]; fill: string; w?: numb
   return (
     <g>
       {parts.map((p, i) => (
-        <Shape key={`o${i}`} part={p} fill={LINE} grow={line} />
+        <Shape key={`o${i}`} part={p} fill={lineFor(fill)} grow={line} />
       ))}
       {parts.map((p, i) => (
         <Shape key={`f${i}`} part={p} fill={fill} grow={0} />
@@ -147,6 +161,41 @@ export function Curls({ at, color = FUR_DEEP }: { at: [number, number][]; color?
         />
       ))}
     </>
+  );
+}
+
+/**
+ * A soft contact shadow where one part tucks under another (chin over chest,
+ * ear over head, legs against the body) — depth, so the parts don't read as
+ * stickers laid side by side.
+ */
+export function Shade({ cx, cy, rx, ry, o = 0.28 }: { cx: number; cy: number; rx: number; ry: number; o?: number }) {
+  const id = `sh${Math.round(cx * 10)}-${Math.round(cy * 10)}-${Math.round(rx * 10)}`;
+  return (
+    <>
+      <defs>
+        <radialGradient id={id}>
+          <stop offset="0" stopColor="#2A0A03" stopOpacity={o} />
+          <stop offset="1" stopColor="#2A0A03" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#${id})`} />
+    </>
+  );
+}
+
+/**
+ * Obie's eye: deep brown-black, a warm glint of brown low in the eye (light
+ * coming through), one bright catchlight and a small second one.
+ */
+export function Eye({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry: number }) {
+  return (
+    <g>
+      <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill="#1C110C" />
+      <ellipse cx={cx - rx * 0.1} cy={cy + ry * 0.42} rx={rx * 0.62} ry={ry * 0.36} fill="#6B3420" opacity={0.6} />
+      <circle cx={cx + rx * 0.34} cy={cy - ry * 0.36} r={rx * 0.34} fill="#fff" opacity={0.95} />
+      <circle cx={cx - rx * 0.36} cy={cy + ry * 0.34} r={rx * 0.15} fill="#fff" opacity={0.8} />
+    </g>
   );
 }
 
@@ -208,6 +257,11 @@ export function ObieRig({ className = "", style }: { className?: string; style?:
           <Blob parts={fluff(98, 100, 32, 23, 14, 7, 0.2)} fill={FUR} />
           <Glow cx={94} cy={88} rx={16} ry={6} />
           <Curls at={[[80, 96], [96, 104], [110, 94], [88, 88]]} />
+          {/* under the chin, where the head overhangs the body */}
+          <Shade cx={124} cy={90} rx={17} ry={8} o={0.3} />
+          {/* where the near legs meet the body */}
+          <Shade cx={86} cy={113} rx={9} ry={5} o={0.24} />
+          <Shade cx={122} cy={111} rx={9} ry={5} o={0.24} />
         </g>
 
         {/* Near legs, in front of the body. */}
@@ -222,7 +276,7 @@ export function ObieRig({ className = "", style }: { className?: string; style?:
             </g>
             {/* Neck, so no background shows between chin and collar. */}
             <Blob parts={[[128, 84, 12], [144, 84, 11], [154, 80, 8]]} fill={FUR} />
-            <path d="M116 84 Q134 97 156 85" fill="none" stroke={LINE} strokeWidth={8.6} strokeLinecap="round" />
+            <path d="M116 84 Q134 97 156 85" fill="none" stroke={COLLAR_LINE} strokeWidth={8.6} strokeLinecap="round" />
             <path d="M116 84 Q134 97 156 85" fill="none" stroke="#2E6B47" strokeWidth={5} strokeLinecap="round" />
             <SeasonNeck view="side" />
             <Blob parts={fluff(138, 56, 28, 27, 16, 7, 0.1)} fill={FUR} />
@@ -233,10 +287,8 @@ export function ObieRig({ className = "", style }: { className?: string; style?:
             {/* Muzzle. */}
             <Blob parts={fluff(150, 74, 13, 9.5, 9, 4)} fill={FUR_HI} />
             <g className="obie-rig-eye" style={pivot(148, 60)}>
-              <ellipse cx={139} cy={61} rx={4.4} ry={5} fill="#1C110C" />
-              <circle cx={140.4} cy={59.3} r={1.1} fill="#fff" opacity={0.85} />
-              <ellipse cx={158} cy={59.5} rx={3.9} ry={4.6} fill="#1C110C" />
-              <circle cx={159.2} cy={58} r={0.95} fill="#fff" opacity={0.85} />
+              <Eye cx={139} cy={61} rx={4.4} ry={5} />
+              <Eye cx={158} cy={59.5} rx={3.9} ry={4.6} />
             </g>
             <ellipse cx={151.5} cy={70} rx={4.4} ry={3.3} fill="#24120C" />
             <ellipse cx={150.4} cy={68.9} rx={1.4} ry={0.9} fill="#fff" opacity={0.7} />
@@ -252,6 +304,7 @@ export function ObieRig({ className = "", style }: { className?: string; style?:
             <path d="M149 77.4 Q151.5 83 154 77.4 Z" fill="#E46A6A" stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
             {/* Collar tag. */}
             <circle cx={138} cy={94} r={3.4} fill="#E3B341" stroke={LINE} strokeWidth={1.3} />
+            <Shade cx={118} cy={58} rx={7} ry={14} o={0.26} />
             {/* Near ear, hanging over the side of the head. */}
             <g className="obie-rig-ear" style={pivot(118, 44)}>
               <Blob parts={fluff(115, 66, 12, 19, 10, 5.5)} fill={EAR} />
