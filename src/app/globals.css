@@ -776,7 +776,7 @@ ruby rt {
 .walk-paw::before {
   content: "";
   position: absolute;
-  inset: 9px 2px;
+  inset: 13px 2px;
   /* a real paw: a heart-shaped pad and four toes fanned above it, in Obie's
      own brown, a little faded — pressed into the ground, not stamped on top */
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23874A33'%3E%3Cpath d='M12 12.2c-3.3 0-6.4 3.6-6.4 6.3 0 2 1.6 2.9 3.2 2.9 1.3 0 2.1-.7 3.2-.7s1.9.7 3.2.7c1.6 0 3.2-.9 3.2-2.9 0-2.7-3.1-6.3-6.4-6.3z'/%3E%3Cellipse cx='4.6' cy='10.6' rx='2' ry='2.6' transform='rotate(-24 4.6 10.6)'/%3E%3Cellipse cx='9' cy='6.4' rx='2.1' ry='2.8' transform='rotate(-8 9 6.4)'/%3E%3Cellipse cx='15' cy='6.4' rx='2.1' ry='2.8' transform='rotate(8 15 6.4)'/%3E%3Cellipse cx='19.4' cy='10.6' rx='2' ry='2.6' transform='rotate(24 19.4 10.6)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;

@@ -47,7 +47,7 @@ const ROAD_TOP = ROAD_BOTTOM + ROAD_H;
  * for one or two footprints beside Obie and the road ahead, and the road read
  * as empty. The target is 8+ footprints on screen at 375px.
  *
- * Each footprint's tap target is 22px wide and 36px tall, and alternate ones
+ * Each footprint's tap target is 22px wide and 44px tall, and alternate ones
  * sit 10px apart vertically, so neighbouring centres are sqrt(22² + 10²) ≈
  * 24.2px apart — which is what WCAG 2.5.8 asks of a target smaller than 24px.
  * Do not remove the zigzag without widening STEP back to 24.
@@ -276,11 +276,11 @@ export async function ObieWalk({
                         href={`/diary/${s.id}`}
                         prefetch={false}
                         aria-label={t("dashboard.walk.footprint", { date: dateLabel(s.diary_date) })}
-                        className={`walk-paw absolute block h-9 rounded-full ${n === plan.total - 1 ? "walk-paw-newest" : ""}`}
+                        className={`walk-paw absolute block h-11 rounded-full ${n === plan.total - 1 ? "walk-paw-newest" : ""}`}
                         style={{
                           left: i * STEP,
                           width: STEP,
-                          bottom: ROAD_BOTTOM + ROAD_H / 2 - 18 + (n % 2 ? ZIGZAG : -ZIGZAG),
+                          bottom: ROAD_BOTTOM + ROAD_H / 2 - 22 + (n % 2 ? ZIGZAG : -ZIGZAG),
                         }}
                       />
                     </Fragment>
