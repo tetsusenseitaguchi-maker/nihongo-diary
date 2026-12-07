@@ -2230,5 +2230,14 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @keyframes av-pet-head { 0%, 100% { transform: none; } 22%, 80% { transform: rotate(8deg) translateY(0.6px); } }
 @keyframes av-pet-body { 0%, 100% { transform: none; } 24%, 78% { transform: translateX(5px) rotate(7deg); } }
 
+/* The avatar's mood for the day (HomePair). Happy: the smile stays on.
+   Sleepy: heavy eyelids (the open eyes squashed from below the lid line),
+   slower breathing. Acts still play over either. */
+.av-mood-happy .av-mouth { opacity: 0; }
+.av-mood-happy .av-mouth-happy { opacity: 1; }
+.av-mood-sleepy .av-eye-open { transform-box: view-box; transform-origin: 60px 57px; transform: scaleY(0.55); }
+.av-mood-sleepy .av-upper { animation-duration: 5.8s, 8.6s; }
+.av-mood-sleepy .av-mouth { transform-box: view-box; transform-origin: 60px 67px; transform: scale(0.65, 0.35); }
+
 /* A living character scrolled off screen holds still (useOnScreen). */
 .living-off, .living-off * { animation-play-state: paused !important; }

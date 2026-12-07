@@ -41,6 +41,7 @@ export function LivingAvatar({
   act: initialAct = "rest",
   cue,
   label,
+  mood,
 }: {
   avatar: AvatarConfig;
   className?: string;
@@ -51,6 +52,9 @@ export function LivingAvatar({
   /** Play an act from outside: a new `n` plays `act` once. */
   cue?: { act: AvatarAct; n: number };
   label?: string;
+  /** How the day is going: "happy" (wrote today) keeps a smile on;
+   *  "sleepy" (late, nothing written yet) droops the eyes and slows the breath. */
+  mood?: "happy" | "sleepy";
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const taps = useRef(0);
@@ -153,7 +157,7 @@ export function LivingAvatar({
   };
 
   const figure = (
-    <span className={`av-live av-act-${act} block h-full w-full`}>
+    <span className={`av-live av-act-${act} ${mood ? `av-mood-${mood}` : ""} block h-full w-full`}>
       <AvatarFigure avatar={avatar} crop={crop} className="h-full w-full" />
     </span>
   );

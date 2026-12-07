@@ -46,6 +46,18 @@ export function HomePair({
   const [obieCue, setObieCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
   const front = obiePoseFor(mood, todayStr).angle === "front";
 
+  // Your face follows the day: smiling once today's diary is written; a bit
+  // sleepy from 9 pm if it isn't yet. The hour is read on the device.
+  const wroteToday = mood === "wrote" || mood === "wroteStreak" || mood === "goalMet";
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const check = () => setLate(new Date().getHours() >= 21);
+    check();
+    const t = window.setInterval(check, 60_000);
+    return () => window.clearInterval(t);
+  }, []);
+  const face: "happy" | "sleepy" | undefined = wroteToday ? "happy" : late ? "sleepy" : undefined;
+
   useEffect(() => {
     if (!avatar) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
@@ -82,7 +94,7 @@ export function HomePair({
   return (
     <div ref={box} className={`flex shrink-0 items-end ${className}`}>
       {/* You, standing beside Obie — he stays the bigger, main one. */}
-      {avatar && <LivingAvatar avatar={avatar} className={avatarClass} idle cue={meCue} label={avatarLabel} />}
+      {avatar && <LivingAvatar avatar={avatar} className={avatarClass} idle cue={meCue} label={avatarLabel} mood={face} />}
       <Link href="/stamps#wardrobe" aria-label={wardrobeLabel} title={wardrobeLabel} className="press-in relative block shrink-0">
         <DashboardObie mood={mood} todayStr={todayStr} cue={obieCue} />
         {obieExtras}
