@@ -30,6 +30,7 @@ export function HomePair({
   obieExtras,
   className = "",
   avatarClass,
+  onDark = false,
 }: {
   avatar: AvatarConfig | null;
   mood: ObieMood;
@@ -40,6 +41,8 @@ export function HomePair({
   obieExtras?: ReactNode;
   className?: string;
   avatarClass: string;
+  /** On the dark green card: a soft light rim keeps the avatar readable. */
+  onDark?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [meCue, setMeCue] = useState<{ act: AvatarAct; n: number }>({ act: "rest", n: 0 });
@@ -94,7 +97,9 @@ export function HomePair({
   return (
     <div ref={box} className={`flex shrink-0 items-end ${className}`}>
       {/* You, standing beside Obie — he stays the bigger, main one. */}
-      {avatar && <LivingAvatar avatar={avatar} className={avatarClass} idle cue={meCue} label={avatarLabel} mood={face} />}
+      {avatar && (
+        <LivingAvatar avatar={avatar} className={`${avatarClass} ${onDark ? "av-on-dark" : ""}`} idle cue={meCue} label={avatarLabel} mood={face} />
+      )}
       <Link href="/stamps#wardrobe" aria-label={wardrobeLabel} title={wardrobeLabel} className="press-in relative block shrink-0">
         <DashboardObie mood={mood} todayStr={todayStr} cue={obieCue} />
         {obieExtras}

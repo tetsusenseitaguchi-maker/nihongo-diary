@@ -2239,5 +2239,10 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .av-mood-sleepy .av-upper { animation-duration: 5.8s, 8.6s; }
 .av-mood-sleepy .av-mouth { transform-box: view-box; transform-origin: 60px 67px; transform: scale(0.65, 0.35); }
 
+/* On a dark card (the green "today" card) the avatar's brown outline and a
+   dark top would sink into the background: a soft cream rim lifts it off.
+   On the svg itself, so it follows every pose. */
+.av-on-dark svg { filter: drop-shadow(0 0 1.2px rgba(250, 247, 240, 0.95)) drop-shadow(0 0 5px rgba(250, 247, 240, 0.28)); }
+
 /* A living character scrolled off screen holds still (useOnScreen). */
 .living-off, .living-off * { animation-play-state: paused !important; }

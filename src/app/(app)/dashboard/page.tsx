@@ -439,6 +439,7 @@ export default async function DashboardPage() {
                   </h2>
                 </div>
                 <HomePair
+                  onDark
                   avatar={myAvatar}
                   mood={obie}
                   todayStr={todayStr}
