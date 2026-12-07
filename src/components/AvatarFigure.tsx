@@ -28,6 +28,7 @@ const HEIGHT_LEG = { short: 25, mid: 33, tall: 41 } as const;
  *  reads closer to a person (about 2.5 heads tall) than a bobblehead. */
 const HEAD_SCALE = 0.84;
 const HEAD_T = `translate(60 80) scale(${HEAD_SCALE}) translate(-60 -80)`;
+const TORSO_T = "translate(0 85) scale(1 0.88) translate(0 -85)";
 
 function shade(hex: string, amt: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -284,16 +285,12 @@ function EyeOpen({ a, skin, x }: { a: AvatarConfig; skin: string; x: number }) {
   const ry = a.eyes === "almond" ? 4 : 5.3;
   return (
     <g>
-      {/* the white of the eye, then the iris that moves inside it */}
-      <ellipse cx={x} cy={y} rx={rx + 1.3} ry={ry + 0.5} fill="#FFFDF9" />
       <g className="av-look">
-        <ellipse cx={x} cy={y + 0.5} rx={rx * 0.8} ry={ry * 0.92} fill={iris} />
-        <ellipse cx={x} cy={y + 0.8} rx={rx * 0.46} ry={ry * 0.54} fill="#120A07" />
-        <circle cx={x + 1.2} cy={y - 1.6} r={1.2} fill="#fff" />
-        <circle cx={x - 1.2} cy={y + 2} r={0.55} fill="#fff" opacity={0.85} />
+        <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={iris} />
+        <ellipse cx={x} cy={y + 0.4} rx={rx * 0.62} ry={ry * 0.66} fill="#120A07" />
+        <circle cx={x + 1.5} cy={y - 2} r={1.45} fill="#fff" />
+        <circle cx={x - 1.5} cy={y + 2.2} r={0.7} fill="#fff" opacity={0.85} />
       </g>
-      {/* lash line along the top, thinner toward the inside */}
-      <path d={`M${x - rx - 1.4} ${y + 0.4} Q${x} ${y - ry - 1.4} ${x + rx + 1.4} ${y + 0.4}`} fill="none" stroke={INK} strokeWidth={1.5} strokeLinecap="round" />
       {a.eyes === "sleepy" && (
         <g>
           <path d={`M${x - 5.4} ${y - 6} H${x + 5.4} V${y - 0.6} Q${x} ${y - 3} ${x - 5.4} ${y - 0.6} Z`} fill={skin} />
@@ -933,7 +930,7 @@ export function AvatarFigure({
         </clipPath>
       </defs>
       {crop === "full" && <ellipse cx={60} cy={166} rx={26} ry={3.2} fill={LINE} opacity={0.13} />}
-      {crop === "full" && <Legs a={a} skin={skin} hipY={118 + ty} />}
+      {crop === "full" && <Legs a={a} skin={skin} hipY={113.6 + ty} />}
       <g transform={`translate(0 ${ty})`}>
         <g className="av-upper" style={pv(60, 121)}>
           <g transform={HEAD_T}>
@@ -946,8 +943,14 @@ export function AvatarFigure({
           <path d="M52.8 76 Q60 82 67.2 76 V73 H52.8 Z" fill={skinShadow} opacity={0.55} />
           <Arm side="l" a={a} skin={skin} />
           <Arm side="r" a={a} skin={skin} />
-          <Torso a={a} />
-          <Neck a={a} />
+          {/* The body is a little shorter than it was drawn (scaled from the
+              shoulders), and the legs start higher — legs longer than the
+              body, as on a person; the arms keep their length, so the hands
+              fall to the thigh. */}
+          <g transform={TORSO_T}>
+            <Torso a={a} />
+            <Neck a={a} />
+          </g>
 
           <g className="av-head" style={pv(60, 78)}>
             <g transform={HEAD_T}>
