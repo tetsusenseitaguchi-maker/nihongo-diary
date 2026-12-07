@@ -84,7 +84,7 @@ function Shape({ part, fill, grow }: { part: Part; fill: string; grow: number })
  * A union of circles with one outline round the outside: every outline shape
  * first, then every fill shape on top, so inner seams never show.
  */
-export function Blob({ parts, fill, w = 1.8 }: { parts: Part[]; fill: string; w?: number }) {
+export function Blob({ parts, fill, w }: { parts: Part[]; fill: string; w?: number }) {
   // Bounding box of the whole blob, for one soft light across it.
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   for (const [x, y, r, ex, ey] of parts) {
@@ -93,13 +93,18 @@ export function Blob({ parts, fill, w = 1.8 }: { parts: Part[]; fill: string; w?
     y0 = Math.min(y0, y - ry); y1 = Math.max(y1, y + ry);
   }
   const bw = x1 - x0, bh = y1 - y0;
+  // Line weight follows size, as an illustrator's would: the big shapes that
+  // make the silhouette (head, body) get a firm line, small inner ones
+  // (muzzle, paws, legs) a lighter one — so the figure reads at a glance.
+  const big = Math.max(bw, bh);
+  const line = w ?? (big >= 40 ? 2.4 : big >= 26 ? 1.9 : 1.5);
   let h = 7;
   for (const p of parts) for (const v of p) h = (Math.imul(h, 31) + Math.round((v ?? 0) * 10)) | 0;
   const id = `ob${(h >>> 0).toString(36)}`;
   return (
     <g>
       {parts.map((p, i) => (
-        <Shape key={`o${i}`} part={p} fill={LINE} grow={w} />
+        <Shape key={`o${i}`} part={p} fill={LINE} grow={line} />
       ))}
       {parts.map((p, i) => (
         <Shape key={`f${i}`} part={p} fill={fill} grow={0} />
@@ -109,10 +114,10 @@ export function Blob({ parts, fill, w = 1.8 }: { parts: Part[]; fill: string; w?
           curls don't each get their own and nothing stacks at the seams). */}
       <defs>
         <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={x0 + bw * 0.36} cy={y0 + bh * 0.28} r={Math.max(bw, bh) * 0.8}>
-          <stop offset="0" stopColor="#FFE6CF" stopOpacity="0.26" />
-          <stop offset="0.45" stopColor="#FFE6CF" stopOpacity="0" />
-          <stop offset="0.75" stopColor="#3A0F05" stopOpacity="0" />
-          <stop offset="1" stopColor="#3A0F05" stopOpacity="0.2" />
+          <stop offset="0" stopColor="#FFE9D6" stopOpacity="0.3" />
+          <stop offset="0.5" stopColor="#FFE9D6" stopOpacity="0" />
+          <stop offset="0.66" stopColor="#3A0F05" stopOpacity="0" />
+          <stop offset="1" stopColor="#3A0F05" stopOpacity="0.34" />
         </radialGradient>
         <clipPath id={`${id}-c`}>
           {parts.map((p, i) => (
@@ -136,9 +141,9 @@ export function Curls({ at, color = FUR_DEEP }: { at: [number, number][]; color?
           d={`M${x} ${y} a2.6 2.6 0 1 1 4.4 .9`}
           fill="none"
           stroke={color}
-          strokeWidth={1.2}
+          strokeWidth={1}
           strokeLinecap="round"
-          opacity={0.45}
+          opacity={0.38}
         />
       ))}
     </>
@@ -146,7 +151,20 @@ export function Curls({ at, color = FUR_DEEP }: { at: [number, number][]; color?
 }
 
 export function Glow({ cx, cy, rx, ry }: { cx: number; cy: number; rx: number; ry: number }) {
-  return <ellipse cx={cx} cy={cy} rx={rx} ry={ry} fill={FUR_HI} opacity={0.55} />;
+  // A soft sheen: brightest in the middle, fading to nothing at the edge.
+  const id = `gl${Math.round(cx * 10)}-${Math.round(cy * 10)}-${Math.round(rx * 10)}`;
+  return (
+    <>
+      <defs>
+        <radialGradient id={id}>
+          <stop offset="0" stopColor="#FFD9B8" stopOpacity="0.45" />
+          <stop offset="0.55" stopColor={FUR_HI} stopOpacity="0.3" />
+          <stop offset="1" stopColor={FUR_HI} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <ellipse cx={cx} cy={cy} rx={rx * 1.25} ry={ry * 1.3} fill={`url(#${id})`} />
+    </>
+  );
 }
 
 /** A pivot in scene units. transform-box: view-box is set in globals.css. */
