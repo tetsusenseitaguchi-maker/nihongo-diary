@@ -28,7 +28,9 @@ const HEIGHT_LEG = { short: 25, mid: 33, tall: 41 } as const;
  *  reads closer to a person (about 2.5 heads tall) than a bobblehead. */
 const HEAD_SCALE = 0.84;
 const HEAD_T = `translate(60 80) scale(${HEAD_SCALE}) translate(-60 -80)`;
-const TORSO_T = "translate(0 85) scale(1 0.88) translate(0 -85)";
+const TORSO_T = "translate(60 85) scale(1.14 0.88) translate(-60 -85)";
+/** Legs and shoes a little wider too, so the figure isn't spindly. */
+const LEGS_T = "translate(60 0) scale(1.13 1) translate(-60 0)";
 
 function shade(hex: string, amt: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -393,14 +395,14 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
   const top = topFill(a);
   const dark = shade(top, -30);
   const d = side === "l" ? -1 : 1;
-  const sx = 60 + 14.6 * d, sy = 91;
-  const ex = 60 + 17.6 * d, ey = 103.6;
-  const hx = 60 + 19.4 * d, hy = 113.4;
+  const sx = 60 + 16.4 * d, sy = 91;
+  const ex = 60 + 20 * d, ey = 103.6;
+  const hx = 60 + 22 * d, hy = 113.4;
   // short sleeves
   const tee = a.top === "tee" || a.top === "polo" || a.top === "border";
   const fill = tee ? skin : top;
-  const O = 10.4;
-  const W = 7;
+  const O = 11.4;
+  const W = 8;
   const fore = `M${ex} ${ey} L${hx} ${hy}`;
   const upper = `M${sx} ${sy} L${ex} ${ey}`;
   // the short sleeve: shoulder down to just above the elbow
@@ -930,7 +932,11 @@ export function AvatarFigure({
         </clipPath>
       </defs>
       {crop === "full" && <ellipse cx={60} cy={166} rx={26} ry={3.2} fill={LINE} opacity={0.13} />}
-      {crop === "full" && <Legs a={a} skin={skin} hipY={113.6 + ty} />}
+      {crop === "full" && (
+        <g transform={LEGS_T}>
+          <Legs a={a} skin={skin} hipY={113.6 + ty} />
+        </g>
+      )}
       <g transform={`translate(0 ${ty})`}>
         <g className="av-upper" style={pv(60, 121)}>
           <g transform={HEAD_T}>
