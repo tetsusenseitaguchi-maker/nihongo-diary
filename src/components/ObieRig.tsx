@@ -29,7 +29,7 @@ export const FUR_HI = "#C9572F";
 export const FUR_DEEP = "#8C2C14";
 export const EAR = "#A6391B";
 export const EAR_FAR = "#8A2F16";
-export const LINE = "#4E2112";
+export const LINE = "#56261A";
 
 /** The visible box, in scene units: tail tip to far ear, head top to shadow. */
 export const RIG_VIEW = { x: 40, y: 22, w: 144, h: 125 } as const;
@@ -56,6 +56,18 @@ export function fluff(cx: number, cy: number, rx: number, ry: number, n: number,
       r,
     ]);
   }
+  // Softer seams (2026-12-07): a smaller circle tucked into each notch
+  // between two bumps turns the sharp "V" there into a gentle dip, so the
+  // outline reads as soft fur rather than a row of coins.
+  for (let k = 0; k < n; k++) {
+    const a = rot + (Math.PI * 2 * (k + 0.5)) / n;
+    const rr = r * 0.78;
+    out.push([
+      Math.round((cx + (rx - r * 0.98) * Math.cos(a)) * 10) / 10,
+      Math.round((cy + (ry - r * 0.98) * Math.sin(a)) * 10) / 10,
+      rr,
+    ]);
+  }
   return out;
 }
 
@@ -72,7 +84,18 @@ function Shape({ part, fill, grow }: { part: Part; fill: string; grow: number })
  * A union of circles with one outline round the outside: every outline shape
  * first, then every fill shape on top, so inner seams never show.
  */
-export function Blob({ parts, fill, w = 2 }: { parts: Part[]; fill: string; w?: number }) {
+export function Blob({ parts, fill, w = 1.8 }: { parts: Part[]; fill: string; w?: number }) {
+  // Bounding box of the whole blob, for one soft light across it.
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const [x, y, r, ex, ey] of parts) {
+    const rx = ex ?? r, ry = ey ?? r;
+    x0 = Math.min(x0, x - rx); x1 = Math.max(x1, x + rx);
+    y0 = Math.min(y0, y - ry); y1 = Math.max(y1, y + ry);
+  }
+  const bw = x1 - x0, bh = y1 - y0;
+  let h = 7;
+  for (const p of parts) for (const v of p) h = (Math.imul(h, 31) + Math.round((v ?? 0) * 10)) | 0;
+  const id = `ob${(h >>> 0).toString(36)}`;
   return (
     <g>
       {parts.map((p, i) => (
@@ -81,6 +104,25 @@ export function Blob({ parts, fill, w = 2 }: { parts: Part[]; fill: string; w?: 
       {parts.map((p, i) => (
         <Shape key={`f${i}`} part={p} fill={fill} grow={0} />
       ))}
+      {/* Volume: one soft light from the upper left and a little shade toward
+          the lower right across the whole blob (clipped to its shape, so the
+          curls don't each get their own and nothing stacks at the seams). */}
+      <defs>
+        <radialGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" cx={x0 + bw * 0.36} cy={y0 + bh * 0.28} r={Math.max(bw, bh) * 0.8}>
+          <stop offset="0" stopColor="#FFE6CF" stopOpacity="0.26" />
+          <stop offset="0.45" stopColor="#FFE6CF" stopOpacity="0" />
+          <stop offset="0.75" stopColor="#3A0F05" stopOpacity="0" />
+          <stop offset="1" stopColor="#3A0F05" stopOpacity="0.2" />
+        </radialGradient>
+        <clipPath id={`${id}-c`}>
+          {parts.map((p, i) => (
+            <Shape key={`c${i}`} part={p} fill="#fff" grow={0} />
+          ))}
+        </clipPath>
+      </defs>
+      {/* clipPath, not mask: same edge for a solid union, and much cheaper to
+          repaint while Obie moves. */}
+      <rect x={x0} y={y0} width={bw} height={bh} fill={`url(#${id}-g)`} clipPath={`url(#${id}-c)`} />
     </g>
   );
 }
