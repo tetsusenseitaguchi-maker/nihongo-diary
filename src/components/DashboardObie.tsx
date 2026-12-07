@@ -31,9 +31,12 @@ import { obiePoseFor, type ObieMood } from "@/lib/obie-mood";
 export function DashboardObie({
   mood,
   todayStr,
+  cue,
 }: {
   mood: ObieMood;
   todayStr: string;
+  /** From HomePair: an act to play now (Obie answering the avatar). */
+  cue?: { act: Act; n: number };
 }) {
   const { angle, act } = obiePoseFor(mood, todayStr);
   // A square box; both drawings keep their paws on its bottom edge.
@@ -41,7 +44,7 @@ export function DashboardObie({
   return angle === "front" ? (
     // Alive (gaze, uneven blinks, small things on his own every so often),
     // but taps stay with the link around him.
-    <LivingObie className={size} act={act as Act} interactive={false} idle />
+    <LivingObie className={size} act={act as Act} interactive={false} idle cue={cue} />
   ) : (
     <ObieRig className={`${size} obie-act-${act}`} />
   );

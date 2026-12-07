@@ -2196,5 +2196,39 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   .av-live *, .av-live svg { animation: none !important; transition: none !important; }
 }
 
+/* With Obie (HomePair): turning to look at him, and reaching over to pet him.
+   He stands to your right, a little lower. */
+.av-act-lookobie .av-look { animation: av-lookobie-eyes 2.6s ease-in-out; }
+.av-act-lookobie .av-gaze { animation: av-lookobie-face 2.6s ease-in-out 60ms; }
+.av-act-lookobie .av-head { animation: av-lookobie-head 2.6s ease-in-out 120ms; }
+.av-act-lookobie .av-upper { animation: av-lookobie-body 2.6s ease-in-out 200ms; }
+.av-act-lookobie .av-mouth { animation: obie-hide-while 2.2s step-end 700ms; }
+.av-act-lookobie .av-mouth-happy { animation: obie-show-while 2.2s step-end 700ms; }
+@keyframes av-lookobie-eyes { 0%, 100% { transform: none; } 15%, 80% { transform: translate(2.2px, 0.8px); } }
+@keyframes av-lookobie-face { 0%, 100% { transform: none; } 18%, 80% { transform: translate(2.8px, 0.6px); } }
+@keyframes av-lookobie-head { 0%, 100% { transform: none; } 20%, 78% { transform: rotate(7deg); } }
+@keyframes av-lookobie-body { 0%, 100% { transform: none; } 24%, 76% { transform: rotate(1.4deg); } }
+
+.av-act-pet .av-arm-r { animation: av-pet-arm 2.6s ease-in-out; }
+.av-act-pet .av-fore-r { animation: av-pet-fore 2.6s ease-in-out; }
+.av-act-pet .av-head { animation: av-pet-head 2.6s ease-in-out; }
+.av-act-pet .av-upper { animation: av-pet-body 2.6s ease-in-out; }
+.av-act-pet .av-look { animation: av-lookobie-eyes 2.6s ease-in-out; }
+.av-act-pet .av-gaze { animation: av-lookobie-face 2.6s ease-in-out; }
+.av-act-pet .av-eye-open, .av-act-pet .av-mouth { animation: obie-hide-while 1.6s step-end 700ms; }
+.av-act-pet .av-eye-smile, .av-act-pet .av-mouth-happy { animation: obie-show-while 1.6s step-end 700ms; }
+@keyframes av-pet-arm { 0%, 100% { transform: rotate(0); } 22%, 80% { transform: rotate(-58deg); } }
+@keyframes av-pet-fore {
+  0%, 100% { transform: rotate(0); }
+  22% { transform: rotate(-6deg); }
+  34% { transform: rotate(-22deg); }
+  46% { transform: rotate(-6deg); }
+  58% { transform: rotate(-22deg); }
+  70% { transform: rotate(-8deg); }
+  80% { transform: rotate(-12deg); }
+}
+@keyframes av-pet-head { 0%, 100% { transform: none; } 22%, 80% { transform: rotate(8deg) translateY(0.6px); } }
+@keyframes av-pet-body { 0%, 100% { transform: none; } 24%, 78% { transform: translateX(5px) rotate(7deg); } }
+
 /* A living character scrolled off screen holds still (useOnScreen). */
 .living-off, .living-off * { animation-play-state: paused !important; }

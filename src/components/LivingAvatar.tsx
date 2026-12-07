@@ -24,10 +24,10 @@ import { useActPlayer, useOnScreen } from "@/lib/act-player";
  * avatars in lists stay still (Avatar in ObiePhoto.tsx).
  */
 
-export type AvatarAct = "rest" | "wave" | "smile" | "tilt" | "hop" | "surprise" | "glance" | "stretch";
+export type AvatarAct = "rest" | "wave" | "smile" | "tilt" | "hop" | "surprise" | "glance" | "stretch" | "pet" | "lookobie";
 
 /** Each act's length (its longest animation), so the next one waits for it. */
-const ACT_MS: Partial<Record<AvatarAct, number>> = { wave: 2400, smile: 1800, tilt: 2000, hop: 1250, surprise: 1400, glance: 2900, stretch: 2800 };
+const ACT_MS: Partial<Record<AvatarAct, number>> = { wave: 2400, smile: 1800, tilt: 2000, hop: 1250, surprise: 1400, glance: 2900, stretch: 2800, pet: 2600, lookobie: 2600 };
 
 const TAP_ACTS: AvatarAct[] = ["wave", "smile", "tilt", "hop", "wave", "smile", "surprise"];
 const IDLE_ACTS: AvatarAct[] = ["glance", "smile", "tilt", "glance", "stretch", "wave"];
