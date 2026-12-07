@@ -2055,7 +2055,12 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 }
 .av-live .av-eye { animation: obie-blink-natural 6.4s 0.8s infinite; }
 /* Breathing: the body rises a touch, the arms swing with it, a beat apart. */
-.av-live .av-upper { animation: av-breathe 3.8s ease-in-out infinite; }
+.av-live .av-upper { animation: av-breathe 3.8s ease-in-out infinite, av-weight 8.6s ease-in-out infinite; }
+.av-live .av-head { animation: av-head-drift 6.7s ease-in-out infinite; }
+/* Weight shifting from one foot to the other, slowly; the head drifting a
+   touch on its own beat — the small, never-still life of a person standing. */
+@keyframes av-weight { 0%, 100% { translate: 0 0; rotate: 0deg; } 30% { translate: 0.5px 0; rotate: 0.7deg; } 70% { translate: -0.5px 0; rotate: -0.7deg; } }
+@keyframes av-head-drift { 0%, 100% { transform: rotate(0) translateY(0); } 35% { transform: rotate(1.6deg) translateY(0.3px); } 70% { transform: rotate(-1.1deg) translateY(-0.2px); } }
 .av-live .av-arm-l { animation: av-sway-l 3.8s ease-in-out infinite; }
 .av-live .av-arm-r { animation: av-sway-r 3.8s ease-in-out 0.25s infinite; }
 @keyframes av-breathe { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.012); } }

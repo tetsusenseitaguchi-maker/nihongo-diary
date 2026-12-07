@@ -23,7 +23,11 @@ import { Blob, fluff, LINE } from "@/components/ObieRig";
  */
 
 const INK = "#1C110C";
-const HEIGHT_LEG = { short: 17, mid: 25, tall: 33 } as const;
+const HEIGHT_LEG = { short: 25, mid: 33, tall: 41 } as const;
+/** The head is drawn at this scale around the base of the neck, so the figure
+ *  reads closer to a person (about 2.5 heads tall) than a bobblehead. */
+const HEAD_SCALE = 0.84;
+const HEAD_T = `translate(60 80) scale(${HEAD_SCALE}) translate(-60 -80)`;
 
 function shade(hex: string, amt: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -280,12 +284,16 @@ function EyeOpen({ a, skin, x }: { a: AvatarConfig; skin: string; x: number }) {
   const ry = a.eyes === "almond" ? 4 : 5.3;
   return (
     <g>
+      {/* the white of the eye, then the iris that moves inside it */}
+      <ellipse cx={x} cy={y} rx={rx + 1.3} ry={ry + 0.5} fill="#FFFDF9" />
       <g className="av-look">
-        <ellipse cx={x} cy={y} rx={rx} ry={ry} fill={iris} />
-        <ellipse cx={x} cy={y + 0.4} rx={rx * 0.62} ry={ry * 0.66} fill="#120A07" />
-        <circle cx={x + 1.5} cy={y - 2} r={1.45} fill="#fff" />
-        <circle cx={x - 1.5} cy={y + 2.2} r={0.7} fill="#fff" opacity={0.85} />
+        <ellipse cx={x} cy={y + 0.5} rx={rx * 0.8} ry={ry * 0.92} fill={iris} />
+        <ellipse cx={x} cy={y + 0.8} rx={rx * 0.46} ry={ry * 0.54} fill="#120A07" />
+        <circle cx={x + 1.2} cy={y - 1.6} r={1.2} fill="#fff" />
+        <circle cx={x - 1.2} cy={y + 2} r={0.55} fill="#fff" opacity={0.85} />
       </g>
+      {/* lash line along the top, thinner toward the inside */}
+      <path d={`M${x - rx - 1.4} ${y + 0.4} Q${x} ${y - ry - 1.4} ${x + rx + 1.4} ${y + 0.4}`} fill="none" stroke={INK} strokeWidth={1.5} strokeLinecap="round" />
       {a.eyes === "sleepy" && (
         <g>
           <path d={`M${x - 5.4} ${y - 6} H${x + 5.4} V${y - 0.6} Q${x} ${y - 3} ${x - 5.4} ${y - 0.6} Z`} fill={skin} />
@@ -420,7 +428,9 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
             <path d={`M${hx} ${hy - 1.5} v-1.4 M${hx} ${hy - 1.5} h1.1`} stroke={LINE} strokeWidth={0.6} strokeLinecap="round" />
           </g>
         )}
-        <circle cx={hx} cy={hy + 2.6} r={4.1} fill={skin} stroke={LINE} strokeWidth={2} />
+        {/* a hand, not a ball: a palm and a thumb on the side toward the body */}
+        <ellipse cx={hx - 2.4 * d} cy={hy + 1.6} rx={1.7} ry={2.6} transform={`rotate(${24 * d} ${hx - 2.4 * d} ${hy + 1.6})`} fill={skin} stroke={LINE} strokeWidth={1.6} />
+        <ellipse cx={hx} cy={hy + 3} rx={3.5} ry={4.5} fill={skin} stroke={LINE} strokeWidth={1.9} />
       </g>
       {tee && (
         <>
@@ -890,7 +900,7 @@ const HAT_DOME: Partial<Record<AvatarConfig["hat"], string>> = {
 
 export function avatarView(a: AvatarConfig, crop: "full" | "face"): string {
   const ty = 42 - HEIGHT_LEG[a.height];
-  return crop === "face" ? `15 ${ty + 8} 90 90` : "0 0 120 170";
+  return crop === "face" ? `22 ${ty + 18} 76 76` : "0 0 120 170";
 }
 
 export function AvatarFigure({
@@ -926,8 +936,10 @@ export function AvatarFigure({
       {crop === "full" && <Legs a={a} skin={skin} hipY={118 + ty} />}
       <g transform={`translate(0 ${ty})`}>
         <g className="av-upper" style={pv(60, 121)}>
-          <g clipPath={covered ? `url(#${id}-under-hat)` : undefined}>
-            <HairBack a={a} col={hair} />
+          <g transform={HEAD_T}>
+            <g clipPath={covered ? `url(#${id}-under-hat)` : undefined}>
+              <HairBack a={a} col={hair} />
+            </g>
           </g>
           {/* neck */}
           <path d="M52.8 72 H67.2 V89 Q60 92 52.8 89 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
@@ -938,9 +950,10 @@ export function AvatarFigure({
           <Neck a={a} />
 
           <g className="av-head" style={pv(60, 78)}>
-            <circle cx={31.5} cy={55} r={5.6} fill={skin} stroke={LINE} strokeWidth={2} />
-            <circle cx={88.5} cy={55} r={5.6} fill={skin} stroke={LINE} strokeWidth={2} />
-            <path d="M30.5 53 q1.6 2.2 0 4.2 M89.5 53 q-1.6 2.2 0 4.2" fill="none" stroke={skinShadow} strokeWidth={1.4} strokeLinecap="round" />
+            <g transform={HEAD_T}>
+            <ellipse cx={32.2} cy={56} rx={4.4} ry={5.4} fill={skin} stroke={LINE} strokeWidth={2} />
+            <ellipse cx={87.8} cy={56} rx={4.4} ry={5.4} fill={skin} stroke={LINE} strokeWidth={2} />
+            <path d="M31.4 54 q1.4 2 0 3.8 M88.6 54 q-1.4 2 0 3.8" fill="none" stroke={skinShadow} strokeWidth={1.3} strokeLinecap="round" />
             <ellipse cx={60} cy={50} rx={29} ry={28} fill={skin} stroke={LINE} strokeWidth={2} />
             <g clipPath={`url(#${id}-head)`}>
               {/* soft shading on the far side of the face, and the fringe's shadow */}
@@ -1004,6 +1017,7 @@ export function AvatarFigure({
               <Glasses a={a} />
             </g>
             <Hat a={a} />
+            </g>
           </g>
         </g>
       </g>
