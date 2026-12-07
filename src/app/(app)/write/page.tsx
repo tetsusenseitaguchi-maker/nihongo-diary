@@ -64,6 +64,20 @@ const NUDGE_AFTER_MS = 20_000;
 const ROMAJI_KEY = "nihongo-diary-romaji";
 
 /**
+ * One romaji word → kana. On top of wanakana: a doubled "n" before a vowel
+ * or "y" is ん + な行 ("konnichiha" → こんにちは, "konnyaku" → こんにゃく),
+ * the way most learners type it. A strict "nnn" means the same. While still
+ * typing (ime), a trailing "nn" waits as letters until the next key decides.
+ */
+function romajiWordToKana(word: string, ime: boolean): string {
+  let w = word.replace(/n{3,}/g, "nn");
+  if (!ime) w = w.replace(/nn$/, "n");
+  w = w.replace(/nn(?=[aiueoy])/g, "n'n");
+  if (ime && w.endsWith("nn")) return toKana(w.slice(0, -2), { IMEMode: true }) + "nn";
+  return toKana(w, { IMEMode: ime });
+}
+
+/**
  * How full the entry has to be before the counter starts showing the cap.
  *
  * A fraction, not a character count, so it follows PLAN_LIMITS wherever that
@@ -1438,8 +1452,8 @@ export default function WritePage() {
                   // letters just before the caret — becomes kana, so English
                   // already in the entry (a pasted line, a name) is never
                   // touched again. A word that starts with a capital stays as
-                  // letters: "Netflix", "OK", "Tetsu". IMEMode keeps a lone
-                  // trailing "n" until the next letter decides ん or な行.
+                  // letters: "Netflix", "OK", "Tetsu". A trailing "n" or
+                  // "nn" waits until the next letter decides ん or な行.
                   // Skipped while a real Japanese keyboard is composing.
                   const native = e.nativeEvent as InputEvent;
                   if (!romaji || native.isComposing) {
@@ -1456,7 +1470,7 @@ export default function WritePage() {
                   }
                   // A space just finishes the word (so a last "n" becomes ん); it stays a space.
                   const word = run.endsWith(" ") ? run.slice(0, -1) : run;
-                  const before = head.slice(0, head.length - run.length) + toKana(word, { IMEMode: !run.endsWith(" ") }) + (word === run ? "" : " ");
+                  const before = head.slice(0, head.length - run.length) + romajiWordToKana(word, !run.endsWith(" ")) + (word === run ? "" : " ");
                   setText(before + value.slice(caret));
                   requestAnimationFrame(() => el.setSelectionRange(before.length, before.length));
                 }}
