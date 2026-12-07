@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { ObieFront } from "@/components/ObieFront";
 import { playPop } from "@/lib/sfx";
 import { haptic } from "@/lib/haptics";
-import { useActPlayer } from "@/lib/act-player";
+import { useActPlayer, useOnScreen } from "@/lib/act-player";
 
 /**
  * Obie, alive (2026-12-05) — the front-facing drawing (ObieFront) with the
@@ -89,6 +89,7 @@ export function LivingObie({
 }) {
   const wrap = useRef<HTMLDivElement>(null);
   const { act, play, isBusy } = useActPlayer<Act>(wrap, initialAct, OBIE_ACT_MS, (a) => `obie-act-${a}`);
+  const onScreen = useOnScreen(wrap);
   const [hearts, setHearts] = useState<{ id: number; dx: number; left: number }[]>([]);
   const taps = useRef(0);
   const heartId = useRef(0);
@@ -173,13 +174,13 @@ export function LivingObie({
         while (a === last);
         last = a;
         // Something small on its own — but never on top of a tap's act.
-        if (!isBusy()) play(a);
+        if (!isBusy() && onScreen.current) play(a);
       }
       timer = window.setTimeout(next, 7000 + Math.random() * 8000);
     };
     timer = window.setTimeout(next, 4500 + Math.random() * 3500);
     return () => window.clearTimeout(timer);
-  }, [idle, play, isBusy]);
+  }, [idle, play, isBusy, onScreen]);
 
   // An act asked for from outside.
   useEffect(() => {

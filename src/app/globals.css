@@ -2195,3 +2195,6 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @media (prefers-reduced-motion: reduce) {
   .av-live *, .av-live svg { animation: none !important; transition: none !important; }
 }
+
+/* A living character scrolled off screen holds still (useOnScreen). */
+.living-off, .living-off * { animation-play-state: paused !important; }

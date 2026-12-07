@@ -5,7 +5,7 @@ import { AvatarFigure } from "@/components/AvatarFigure";
 import type { AvatarConfig } from "@/lib/avatar";
 import { playPop } from "@/lib/sfx";
 import { haptic } from "@/lib/haptics";
-import { useActPlayer } from "@/lib/act-player";
+import { useActPlayer, useOnScreen } from "@/lib/act-player";
 
 /**
  * The learner's avatar, alive — the same small, always-on life Obie has
@@ -55,6 +55,7 @@ export function LivingAvatar({
   const wrap = useRef<HTMLDivElement>(null);
   const taps = useRef(0);
   const { act, play, isBusy } = useActPlayer<AvatarAct>(wrap, initialAct, ACT_MS, (a) => `av-act-${a}`);
+  const onScreen = useOnScreen(wrap);
 
   const setGaze = useCallback((gx: number, gy: number) => {
     const el = wrap.current;
@@ -131,13 +132,13 @@ export function LivingAvatar({
         while (a === last);
         last = a;
         // Something small on its own — but never on top of a tap's act.
-        if (!isBusy()) play(a);
+        if (!isBusy() && onScreen.current) play(a);
       }
       timer = window.setTimeout(next, 6000 + Math.random() * 7000);
     };
     timer = window.setTimeout(next, 3500 + Math.random() * 3000);
     return () => window.clearTimeout(timer);
-  }, [idle, play, isBusy]);
+  }, [idle, play, isBusy, onScreen]);
 
   useEffect(() => {
     if (cue && cue.n > 0) play(cue.act);

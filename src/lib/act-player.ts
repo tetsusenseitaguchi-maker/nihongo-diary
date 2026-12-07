@@ -76,3 +76,27 @@ export function useActPlayer<A extends string>(
 
   return { act, play, isBusy };
 }
+
+/**
+ * Pause a living character while it is off screen: its CSS animations
+ * (breathing, blinking, an act) freeze via the `living-off` class, and
+ * `visible.current` lets idle timers skip their turn. A row of 24 avatars
+ * scrolled past costs nothing; scrolled back, they carry on where they were.
+ */
+export function useOnScreen(root: RefObject<HTMLElement | null>) {
+  const visible = useRef(true);
+  useLayoutEffect(() => {
+    const el = root.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([e]) => {
+        visible.current = e.isIntersecting;
+        el.classList.toggle("living-off", !e.isIntersecting);
+      },
+      { rootMargin: "80px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [root]);
+  return visible;
+}
