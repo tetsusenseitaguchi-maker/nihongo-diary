@@ -126,6 +126,8 @@
   "profile.sound.heading": "Effetti sonori",
   "profile.sound.desc": "Piccoli suoni per momenti come l’arrivo di Obie su una nuova impronta. Salvato solo su questo dispositivo.",
   "profile.sound.toggle": "Riproduci effetti sonori",
+  "profile.haptics.toggle": "Vibrazione",
+  "profile.haptics.hint": "Una piccola vibrazione quando tocchi Obie, salvi un diario o apri un regalo.",
   "profile.sound.theme": "Suono",
   "profile.sound.theme.paw": "Zampe",
   "profile.sound.theme.stamp": "Timbro",

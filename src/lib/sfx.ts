@@ -1,5 +1,7 @@
 "use client";
 
+import { haptic } from "@/lib/haptics";
+
 /**
  * Sound effects, synthesised with Web Audio — no files to download.
  *
@@ -242,6 +244,7 @@ export function playWalkArrival({ reducedMotion }: { reducedMotion: boolean }): 
  * context has just been woken by SoundUnlock and is running.
  */
 export function playSaveCelebration({ reducedMotion }: { reducedMotion: boolean }): void {
+  haptic("success");
   if (!isSfxOn()) return;
   const c = live();
   if (!c) return;
@@ -268,6 +271,7 @@ export function playPop(): void {
  * chosen sound set, and silent when sound is off.
  */
 export function playGiftOpen(rarity: "common" | "rare" | "special"): void {
+  haptic(rarity === "special" ? "special" : "success");
   const c = live();
   if (!c) return;
   const t = c.currentTime + 0.02;

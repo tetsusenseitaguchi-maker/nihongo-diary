@@ -13,6 +13,7 @@ import { saveFace, saveOutfit, type FaceId, type OutfitId } from "@/lib/wardrobe
 import { createClient } from "@/lib/supabase/client";
 import { DEFAULT_AVATAR, GLASSES, HATS, NECKS, parseAvatar, type AvatarConfig } from "@/lib/avatar";
 import { LivingAvatar } from "@/components/LivingAvatar";
+import { haptic } from "@/lib/haptics";
 
 /**
  * Obie's gift, full screen — the Duolingo-style moment.
@@ -128,6 +129,7 @@ export function GiftReveal({
   function open() {
     if (stage !== "present") return;
     setStage("opening");
+    haptic("pop");
     window.setTimeout(() => {
       setStage("reveal");
       onOpened();

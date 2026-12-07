@@ -126,6 +126,8 @@
   "profile.sound.heading": "효과음",
   "profile.sound.desc": "Obie가 새 발자국에 도착하는 순간 등에 작은 소리를 냅니다. 이 기기에만 저장됩니다.",
   "profile.sound.toggle": "효과음 재생",
+  "profile.haptics.toggle": "진동",
+  "profile.haptics.hint": "오비를 쓰다듬거나, 일기를 저장하거나, 선물을 열 때 살짝 진동해요.",
   "profile.sound.theme": "소리 종류",
   "profile.sound.theme.paw": "말랑 발",
   "profile.sound.theme.stamp": "도장",

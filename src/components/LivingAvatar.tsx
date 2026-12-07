@@ -1,9 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { AvatarFigure } from "@/components/AvatarFigure";
 import type { AvatarConfig } from "@/lib/avatar";
 import { playPop } from "@/lib/sfx";
+import { haptic } from "@/lib/haptics";
+import { useActPlayer } from "@/lib/act-player";
 
 /**
  * The learner's avatar, alive — the same small, always-on life Obie has
@@ -23,6 +25,9 @@ import { playPop } from "@/lib/sfx";
  */
 
 export type AvatarAct = "rest" | "wave" | "smile" | "tilt" | "hop" | "surprise" | "glance" | "stretch";
+
+/** Each act's length (its longest animation), so the next one waits for it. */
+const ACT_MS: Partial<Record<AvatarAct, number>> = { wave: 2400, smile: 1800, tilt: 2000, hop: 1250, surprise: 1400, glance: 2900, stretch: 2800 };
 
 const TAP_ACTS: AvatarAct[] = ["wave", "smile", "tilt", "hop", "wave", "smile", "surprise"];
 const IDLE_ACTS: AvatarAct[] = ["glance", "smile", "tilt", "glance", "stretch", "wave"];
@@ -48,14 +53,8 @@ export function LivingAvatar({
   label?: string;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
-  const [act, setAct] = useState<AvatarAct>(initialAct);
-  const [run, setRun] = useState(0);
   const taps = useRef(0);
-
-  const play = useCallback((next: AvatarAct) => {
-    setAct(next);
-    setRun((r) => r + 1);
-  }, []);
+  const { act, play, isBusy } = useActPlayer<AvatarAct>(wrap, initialAct, ACT_MS, (a) => `av-act-${a}`);
 
   const setGaze = useCallback((gx: number, gy: number) => {
     const el = wrap.current;
@@ -131,13 +130,14 @@ export function LivingAvatar({
         do a = IDLE_ACTS[Math.floor(Math.random() * IDLE_ACTS.length)];
         while (a === last);
         last = a;
-        play(a);
+        // Something small on its own — but never on top of a tap's act.
+        if (!isBusy()) play(a);
       }
       timer = window.setTimeout(next, 6000 + Math.random() * 7000);
     };
     timer = window.setTimeout(next, 3500 + Math.random() * 3000);
     return () => window.clearTimeout(timer);
-  }, [idle, play]);
+  }, [idle, play, isBusy]);
 
   useEffect(() => {
     if (cue && cue.n > 0) play(cue.act);
@@ -147,11 +147,12 @@ export function LivingAvatar({
     const a = TAP_ACTS[taps.current % TAP_ACTS.length];
     taps.current += 1;
     playPop();
+    haptic("tap");
     play(a);
   };
 
   const figure = (
-    <span key={run} className={`av-live av-act-${act} block h-full w-full`}>
+    <span className={`av-live av-act-${act} block h-full w-full`}>
       <AvatarFigure avatar={avatar} crop={crop} className="h-full w-full" />
     </span>
   );
@@ -159,7 +160,7 @@ export function LivingAvatar({
   return (
     <div ref={wrap} className={`relative ${className}`}>
       {interactive ? (
-        <button type="button" onClick={onTap} aria-label={label} className="block h-full w-full touch-manipulation rounded-3xl">
+        <button type="button" onClick={onTap} aria-label={label} className="press-in block h-full w-full touch-manipulation rounded-3xl">
           {figure}
         </button>
       ) : (

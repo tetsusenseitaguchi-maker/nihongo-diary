@@ -126,6 +126,8 @@
   "profile.sound.heading": "Soundeffekte",
   "profile.sound.desc": "Kleine Töne für Momente wie Obies Ankunft bei einem neuen Pfotenabdruck. Wird nur auf diesem Gerät gespeichert.",
   "profile.sound.toggle": "Soundeffekte abspielen",
+  "profile.haptics.toggle": "Vibration",
+  "profile.haptics.hint": "Ein kleines Summen, wenn du Obie antippst, ein Tagebuch speicherst oder ein Geschenk öffnest.",
   "profile.sound.theme": "Klang",
   "profile.sound.theme.paw": "Pfoten",
   "profile.sound.theme.stamp": "Stempel",

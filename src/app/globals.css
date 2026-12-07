@@ -1270,7 +1270,10 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
    chip-pop      the chosen level chip pops; check-draw draws its tick.
    switch-thumb  on/off switches move with a little overshoot.
    None of these play on first paint, and all stop under reduced motion. */
-.press-in:active:not(:disabled) { transform: scale(0.97); }
+/* Press: squeezes in quickly, springs back out — the release overshoots a
+   touch, so a tap feels like pressing something soft, not a light switch. */
+.press-in { transition: transform 260ms var(--motion-spring); }
+.press-in:active:not(:disabled) { transform: scale(0.95); transition-duration: 70ms; transition-timing-function: ease-out; }
 .value-flip { display: inline-block; animation: value-flip 320ms var(--motion-out) both; }
 .prompt-flip { animation: prompt-flip 420ms var(--motion-out) both; transform-origin: 50% 0; }
 .dice-roll { animation: dice-roll 520ms var(--motion-out) both; }
@@ -1285,7 +1288,7 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 @keyframes check-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .press-in:active:not(:disabled) { transform: none; }
+  .press-in, .press-in:active:not(:disabled) { transform: none; transition: none; }
   .value-flip, .prompt-flip, .dice-roll, .chip-pop, .check-draw path { animation: none; }
   .switch-thumb { transition: none; }
 }

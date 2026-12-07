@@ -126,6 +126,8 @@
   "profile.sound.heading": "音效",
   "profile.sound.desc": "在 Obie 走到新脚印等时刻播放小小的音效。仅保存在此设备上。",
   "profile.sound.toggle": "播放音效",
+  "profile.haptics.toggle": "振动",
+  "profile.haptics.hint": "摸 Obie、保存日记、打开礼物时会轻轻振动。",
   "profile.sound.theme": "音效",
   "profile.sound.theme.paw": "肉球",
   "profile.sound.theme.stamp": "印章",

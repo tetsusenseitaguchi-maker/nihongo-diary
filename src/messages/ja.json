@@ -126,6 +126,8 @@
   "profile.sound.heading": "効果音",
   "profile.sound.desc": "Obie が新しいあしあとに着いたときなどに、小さな音を鳴らします。この端末にだけ保存されます。",
   "profile.sound.toggle": "効果音を鳴らす",
+  "profile.haptics.toggle": "バイブ",
+  "profile.haptics.hint": "オビをなでたとき、日記を保存したとき、プレゼントを開けたときに小さく震えます。",
   "profile.sound.theme": "音のしゅるい",
   "profile.sound.theme.paw": "ぽふぽふ",
   "profile.sound.theme.stamp": "はんこ",

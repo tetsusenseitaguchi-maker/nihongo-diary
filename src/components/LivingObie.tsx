@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ObieFront } from "@/components/ObieFront";
 import { playPop } from "@/lib/sfx";
+import { haptic } from "@/lib/haptics";
+import { useActPlayer } from "@/lib/act-player";
 
 /**
  * Obie, alive (2026-12-05) — the front-facing drawing (ObieFront) with the
@@ -42,6 +44,12 @@ export type Act =
 const IDLE_ACTS: Act[] = ["scratch", "yawn", "sniff", "lookback", "perk", "wag", "scratch", "lookback", "wander"];
 
 /** The order taps go through: mostly petting, with a surprise now and then. */
+/** Each act's length (its longest animation), so the next one waits for it. */
+const OBIE_ACT_MS: Partial<Record<Act, number>> = {
+  pet: 1600, wag: 1400, tilt: 1800, cheer: 1900, surprise: 1400,
+  scratch: 1900, yawn: 2000, sniff: 1600, lookback: 2200, perk: 1400, wander: 4400,
+};
+
 const TAP_ACTS: Act[] = ["pet", "wag", "pet", "tilt", "pet", "cheer", "pet", "surprise"];
 
 const HEART = (
@@ -80,16 +88,10 @@ export function LivingObie({
   children?: ReactNode;
 }) {
   const wrap = useRef<HTMLDivElement>(null);
-  const [act, setAct] = useState<Act>(initialAct);
-  const [run, setRun] = useState(0);
+  const { act, play, isBusy } = useActPlayer<Act>(wrap, initialAct, OBIE_ACT_MS, (a) => `obie-act-${a}`);
   const [hearts, setHearts] = useState<{ id: number; dx: number; left: number }[]>([]);
   const taps = useRef(0);
   const heartId = useRef(0);
-
-  const play = useCallback((next: Act) => {
-    setAct(next);
-    setRun((r) => r + 1);
-  }, []);
 
   const setGaze = useCallback((gx: number, gy: number) => {
     const el = wrap.current;
@@ -170,13 +172,14 @@ export function LivingObie({
         do a = IDLE_ACTS[Math.floor(Math.random() * IDLE_ACTS.length)];
         while (a === last);
         last = a;
-        play(a);
+        // Something small on its own — but never on top of a tap's act.
+        if (!isBusy()) play(a);
       }
       timer = window.setTimeout(next, 7000 + Math.random() * 8000);
     };
     timer = window.setTimeout(next, 4500 + Math.random() * 3500);
     return () => window.clearTimeout(timer);
-  }, [idle, play]);
+  }, [idle, play, isBusy]);
 
   // An act asked for from outside.
   useEffect(() => {
@@ -206,6 +209,7 @@ export function LivingObie({
     taps.current += 1;
     play(next);
     playPop();
+    haptic("tap");
     if (next === "pet") {
       const n = 2 + Math.round(Math.random());
       const fresh = Array.from({ length: n }, (_, i) => ({
@@ -220,7 +224,6 @@ export function LivingObie({
 
   const drawing = (
     <ObieFront
-      key={run}
       className={`h-full w-full obie-act-${act} ${mood ? `obie-mood-${mood}` : ""}`}
     >
       {children}
@@ -230,7 +233,7 @@ export function LivingObie({
   return (
     <div ref={wrap} className={`relative ${className}`}>
       {interactive ? (
-        <button type="button" onClick={onTap} aria-label={label} className="block h-full w-full cursor-pointer touch-manipulation">
+        <button type="button" onClick={onTap} aria-label={label} className="press-in block h-full w-full cursor-pointer touch-manipulation">
           {drawing}
         </button>
       ) : (

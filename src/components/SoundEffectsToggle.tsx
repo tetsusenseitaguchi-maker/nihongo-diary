@@ -13,6 +13,7 @@ import {
   setSfxTheme,
   type SfxTheme,
 } from "@/lib/sfx";
+import { haptic, isHapticsOn, setHapticsOn } from "@/lib/haptics";
 
 const THEME_EMOJI: Record<SfxTheme, string> = {
   paw: "🐾",
@@ -36,7 +37,10 @@ export function SoundEffectsToggle() {
   const [enabled, setEnabled] = useState(false);
   const [theme, setTheme] = useState<SfxTheme>("paw");
 
+  const [buzz, setBuzz] = useState(true);
+
   useEffect(() => {
+    setBuzz(isHapticsOn());
     setEnabled(isSfxOn());
     setTheme(getSfxTheme());
   }, []);
@@ -57,6 +61,14 @@ export function SoundEffectsToggle() {
       // resume() settles a moment after the tap; the pop waits for it.
       setTimeout(playSfxPreview, 60);
     }
+  }
+
+  function toggleBuzz() {
+    const next = !buzz;
+    setBuzz(next);
+    setHapticsOn(next);
+    // Feel what you just turned on.
+    if (next) haptic("success");
   }
 
   return (
@@ -111,6 +123,28 @@ export function SoundEffectsToggle() {
           ))}
         </div>
       )}
+      <div className="mt-4 flex items-start justify-between gap-4">
+        <span id="haptics-label" className="text-sm font-medium text-ink">
+          {t("profile.haptics.toggle")}
+          <span className="mt-0.5 block text-xs font-normal text-muted">{t("profile.haptics.hint")}</span>
+        </span>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={buzz}
+          aria-labelledby="haptics-label"
+          onClick={toggleBuzz}
+          className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors ${
+            buzz ? "border-moss/50 bg-moss-600" : "border-line bg-mint/60"
+          }`}
+        >
+          <span
+            className={`absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-paper shadow switch-thumb ${
+              buzz ? "translate-x-6" : "translate-x-0"
+            }`}
+          />
+        </button>
+      </div>
     </div>
   );
 }

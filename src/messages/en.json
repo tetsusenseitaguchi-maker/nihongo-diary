@@ -127,6 +127,8 @@
   "profile.sound.heading": "Sound effects",
   "profile.sound.desc": "Little sounds for moments like Obie reaching a new footprint. Saved on this device only.",
   "profile.sound.toggle": "Play sound effects",
+  "profile.haptics.toggle": "Vibration",
+  "profile.haptics.hint": "A small buzz when you tap Obie, save a diary or open a gift.",
   "profile.sound.theme": "Sound",
   "profile.sound.theme.paw": "Paws",
   "profile.sound.theme.stamp": "Stamp",
