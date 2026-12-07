@@ -89,12 +89,47 @@ const SEASON_TINT: Record<Season, string> = {
   autumn: "var(--walk-autumn)",
   winter: "var(--walk-winter)",
 };
-const SEASON_MARK: Record<Season, string> = {
-  spring: "🌸",
-  summer: "🍃",
-  autumn: "🍁",
-  winter: "❄️",
-};
+/** A small drawn sprig by the road for each season — same hand as Obie,
+ *  instead of emoji (which come out differently on every phone). */
+function SeasonSprig({ season }: { season: Season }) {
+  switch (season) {
+    case "spring":
+      return (
+        <svg viewBox="0 0 16 16" width={13} height={13} aria-hidden>
+          {[0, 72, 144, 216, 288].map((a) => (
+            <ellipse key={a} cx={8} cy={4.4} rx={2.6} ry={3.4} fill="#F4B6C6" stroke="#C9788D" strokeWidth={0.7} transform={`rotate(${a} 8 8)`} />
+          ))}
+          <circle cx={8} cy={8} r={1.6} fill="#F7D774" />
+        </svg>
+      );
+    case "summer":
+      return (
+        <svg viewBox="0 0 16 16" width={13} height={13} aria-hidden>
+          <path d="M8 15 V8" stroke="#4E7A4C" strokeWidth={1.1} strokeLinecap="round" />
+          {[0, 120, 240].map((a) => (
+            <path key={a} d="M8 8 C5 7 4.4 3.6 6.6 3 C7.6 2.7 8 3.6 8 4.4 C8 3.6 8.4 2.7 9.4 3 C11.6 3.6 11 7 8 8 Z" fill="#8DBF7E" stroke="#4E7A4C" strokeWidth={0.7} transform={`rotate(${a - 10} 8 8)`} />
+          ))}
+        </svg>
+      );
+    case "autumn":
+      return (
+        <svg viewBox="0 0 16 16" width={13} height={13} aria-hidden>
+          <path d="M8 1.5 L9.3 5 L12.6 3.8 L11.4 7.2 L14.6 8 L11.8 9.6 L12.6 12.4 L9.2 11 L8 14.5 L6.8 11 L3.4 12.4 L4.2 9.6 L1.4 8 L4.6 7.2 L3.4 3.8 L6.7 5 Z" fill="#E08A4A" stroke="#A9552A" strokeWidth={0.7} strokeLinejoin="round" />
+          <path d="M8 14.5 V7" stroke="#A9552A" strokeWidth={0.7} />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 16 16" width={12} height={12} aria-hidden>
+          <g stroke="#8FA9CC" strokeWidth={1.2} strokeLinecap="round">
+            {[0, 60, 120].map((a) => (
+              <path key={a} d="M8 2 V14 M6.4 3.6 L8 5 L9.6 3.6 M6.4 12.4 L8 11 L9.6 12.4" fill="none" transform={`rotate(${a} 8 8)`} />
+            ))}
+          </g>
+        </svg>
+      );
+  }
+}
 
 export async function ObieWalk({
   steps,
@@ -193,7 +228,7 @@ export async function ObieWalk({
             When it does not fit, auto margins are zero and row-reverse starts
             at the right. pl-5 leaves the oldest footprint clear of the left
             fade (walk-scene in globals.css) once scrolled all the way back. */}
-        <div className="mx-auto flex shrink-0 pl-5">
+        <div className="walk-land mx-auto flex shrink-0 pl-5">
           {plan.legs.map((leg, k) => {
             const start = offset;
             offset += leg.steps.length;
@@ -207,7 +242,7 @@ export async function ObieWalk({
               >
                 <div
                   aria-hidden
-                  className={`absolute ${k === 0 ? "rounded-l-full" : ""}`}
+                  className={`walk-road absolute ${k === 0 ? "rounded-l-full" : ""}`}
                   style={{ left: 0, right: 0, bottom: ROAD_BOTTOM, height: ROAD_H, background: roadGradient(leg.steps) }}
                 />
                 {leg.steps.map((s, i) => {
@@ -217,10 +252,10 @@ export async function ObieWalk({
                       {n % 6 === 3 && (
                         <span
                           aria-hidden
-                          className="absolute text-[11px] leading-none opacity-70"
-                          style={{ left: i * STEP + 4, bottom: ROAD_TOP + 24 + (n % 12 < 6 ? 0 : 12) }}
+                          className="absolute leading-none"
+                          style={{ left: i * STEP + 4, bottom: ROAD_TOP + 2 + (n % 12 < 6 ? 0 : 8) }}
                         >
-                          {SEASON_MARK[seasonOf(s.diary_date)]}
+                          <SeasonSprig season={seasonOf(s.diary_date)} />
                         </span>
                       )}
                       {/* prefetch={false}: this is the screen everyone opens
@@ -257,7 +292,7 @@ export async function ObieWalk({
           <div className="relative shrink-0" style={{ width: OBIE_W, height: H }}>
             <div
               aria-hidden
-              className={`absolute ${plan.legs.length === 0 ? "rounded-l-full" : ""}`}
+              className={`walk-road absolute ${plan.legs.length === 0 ? "rounded-l-full" : ""}`}
               style={{ left: 0, right: 0, bottom: ROAD_BOTTOM, height: ROAD_H, background: SEASON_TINT[seasonOf(todayStr)] }}
             />
             {/* Feet on the middle of the road. z-10: his head overhangs the
@@ -346,6 +381,9 @@ function Ahead({
     <div className="relative shrink-0" style={{ width: w, height: H }}>
       <svg aria-hidden className="absolute inset-0" width={w} height={H} viewBox={`0 0 ${w} ${H}`}>
         <polygon points={road} fill={tint} />
+        {/* the same rim as the road behind: light along the top, a shade below */}
+        <polyline points={`0,${top + 1} ${w},${top + 4}`} stroke="#fff" strokeOpacity={0.6} strokeWidth={2} fill="none" />
+        <polyline points={`0,${bottom - 1} ${w},${bottom - 4}`} stroke="#3A2A1A" strokeOpacity={0.08} strokeWidth={2} fill="none" />
       </svg>
       {Array.from({ length: ghosts }, (_, i) => (
         <span

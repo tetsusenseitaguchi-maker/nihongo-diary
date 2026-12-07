@@ -776,21 +776,45 @@ ruby rt {
 .walk-paw::before {
   content: "";
   position: absolute;
-  inset: 10px 3px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23497760'%3E%3Cellipse cx='12' cy='16.5' rx='5.2' ry='4.4'/%3E%3Ccircle cx='5' cy='10' r='2.3'/%3E%3Ccircle cx='9.5' cy='5.8' r='2.3'/%3E%3Ccircle cx='14.5' cy='5.8' r='2.3'/%3E%3Ccircle cx='19' cy='10' r='2.3'/%3E%3C/g%3E%3C/svg%3E")
-    center / contain no-repeat;
+  inset: 9px 2px;
+  /* a real paw: a heart-shaped pad and four toes fanned above it, in Obie's
+     own brown, a little faded — pressed into the ground, not stamped on top */
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='%23874A33'%3E%3Cpath d='M12 12.2c-3.3 0-6.4 3.6-6.4 6.3 0 2 1.6 2.9 3.2 2.9 1.3 0 2.1-.7 3.2-.7s1.9.7 3.2.7c1.6 0 3.2-.9 3.2-2.9 0-2.7-3.1-6.3-6.4-6.3z'/%3E%3Cellipse cx='4.6' cy='10.6' rx='2' ry='2.6' transform='rotate(-24 4.6 10.6)'/%3E%3Cellipse cx='9' cy='6.4' rx='2.1' ry='2.8' transform='rotate(-8 9 6.4)'/%3E%3Cellipse cx='15' cy='6.4' rx='2.1' ry='2.8' transform='rotate(8 15 6.4)'/%3E%3Cellipse cx='19.4' cy='10.6' rx='2' ry='2.6' transform='rotate(24 19.4 10.6)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.78;
   transform: rotate(90deg);
 }
 .walk-paw:hover::before {
-  filter: brightness(0.8);
+  opacity: 1;
 }
 
-/* A footprint not made yet: the same paw, outlined and pale. */
+/* A footprint not made yet: the same paw, a dashed outline, pale. */
 .walk-paw-ghost {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23497760' stroke-width='1.4'%3E%3Cellipse cx='12' cy='16.5' rx='5.2' ry='4.4'/%3E%3Ccircle cx='5' cy='10' r='2.3'/%3E%3Ccircle cx='9.5' cy='5.8' r='2.3'/%3E%3Ccircle cx='14.5' cy='5.8' r='2.3'/%3E%3Ccircle cx='19' cy='10' r='2.3'/%3E%3C/g%3E%3C/svg%3E")
-    center / contain no-repeat;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23874A33' stroke-width='1.3' stroke-dasharray='2 1.6'%3E%3Cpath d='M12 12.2c-3.3 0-6.4 3.6-6.4 6.3 0 2 1.6 2.9 3.2 2.9 1.3 0 2.1-.7 3.2-.7s1.9.7 3.2.7c1.6 0 3.2-.9 3.2-2.9 0-2.7-3.1-6.3-6.4-6.3z'/%3E%3Cellipse cx='4.6' cy='10.6' rx='2' ry='2.6' transform='rotate(-24 4.6 10.6)'/%3E%3Cellipse cx='9' cy='6.4' rx='2.1' ry='2.8' transform='rotate(-8 9 6.4)'/%3E%3Cellipse cx='15' cy='6.4' rx='2.1' ry='2.8' transform='rotate(8 15 6.4)'/%3E%3Cellipse cx='19.4' cy='10.6' rx='2' ry='2.6' transform='rotate(24 19.4 10.6)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
   transform: rotate(90deg);
-  opacity: 0.55;
+  opacity: 0.6;
+}
+
+/* The road: light along its top edge, a soft shade along the bottom, and a
+   scatter of small pebbles — a path, not a coloured stripe. */
+.walk-road {
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.6), inset 0 -2px 0 rgba(58, 42, 26, 0.08);
+}
+.walk-road::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 14'%3E%3Cg fill='%237A5A3A' fill-opacity='.13'%3E%3Ccircle cx='5' cy='4' r='.9'/%3E%3Ccircle cx='17' cy='10' r='.7'/%3E%3Ccircle cx='28' cy='5' r='1'/%3E%3Ccircle cx='35' cy='11' r='.6'/%3E%3Ccircle cx='11' cy='12' r='.5'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 40px 14px repeat-x;
+  pointer-events: none;
+}
+
+/* Behind the road: two soft lines of hills (the far one paler) and grass at
+   the road's feet — the walk has somewhere to be. */
+.walk-land {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36 V22 C25 12 48 10 72 18 C96 26 118 14 142 15 C160 16 172 20 180 22 V36 Z' fill='%23DCE8D6'/%3E%3Ccircle cx='120' cy='14' r='5' fill='%23C9DCC2'/%3E%3Crect x='119.3' y='17' width='1.4' height='5' fill='%23B9A58C'/%3E%3C/svg%3E") 0 calc(100% - 30px) / 180px 36px repeat-x,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 50' preserveAspectRatio='none'%3E%3Cpath d='M0 50 V30 C30 18 55 14 85 22 C115 30 140 12 175 14 C205 16 222 26 240 30 V50 Z' fill='%23E7EFE3'/%3E%3C/svg%3E") 60px calc(100% - 40px) / 240px 50px repeat-x,
+    linear-gradient(to top, #EAF1E4 0 30px, transparent 30px);
 }
 
 /* ── The arrival: a new diary since the last visit — see WalkArrival.tsx ──────
