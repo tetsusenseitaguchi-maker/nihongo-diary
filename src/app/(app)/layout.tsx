@@ -137,7 +137,7 @@ export default async function AppLayout({
                 </Link>
                 <LanguageSwitcher compact />
                 {userId && <NotificationBell userId={userId} />}
-                <Link href="/profile" aria-label="プロフィール" className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-line hover:ring-moss">
+                <Link href="/profile" aria-label={t("nav.profile")} className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full ring-1 ring-line hover:ring-moss">
                   {avatarUrl && !parseAvatar(avatarFig) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={avatarUrl} alt={name} className="h-9 w-9 object-cover" />
