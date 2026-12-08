@@ -59,7 +59,7 @@ export function Avatar({
   if (fig) {
     return (
       <span
-        className={`inline-block shrink-0 overflow-hidden rounded-full bg-mint ${className}`}
+        className={`inline-grid shrink-0 overflow-hidden rounded-full bg-mint align-middle ${className}`}
         style={{ width: size, height: size }}
       >
         <AvatarFigure avatar={fig} crop="face" className="h-full w-full" />
