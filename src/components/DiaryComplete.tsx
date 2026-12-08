@@ -68,6 +68,36 @@ function pick<T>(list: T[], seed: string): T {
   return list[h % list.length];
 }
 
+/**
+ * One number turning over to the next, like a flip counter: `from` slides up
+ * and out, `to` comes up from below. Waits `delay` ms after `go`. When the two
+ * are the same it just shows the number.
+ */
+export function RollNumber({ from, to, go, delay, onRoll }: { from: number; to: number; go: boolean; delay: number; onRoll?: () => void }) {
+  const [rolled, setRolled] = useState(false);
+  const rollRef = useRef(onRoll);
+  rollRef.current = onRoll;
+  useEffect(() => {
+    if (!go || from === to) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setRolled(true);
+      return;
+    }
+    const id = window.setTimeout(() => {
+      setRolled(true);
+      rollRef.current?.();
+    }, delay);
+    return () => window.clearTimeout(id);
+  }, [go, from, to, delay]);
+  if (from === to) return <>{to}</>;
+  return (
+    <span className="roll-num inline-grid overflow-hidden align-bottom">
+      <span aria-hidden className={`[grid-area:1/1] text-center ${rolled ? "roll-out" : ""}`}>{from}</span>
+      <span className={`[grid-area:1/1] text-center ${rolled ? "roll-in" : "translate-y-full"}`}>{to}</span>
+    </span>
+  );
+}
+
 /** Counts from 0 to `to` once `go` turns true. */
 function useCountUp(to: number, go: boolean, ms = 700): number {
   const [n, setN] = useState(0);
@@ -96,7 +126,10 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
   const [seen, setSeen] = useState(false);
   /** giftIndex: which gift this diary brought (lib/gifts.ts), -1 if none or unknown.
    *  doneToday: none, because an earlier diary today already brought one. */
-  const [history, setHistory] = useState<{ total: number; best: boolean; giftIndex: number; doneToday?: boolean; uid?: string } | null>(null);
+  /** grew: this diary is the first on its day and the latest day, so it is
+   *  what moved the streak up by one (shown as a turn of the counter). Only a
+   *  display hint — the streak itself comes in from lib/streak.ts. */
+  const [history, setHistory] = useState<{ total: number; best: boolean; giftIndex: number; doneToday?: boolean; uid?: string; grew?: boolean } | null>(null);
   const [opened, setOpened] = useState(false);
   const [revealing, setRevealing] = useState(false);
   const [cue, setCue] = useState<{ act: Act; n: number }>({ act: "rest", n: 0 });
@@ -163,7 +196,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
           if (!cancelled) setMe(parseAvatar(row?.avatar));
         });
       const [{ data }, { data: planRow }] = await Promise.all([
-        supabase.from("diary_entries").select("id, original_text, created_at").eq("user_id", user.id),
+        supabase.from("diary_entries").select("id, original_text, created_at, diary_date").eq("user_id", user.id),
         // The plan, read only, for how many gifts a day (lib/gifts.ts giftsPerDay).
         supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle(),
       ]);
@@ -176,7 +209,10 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
       const longestBefore = others.reduce((m, r) => Math.max(m, countChars((r.original_text as string) ?? "")), 0);
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
       const giftIndex = giftIndexOf(data as { id: string; created_at: string | null }[], diaryId, tz, giftsPerDay(planRow?.plan as string | null | undefined));
-      const selfAt = (data.find((r) => r.id === diaryId)?.created_at as string | undefined) ?? new Date().toISOString();
+      const self = data.find((r) => r.id === diaryId);
+      const selfAt = (self?.created_at as string | undefined) ?? new Date().toISOString();
+      const selfDate = (self?.diary_date as string | undefined) ?? "";
+      const grew = !!selfDate && others.every((r) => ((r.diary_date as string | null) ?? "") < selfDate);
       setHistory({
         total: others.length + 1,
         // Only a real record: a handful of diaries before, and longer than all of them.
@@ -184,6 +220,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
         giftIndex,
         uid: user.id,
         doneToday: giftIndex < 0 && isAfterGiftStart(selfAt),
+        grew,
       });
     })();
     return () => {
@@ -193,8 +230,12 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
 
   const go = seen && history !== null;
   const nChars = useCountUp(chars, go);
-  const nStreak = useCountUp(streak ?? 0, go);
-  const nTotal = useCountUp(history?.total ?? 0, go);
+  // Streak and total turn over from yesterday's number to today's, after the
+  // characters have counted up — the "12 → 13" moment.
+  const streakNow = streak ?? 0;
+  const streakFrom = history?.grew && streakNow > 0 ? streakNow - 1 : streakNow;
+  const totalNow = history?.total ?? 0;
+  const [flame, setFlame] = useState(false);
 
   // A tick as the numbers land.
   const ticked = useRef(false);
@@ -257,13 +298,13 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
         <div className="rounded-xl bg-cream px-2 py-3">
           <dt className="text-[11px] font-semibold text-muted">{t("complete.streak")}</dt>
           <dd className="font-serif text-2xl font-bold tabular-nums text-pine">
-            {nStreak}
-            <span aria-hidden className="ml-0.5 text-base">🔥</span>
+            <RollNumber from={streakFrom} to={streakNow} go={go} delay={820} onRoll={() => { setFlame(true); playTick(); }} />
+            <span aria-hidden className={`ml-0.5 inline-block text-base ${flame ? "flame-pop" : ""}`}>🔥</span>
           </dd>
         </div>
         <div className="rounded-xl bg-cream px-2 py-3">
           <dt className="text-[11px] font-semibold text-muted">{t("complete.total")}</dt>
-          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">{history && history.total === 0 ? "–" : nTotal}</dd>
+          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">{history && history.total === 0 ? "–" : <RollNumber from={Math.max(0, totalNow - 1)} to={totalNow} go={go} delay={1050} />}</dd>
         </div>
       </dl>
 

@@ -1772,6 +1772,15 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   to { background-position: -30% 0; }
 }
 .best-stamp { animation: best-stamp 420ms var(--motion-spring) 750ms 1 both; }
+/* Diary complete: yesterday's number turns over to today's (DiaryComplete RollNumber). */
+.roll-num { line-height: inherit; }
+.roll-out { animation: roll-out 380ms cubic-bezier(.5,0,.75,0) both; }
+.roll-in { animation: roll-in 520ms var(--motion-spring) 60ms both; }
+@keyframes roll-out { to { transform: translateY(-105%); opacity: 0; } }
+@keyframes roll-in { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.flame-pop { animation: flame-pop 620ms var(--motion-spring) 120ms both; transform-origin: 50% 90%; }
+@keyframes flame-pop { 0% { transform: scale(1); } 35% { transform: scale(1.45) rotate(-8deg); } 65% { transform: scale(0.92) rotate(4deg); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .roll-out, .roll-in, .flame-pop { animation: none; } .roll-out { opacity: 0; } }
 @keyframes best-stamp {
   from { transform: rotate(12deg) scale(1.8); opacity: 0; }
   to { transform: rotate(12deg) scale(1); opacity: 1; }
