@@ -102,8 +102,9 @@ export function isAfterGiftStart(createdAt: string | null | undefined): boolean 
      · nothing "special" in the first five
    GIFT_ITEMS stays append-only: a new item joins everyone's order at the end. */
 
-/** What kind of thing a gift is, so two of a kind don't come back to back. */
-function kindOf(g: GiftItem): string {
+/** What kind of thing a gift is, so two of a kind don't come back to back.
+ *  Also the hint for the next one in the wardrobe (gift.kind.*). */
+export function kindOf(g: GiftItem): string {
   if (g.slot === "face") return "glasses";
   if (g.slot === "avatar") return g.part ?? "avatar";
   return ["bell", "necktie"].includes(g.id) ? "neck" : "hat";

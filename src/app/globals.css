@@ -2361,3 +2361,8 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   100% { opacity: 0.92; scale: 1; rotate: 9deg; }
 }
 @media (prefers-reduced-motion: reduce) { .diary-seal { animation: none; opacity: 0.92; } }
+
+/* Wardrobe: the gift-box bar fills once on arrival. */
+.gift-progress { transform-origin: left; animation: gift-progress 900ms var(--motion-out) 200ms both; }
+@keyframes gift-progress { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .gift-progress { animation: none; } }

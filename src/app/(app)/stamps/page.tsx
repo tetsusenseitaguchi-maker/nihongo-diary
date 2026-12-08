@@ -5,6 +5,7 @@ import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
 import { Wardrobe } from "@/components/Wardrobe";
 import { ownedGifts } from "@/lib/gift-store";
+import { GIFT_ITEMS, giftOrder, kindOf } from "@/lib/gifts";
 import { DESTINATIONS } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
 import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
@@ -43,6 +44,10 @@ export default async function StampsPage() {
   // Kept once given (lib/gift-store.ts), so a plan change or a deleted diary
   // never takes one back.
   const { items: giftItems, treats } = await ownedGifts(supabase, user.id);
+  // How far through the gift box, and a hint at what kind of thing is next
+  // (never which one).
+  const ownedIds = new Set(giftItems.map((g) => g.id));
+  const nextGift = giftOrder(user.id).find((g) => !ownedIds.has(g.id));
 
   const t = await getServerT();
   const locale = await getLocaleFromCookie();
@@ -124,7 +129,14 @@ export default async function StampsPage() {
 
       {/* Outfits unlocked by the places on the walk, and things from Obie's
           gift box (lib/gifts.ts). */}
-      <Wardrobe total={total} gifts={giftItems.map((g) => g.id)} treats={treats} />
+      <Wardrobe
+        total={total}
+        gifts={giftItems.map((g) => g.id)}
+        treats={treats}
+        collected={ownedIds.size}
+        giftTotal={GIFT_ITEMS.length}
+        nextKind={nextGift ? kindOf(nextGift) : null}
+      />
 
     </div>
   );

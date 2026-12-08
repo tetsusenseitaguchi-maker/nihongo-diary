@@ -15,7 +15,23 @@ import { FACES, OUTFITS, readFace, readOutfit, saveFace, saveOutfit, type FaceId
  * page works that out and passes the ids in `gifts`. Locked tiles say how to
  * get them. Choosing one dresses Obie everywhere in the app on this device.
  */
-export function Wardrobe({ total, gifts = [], treats = 0 }: { total: number; gifts?: string[]; treats?: number }) {
+export function Wardrobe({
+  total,
+  gifts = [],
+  treats = 0,
+  collected,
+  giftTotal,
+  nextKind,
+}: {
+  total: number;
+  gifts?: string[];
+  treats?: number;
+  /** Gifts owned so far, of giftTotal (lib/gifts.ts GIFT_ITEMS). */
+  collected?: number;
+  giftTotal?: number;
+  /** What kind of thing the next gift is (lib/gifts.ts kindOf) — null once all are in. */
+  nextKind?: string | null;
+}) {
   const t = useT();
   const [current, setCurrent] = useState<OutfitId>("season");
   const [face, setFace] = useState<FaceId>("none");
@@ -50,6 +66,28 @@ export function Wardrobe({ total, gifts = [], treats = 0 }: { total: number; gif
     <section id="wardrobe" aria-label={t("wardrobe.title")} className="scroll-mt-20 rounded-[var(--radius-card)] border border-line bg-paper p-5 sm:p-7">
       <h2 className="font-serif text-xl font-bold text-pine">{t("wardrobe.title")}</h2>
       <p className="mt-1 text-sm text-ink/70">{t("wardrobe.hint")}</p>
+
+      {/* How far through Obie's gift box, and a hint at the next one. */}
+      {giftTotal ? (
+        <div className="mt-4 rounded-2xl bg-tint-sand/70 px-4 py-3">
+          <div className="flex items-baseline justify-between gap-3">
+            <p className="text-sm font-semibold text-ink">🎁 {t("gift.progress")}</p>
+            <p className="font-serif text-lg font-bold tabular-nums text-pine">
+              {Math.min(collected ?? 0, giftTotal)}
+              <span className="text-sm font-semibold text-muted"> / {giftTotal}</span>
+            </p>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-paper" role="presentation">
+            <div
+              className="gift-progress h-full rounded-full bg-apricot"
+              style={{ width: `${Math.round((Math.min(collected ?? 0, giftTotal) / giftTotal) * 100)}%` }}
+            />
+          </div>
+          <p className="mt-2 text-xs text-muted">
+            {nextKind ? t("gift.next", { kind: t(`gift.kind.${nextKind}`) }) : t("gift.allCollected")}
+          </p>
+        </div>
+      ) : null}
       <ul className="mt-4 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
         {OUTFITS.map((o) => {
           const open = o.gift ? owned.has(o.id) : total >= o.at;
