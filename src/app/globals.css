@@ -2313,3 +2313,51 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 
 /* A living character scrolled off screen holds still (useOnScreen). */
 .living-off, .living-off * { animation-play-state: paused !important; }
+
+/* ── Correction result: the stamp lands, mistakes are struck one by one ──────
+   (CorrectionResult). Both start when the card scrolls into view. The strike
+   is a 1.5px line drawn left to right as a background, so it follows the text
+   across line breaks. Without motion everything is simply shown. */
+.stamp-wait { opacity: 0; }
+.stamp-thud { animation: stamp-thud 480ms cubic-bezier(.2,.9,.3,1.2) 250ms both; }
+@keyframes stamp-thud {
+  0% { opacity: 0; rotate: -24deg; scale: 1.9; }
+  60% { opacity: 1; rotate: -10deg; scale: 0.92; }
+  100% { opacity: 1; rotate: -12deg; scale: 1; }
+}
+.mk-before {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 58% / 100% 1.5px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.mk-wait .mk-before { background-size: 0% 1.5px; }
+.mk-wait .mk-after { opacity: 0; }
+.mk-go .mk-before { animation: mk-strike 420ms ease-out calc(var(--i, 0) * 520ms + 150ms) both; }
+.mk-go .mk-after { animation: mk-after 380ms ease-out calc(var(--i, 0) * 520ms + 520ms) both; }
+@keyframes mk-strike { from { background-size: 0% 1.5px; } to { background-size: 100% 1.5px; } }
+@keyframes mk-after { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .stamp-wait { opacity: 1; }
+  .stamp-thud, .mk-go .mk-before, .mk-go .mk-after { animation: none; }
+  .mk-wait .mk-before { background-size: 100% 1.5px; }
+  .mk-wait .mk-after { opacity: 1; }
+}
+
+/* The seal on a diary saved without a correction (DiarySeal). Vermilion ink
+   that sits into the paper (multiply), a double ring like a real hanko, and a
+   press that lands after Obie has run in. */
+.diary-seal {
+  color: #b5452f;
+  border: 2px solid currentColor;
+  box-shadow: inset 0 0 0 2px var(--color-paper, #fff), inset 0 0 0 3px currentColor;
+  background: color-mix(in srgb, #b5452f 6%, transparent);
+  mix-blend-mode: multiply;
+  rotate: 9deg;
+  animation: seal-press 520ms cubic-bezier(.2,.9,.3,1.2) 900ms both;
+}
+@keyframes seal-press {
+  0% { opacity: 0; scale: 1.8; rotate: 22deg; }
+  55% { opacity: 1; scale: 0.9; rotate: 7deg; }
+  100% { opacity: 0.92; scale: 1; rotate: 9deg; }
+}
+@media (prefers-reduced-motion: reduce) { .diary-seal { animation: none; opacity: 0.92; } }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useId } from "react";
+import { useState, useEffect, useId, useRef, type RefObject } from "react";
 import { haptic } from "@/lib/haptics";
 import type { CSSProperties, ReactNode } from "react";
 import type { Correction } from "@/lib/types";
@@ -234,6 +234,37 @@ function LockedSection({
   );
 }
 
+/**
+ * True once `ref` has come on screen (and stays true). Starts the result's
+ * small moments — the よく書けました stamp landing, the mistakes being struck
+ * through one by one — when the learner actually reaches them, not while
+ * they are still reading above.
+ */
+function useSeenOnce<T extends Element>(): [RefObject<T | null>, boolean] {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || seen) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setSeen(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      (es) => {
+        if (es.some((e) => e.isIntersecting)) {
+          setSeen(true);
+          io.disconnect();
+        }
+      },
+      { threshold: 0.3 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [seen]);
+  return [ref, seen];
+}
+
 export function CorrectionResult({
   correction,
   showOriginal = true,
@@ -360,6 +391,14 @@ export function CorrectionResult({
 }) {
   const t = useT();
   const { locale } = useLocale();
+  const [stampRef, stampSeen] = useSeenOnce<HTMLDivElement>();
+  const [mistakesRef, mistakesSeen] = useSeenOnce<HTMLUListElement>();
+  useEffect(() => {
+    if (stampSeen) {
+      const id = window.setTimeout(() => haptic("tap"), 380);
+      return () => window.clearTimeout(id);
+    }
+  }, [stampSeen]);
   const miniLesson = correction.relatedMiniLesson
     ? getLessonInLocale(correction.relatedMiniLesson, locale)
     : null;
@@ -624,7 +663,7 @@ export function CorrectionResult({
         )}
 
         {correction.natural && naturalAudio && (
-          <div className="gloss-panel relative rounded-[var(--radius-card)] p-6" style={tint("--color-tint-sage")}>
+          <div ref={stampRef} className="gloss-panel relative rounded-[var(--radius-card)] p-6" style={tint("--color-tint-sage")}>
             <Label en={t("correction.naturalJapanese")} jp="自然(しぜん)な日本語(にほんご)" />
             {/* The whole natural version, on every plan. Only the 🔊 below is
                 narrowed to one sentence — what is read on screen never is. */}
@@ -656,7 +695,7 @@ export function CorrectionResult({
               </NativeGate>
             )}
             {audioNotice("natural", "mt-2")}
-            <span className="stamp gloss absolute -right-2 -top-3 grid h-16 w-16 rotate-[-12deg] place-items-center rounded-full bg-paper text-center font-jp text-[10px] font-bold leading-tight text-apricot shadow-card">
+            <span className={`stamp gloss absolute -right-2 -top-3 grid h-16 w-16 rotate-[-12deg] ${stampSeen ? "stamp-thud" : "stamp-wait"} place-items-center rounded-full bg-paper text-center font-jp text-[10px] font-bold leading-tight text-apricot shadow-card`}>
               よく
               <br />
               書けました
@@ -719,13 +758,17 @@ export function CorrectionResult({
           {correction.mistakes.length === 0 ? (
             <p className="text-sm text-ink/70"><Furigana text="今回(こんかい)は間違(まちが)いなし。よく書(か)けています！" /></p>
           ) : (
-            <ul className="space-y-3 text-sm">
+            <ul ref={mistakesRef} className={`space-y-3 text-sm ${mistakesSeen ? "mk-go" : "mk-wait"}`}>
               {correction.mistakes.map((m, i) => (
-                <li key={i} className="rounded-xl bg-paper/60 p-3">
+                <li key={i} className="rounded-xl bg-paper/60 p-3" style={{ ["--i" as string]: Math.min(i, 5) }}>
                   <BlurGate on={hideMistake(i)}>
-                  <Furigana text={m.before} className="font-jp text-ink/45 line-through" />
-                  <span className="mx-1.5 text-moss">→</span>
-                  <Furigana text={m.after} className="font-jp font-semibold text-pine" />
+                  {/* Struck through, then the fix comes in — one mistake after
+                      another as the card comes into view (globals.css, "mk-"). */}
+                  <Furigana text={m.before} className="mk-before font-jp text-ink/45" />
+                  <span className="mk-after">
+                    <span className="mx-1.5 text-moss">→</span>
+                    <Furigana text={m.after} className="font-jp font-semibold text-pine" />
+                  </span>
                   <span className="mt-0.5 block text-ink/65"><NoRuby text={m.note} /></span>
                   {/* Own line, under the note. Sharing a flex row with the
                       correction squeezed the text into half the column AND

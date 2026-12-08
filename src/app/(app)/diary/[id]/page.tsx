@@ -32,6 +32,7 @@ import { todayInTZ } from "@/lib/date-tz";
 import { LivingAvatar } from "@/components/LivingAvatar";
 import { parseAvatar } from "@/lib/avatar";
 import { SavedArrival } from "@/components/SavedArrival";
+import { DiarySeal } from "@/components/DiarySeal";
 import { currentStreak } from "@/lib/streak";
 
 export const dynamic = "force-dynamic";
@@ -461,7 +462,8 @@ export default async function DiaryDetailPage({
 
         ) : (
           <>
-            <div className="rounded-2xl bg-mint/30 px-5 py-4">
+            <div className={`relative rounded-2xl bg-mint/30 px-5 py-4 ${justSaved ? "pb-7" : ""}`}>
+              {justSaved && <DiarySeal date={entry.diary_date} />}
               <p className="font-jp text-base leading-relaxed text-ink whitespace-pre-wrap">
                 {entry.original_text_ruby ? (
                   <Furigana text={entry.original_text_ruby} />
