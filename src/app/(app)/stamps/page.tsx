@@ -4,8 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
 import { Wardrobe } from "@/components/Wardrobe";
-import { giftDaysCount, giftsFor, giftsPerDay } from "@/lib/gifts";
-import { getTimezoneFromCookie } from "@/lib/tz-server";
+import { ownedGifts } from "@/lib/gift-store";
 import { DESTINATIONS } from "@/lib/walk";
 import { walkArtFor } from "@/lib/walk-art";
 import { getLocaleFromCookie, getServerT } from "@/lib/i18n-server";
@@ -41,10 +40,9 @@ export default async function StampsPage() {
   // Obie's gift box: wearable items, one per diary since the switch
   // (lib/gifts.ts). The オビ図鑑 of cards was retired 2026-12-05 — too much
   // on one page.
-  const rows = (data ?? []) as { id: string; created_at: string | null }[];
-  // The plan, read only and on its own, for how many gifts a day (giftsPerDay).
-  const { data: planRow } = await supabase.from("profiles").select("plan").eq("id", user.id).maybeSingle();
-  const { items: giftItems, treats } = giftsFor(giftDaysCount(rows, await getTimezoneFromCookie(), giftsPerDay(planRow?.plan as string | null | undefined)), user.id);
+  // Kept once given (lib/gift-store.ts), so a plan change or a deleted diary
+  // never takes one back.
+  const { items: giftItems, treats } = await ownedGifts(supabase, user.id);
 
   const t = await getServerT();
   const locale = await getLocaleFromCookie();

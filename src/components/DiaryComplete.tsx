@@ -327,7 +327,11 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
           onOpened={() => {
             setOpened(true);
             markGiftOpened(diaryId);
-            if (gift !== "treat") addOwnedGift(gift.id);
+            if (gift !== "treat") {
+              addOwnedGift(gift.id);
+              // Keep it on the server too (lib/gift-store.ts). Best effort.
+              fetch("/api/gifts/sync", { method: "POST" }).catch(() => {});
+            }
           }}
           onClose={() => {
             setRevealing(false);
