@@ -2366,3 +2366,12 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .gift-progress { transform-origin: left; animation: gift-progress 900ms var(--motion-out) 200ms both; }
 @keyframes gift-progress { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .gift-progress { animation: none; } }
+
+/* Obie's look back at last week (WeekRecap). */
+.recap-page { animation: recap-page 360ms var(--motion-out) both; }
+@keyframes recap-page { from { opacity: 0; transform: translateX(14px); } }
+.recap-day { animation: recap-day 420ms var(--motion-spring) both; }
+@keyframes recap-day { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+.recap-bar { transform-origin: left; animation: recap-bar 600ms var(--motion-out) both; }
+@keyframes recap-bar { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .recap-page, .recap-day, .recap-bar { animation: none; } }

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useT } from "@/contexts/locale";
+import { WeekRecap, type WeekRecapData } from "@/components/WeekRecap";
 
 /**
  * "Last week", on the first two days of a week: how many days the learner
@@ -11,6 +12,8 @@ import { useT } from "@/contexts/locale";
  * that week on this device.
  */
 const KEY = "nihongo-diary-last-week-closed";
+/** The week whose recap (WeekRecap) has already opened by itself. */
+const RECAP_KEY = "nihongo-diary-week-recap-seen";
 
 export function LastWeekCard({
   weekKey,
@@ -18,6 +21,8 @@ export function LastWeekCard({
   diaries,
   chars,
   words,
+  week,
+  longest,
 }: {
   /** The week this card is about (its Monday), so closing lasts that long. */
   weekKey: string;
@@ -25,10 +30,13 @@ export function LastWeekCard({
   diaries: number;
   chars: number;
   words: number;
+  week: boolean[];
+  longest: number;
 }) {
   const t = useT();
   // Hidden until mounted: whether it was closed lives in this browser.
   const [visible, setVisible] = useState(false);
+  const [recap, setRecap] = useState(false);
   useEffect(() => {
     try {
       setVisible(window.localStorage.getItem(KEY) !== weekKey);
@@ -36,7 +44,31 @@ export function LastWeekCard({
       setVisible(true);
     }
   }, [weekKey]);
-  if (!visible) return null;
+
+  // Obie's look back opens by itself once a week — unless something else is
+  // already on screen (an intro, the tour), in which case the button waits.
+  useEffect(() => {
+    let seen = true;
+    try {
+      seen = window.localStorage.getItem(RECAP_KEY) === weekKey;
+    } catch {
+      /* private mode: don't pop up every visit */
+    }
+    if (seen) return;
+    const id = window.setTimeout(() => {
+      if (document.querySelector('[role="dialog"]')) return;
+      try {
+        window.localStorage.setItem(RECAP_KEY, weekKey);
+      } catch {
+        /* ignore */
+      }
+      setRecap(true);
+    }, 1200);
+    return () => window.clearTimeout(id);
+  }, [weekKey]);
+
+  const data: WeekRecapData = { week, days, diaries, chars, words, longest };
+  if (!visible) return recap ? <WeekRecap data={data} onClose={() => setRecap(false)} /> : null;
 
   function close() {
     setVisible(false);
@@ -82,6 +114,14 @@ export function LastWeekCard({
           </div>
         ))}
       </dl>
+      <button
+        type="button"
+        onClick={() => setRecap(true)}
+        className="press-in mt-4 flex w-full items-center justify-center gap-2 rounded-full border border-line bg-cream px-4 py-2.5 text-sm font-bold text-pine hover:border-moss"
+      >
+        🐾 {t("weekRecap.open")}
+      </button>
+      {recap && <WeekRecap data={data} onClose={() => setRecap(false)} />}
     </section>
   );
 }

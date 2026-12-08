@@ -268,7 +268,7 @@ export default async function DashboardPage() {
   })();
   const weekdayIndex = (utc(todayInTZ(WEEK_TZ)).getUTCDay() + 6) % 7; // Monday = 0
   const lastWeekEntries = entries.filter((e) => e.diary_date >= lastWeekStart && e.diary_date < weekStart);
-  let lastWeek: { days: number; diaries: number; chars: number; words: number } | null = null;
+  let lastWeek: { days: number; diaries: number; chars: number; words: number; week: boolean[]; longest: number } | null = null;
   if (weekdayIndex <= 1 && lastWeekEntries.length > 0) {
     const { count } = await supabase
       .from("vocabulary_entries")
@@ -276,14 +276,21 @@ export default async function DashboardPage() {
       .eq("user_id", user.id)
       .gte("created_at", `${lastWeekStart}T00:00:00+09:00`)
       .lt("created_at", `${weekStart}T00:00:00+09:00`);
+    const charsOf = (e: { original_text?: string | null }) =>
+      [...(e.original_text ?? "")].filter((c) => !/[\s\u200b-\u200d\ufeff]/u.test(c)).length;
+    const writtenDates = new Set(lastWeekEntries.map((e) => e.diary_date));
     lastWeek = {
-      days: new Set(lastWeekEntries.map((e) => e.diary_date)).size,
+      days: writtenDates.size,
       diaries: lastWeekEntries.length,
-      chars: lastWeekEntries.reduce(
-        (n, e) => n + [...(e.original_text ?? "")].filter((c) => !/[\s\u200b-\u200d\ufeff]/u.test(c)).length,
-        0,
-      ),
+      chars: lastWeekEntries.reduce((n, e) => n + charsOf(e), 0),
       words: count ?? 0,
+      // Monday → Sunday, for Obie's look back (WeekRecap).
+      week: Array.from({ length: 7 }, (_, i) => {
+        const d = utc(lastWeekStart);
+        d.setUTCDate(d.getUTCDate() + i);
+        return writtenDates.has(d.toISOString().slice(0, 10));
+      }),
+      longest: lastWeekEntries.reduce((m, e) => Math.max(m, charsOf(e)), 0),
     };
   }
 
