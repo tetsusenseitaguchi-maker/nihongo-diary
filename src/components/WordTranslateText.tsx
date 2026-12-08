@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { haptic } from "@/lib/haptics";
 import { Furigana } from "@/components/Furigana";
 import { segmentJapanese } from "@/lib/segmenter";
 import { useT } from "@/contexts/locale";
@@ -119,6 +120,7 @@ export function WordTranslateText({
   const segments = useMemo(() => makeSegments(plainText), [plainText]);
 
   async function handleWordTap(word: string) {
+    haptic("tap");
     if (word === tappedWord) {
       setTappedWord(null);
       setWordTranslation(null);

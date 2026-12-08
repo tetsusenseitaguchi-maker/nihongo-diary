@@ -7,9 +7,11 @@ import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics";
  * avatar, a diary saved, a gift opening — the way Duolingo answers your
  * finger. Kept rare on purpose: a buzz on every button stops meaning anything.
  *
- *   tap      a light tick (petting Obie, tapping your avatar)
+ *   tap      a light tick (petting Obie, tapping your avatar, a bottom tab,
+ *            a word tapped to translate or picked to correct, a word saved)
  *   pop      a firmer knock (a gift box shaking open)
- *   success  the "done!" pattern (a diary saved, a common or rare gift)
+ *   success  the "done!" pattern (a diary saved, a common or rare gift,
+ *            a correction sent to someone)
  *   special  a strong one (a special gift)
  *
  * In the iOS / Android apps this goes through the native Haptics plugin

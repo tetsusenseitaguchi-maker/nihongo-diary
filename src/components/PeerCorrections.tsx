@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useRef } from "react";
+import { haptic } from "@/lib/haptics";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { Avatar } from "@/components/ObiePhoto";
@@ -272,6 +273,7 @@ export function PeerCorrections({
   }
 
   function handleSegTap(segIdx: number) {
+    haptic("tap");
     if (selectPhase === "picking-start") {
       setTapStartSegIdx(segIdx);
       setSelectPhase("picking-end");
@@ -324,6 +326,7 @@ export function PeerCorrections({
       );
       setActiveId(newC.id);
       setPendingRange(null);
+      haptic("success");
       setTimeout(() => {
         cardRefs[newC.id]?.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }, 100);

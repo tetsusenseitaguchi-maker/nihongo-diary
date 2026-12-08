@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { haptic } from "@/lib/haptics";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { renderIcon } from "@/components/icons";
@@ -46,7 +47,7 @@ export function BottomNav() {
               <li key={item.label} className="flex items-end pb-2">
                 <Link
                   href={item.href}
-                  onClick={(e) => onTabClick(e, item.href)}
+                  onClick={(e) => { haptic("tap"); onTabClick(e, item.href); }}
                   data-tour={tourAnchor(item.href)}
                   aria-label={label}
                   className="grid h-12 w-12 -translate-y-2 place-items-center rounded-2xl bg-pine text-cream shadow-lift"
@@ -60,7 +61,7 @@ export function BottomNav() {
             <li key={item.label} className="flex-1">
               <Link
                 href={item.href}
-                onClick={(e) => onTabClick(e, item.href)}
+                onClick={(e) => { haptic("tap"); onTabClick(e, item.href); }}
                 data-tour={tourAnchor(item.href)}
                 className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${
                   active ? "text-pine" : "text-muted"

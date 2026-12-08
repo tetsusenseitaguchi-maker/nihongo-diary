@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useId } from "react";
+import { haptic } from "@/lib/haptics";
 import type { CSSProperties, ReactNode } from "react";
 import type { Correction } from "@/lib/types";
 import { ObiePhoto } from "@/components/ObiePhoto";
@@ -538,6 +539,7 @@ export function CorrectionResult({
       if (res.status === 403) { setWordStates((prev) => new Map(prev).set(word, "idle")); setShowVocabUpgrade(true); return; }
       if (!res.ok) { setWordStates((prev) => new Map(prev).set(word, "error")); setTimeout(() => setWordStates((prev) => new Map(prev).set(word, "idle")), 2000); return; }
       setWordStates((prev) => new Map(prev).set(word, "saved"));
+      haptic("tap");
     } catch {
       setWordStates((prev) => new Map(prev).set(word, "error"));
       setTimeout(() => setWordStates((prev) => new Map(prev).set(word, "idle")), 2000);
@@ -557,6 +559,7 @@ export function CorrectionResult({
       if (res.status === 403) { setWordStates((prev) => new Map(prev).set(key, "idle")); setShowVocabUpgrade(true); return; }
       if (!res.ok) { setWordStates((prev) => new Map(prev).set(key, "error")); setTimeout(() => setWordStates((prev) => new Map(prev).set(key, "idle")), 2000); return; }
       setWordStates((prev) => new Map(prev).set(key, "saved"));
+      haptic("tap");
     } catch {
       setWordStates((prev) => new Map(prev).set(key, "error"));
       setTimeout(() => setWordStates((prev) => new Map(prev).set(key, "idle")), 2000);
