@@ -50,6 +50,13 @@ function mountains(p: Palette): string {
   );
 }
 
+/** A second, paler range behind the first — depth by atmosphere, not detail. */
+function farRange(p: Palette): string {
+  return svgUrl(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 50' preserveAspectRatio='none'><path d='M0 50 V30 L40 18 L70 26 L112 10 L150 24 L184 16 L222 27 L260 22 V50 Z' fill='${p.far}' opacity='.5'/></svg>`,
+  );
+}
+
 function hills(p: Palette): string {
   return svgUrl(
     `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 34' preserveAspectRatio='none'><defs><linearGradient id='h' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#fff' stop-opacity='.35'/><stop offset='1' stop-color='#fff' stop-opacity='0'/></linearGradient></defs><path d='M0 34 V20 C26 9 52 7 80 15 C108 23 132 10 160 11 C186 12 204 17 220 20 V34 Z' fill='${p.mid}'/><path d='M0 34 V20 C26 9 52 7 80 15 C108 23 132 10 160 11 C186 12 204 17 220 20 V34 Z' fill='url(%23h)'/></svg>`,
@@ -60,6 +67,18 @@ function hills(p: Palette): string {
 function rnd(i: number, salt: number): number {
   const x = Math.sin(i * 127.1 + salt * 311.7) * 43758.5453;
   return x - Math.floor(x);
+}
+
+/** A small bird in flight: two wings that beat, a body that glides. */
+function Bird({ delay, scale }: { delay: number; scale: number }) {
+  return (
+    <svg viewBox="0 0 20 10" width={18 * scale} height={9 * scale} aria-hidden style={{ overflow: "visible" }}>
+      <g fill="none" stroke="#5B5048" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" opacity={0.7}>
+        <path className="walk-wing walk-wing-l" d="M10 6 Q6.5 2 2 3.5" style={{ animationDelay: `${delay}s` }} />
+        <path className="walk-wing walk-wing-r" d="M10 6 Q13.5 2 18 3.5" style={{ animationDelay: `${delay}s` }} />
+      </g>
+    </svg>
+  );
 }
 
 function Tree({ kind, h }: { kind: Palette["tree"]; h: number }) {
@@ -137,7 +156,10 @@ export function WalkScenery({
     background: [
       `linear-gradient(to top, ${p.ground} 0 ${roadBottom}px, transparent ${roadBottom}px)`,
       `${hills(p)} 0 calc(100% - ${roadTop - 6}px) / 220px 34px repeat-x`,
+      // Haze where the mountains meet the hills, so the far range sits back.
+      `linear-gradient(to top, transparent ${roadTop + 4}px, ${p.sky}cc ${roadTop + 12}px, transparent ${roadTop + 30}px)`,
       `${mountains(p)} 40px calc(100% - ${roadTop + 8}px) / 300px 60px repeat-x`,
+      `${farRange(p)} 0 calc(100% - ${roadTop + 22}px) / 260px 50px repeat-x`,
       `linear-gradient(to bottom, ${p.sky}, transparent ${height - roadTop}px)`,
     ].join(", "),
   };
@@ -155,6 +177,21 @@ export function WalkScenery({
           </span>
         );
       })}
+      {/* A few birds crossing the sky, only over the stretch you see. */}
+      {Array.from({ length: season === "winter" ? 1 : 3 }, (_, i) => (
+        <span
+          key={`b${i}`}
+          className="walk-bird absolute"
+          style={{
+            left: width - 60 - i * 70 - Math.round(rnd(i, 21) * 40),
+            top: 14 + Math.round(rnd(i, 22) * 22),
+            animationDelay: `${-rnd(i, 23) * 26}s`,
+            animationDuration: `${22 + rnd(i, 24) * 10}s`,
+          }}
+        >
+          <Bird delay={-rnd(i, 25)} scale={0.8 + rnd(i, 26) * 0.4} />
+        </span>
+      ))}
       {Array.from({ length: trees }, (_, i) => {
         const h = 22 + Math.round(rnd(i, 4) * 14);
         const left = Math.round((i + rnd(i, 5) * 0.7) * (width / trees));

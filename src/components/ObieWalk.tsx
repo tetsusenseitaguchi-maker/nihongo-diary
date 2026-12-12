@@ -67,7 +67,7 @@ const OBIE_UNDER_FEET = (RIG_VIEW.y + RIG_VIEW.h - RIG_FEET_Y) * RIG_SCALE;
 /** Pale footprints ahead: one per diary still to write, up to MAX_GHOSTS. */
 const GHOST = 11;
 const MAX_GHOSTS = 5;
-const NEXT_W = 40;
+const NEXT_W = 46;
 const AFTER_W = 26;
 
 /**
@@ -81,7 +81,8 @@ const AFTER_W = 26;
  * be cut off, so boxes are sized to hold it.
  */
 function nameWidth(name: string, fontPx: number): number {
-  return [...name.replace(/\([^)]*\)/g, "")].length * fontPx;
+  // + the paper label's padding on both sides (Landmark, px-1.5).
+  return [...name.replace(/\([^)]*\)/g, "")].length * fontPx + 12;
 }
 
 const SEASON_TINT: Record<Season, string> = {
@@ -291,7 +292,7 @@ export async function ObieWalk({
                     className="absolute flex justify-center"
                     style={{ left: leg.steps.length * STEP, width: markW, bottom: ROAD_TOP - 4 }}
                   >
-                    <Landmark dest={leg.reached} opacity={1} size={40} />
+                    <Landmark dest={leg.reached} state="reached" size={48} />
                   </div>
                 )}
               </div>
@@ -418,11 +419,11 @@ function Ahead({
         />
       )}
       <div className="absolute flex justify-center" style={{ left: nextX, width: NEXT_W, bottom: ROAD_TOP - 4 }}>
-        <Landmark dest={next} opacity={0.6} size={32} />
+        <Landmark dest={next} state="next" size={42} />
       </div>
       {after && (
         <div className="absolute flex justify-center" style={{ left: afterX, width: AFTER_W, bottom: ROAD_TOP - 3 }}>
-          <Landmark dest={after} opacity={0.35} size={20} showName={false} />
+          <Landmark dest={after} state="after" size={24} showName={false} />
         </div>
       )}
     </div>
@@ -432,20 +433,20 @@ function Ahead({
 /**
  * A destination: its picture if public/walk/ has one, a signpost if not.
  *
- * Reached and not-yet-reached differ by opacity alone, on the picture only —
- * the name stays readable either way. The pictures keep their own colours.
- * Reached is 1; the next place 0.6, because at 0.35 the one place a new
- * learner is heading for read as faded rather than as a destination; the
- * place after it stays at 0.35.
+ * Each stands on the ground with a soft contact shadow, and its name sits on
+ * a small paper label so it reads against mountains and snow alike.
+ * Reached places are in full colour; the next one is drawn a little muted
+ * (not see-through — at 0.6 opacity the mountains showed through it and it
+ * read as faded); the place after it is small and faint, without a name.
  */
 function Landmark({
   dest,
-  opacity,
+  state,
   size,
   showName = true,
 }: {
   dest: Destination;
-  opacity: number;
+  state: "reached" | "next" | "after";
   size: number;
   /**
    * False for the place after next: a small sign with no name. The name is
@@ -458,16 +459,19 @@ function Landmark({
   return (
     <div className="flex flex-col items-center">
       {showName && (
-        <Furigana text={dest.name} className="mb-0.5 whitespace-nowrap font-jp text-[11px] font-semibold leading-none text-pine" />
+        <span className={`walk-label mb-1 rounded-full px-1.5 pb-[3px] pt-[2px] ${state === "reached" ? "" : "walk-label-ahead"}`}>
+          <Furigana text={dest.name} className="whitespace-nowrap font-jp text-[11px] font-semibold leading-none text-pine" />
+        </span>
       )}
-      <span className="block" style={{ opacity }}>
+      <span className={`walk-landmark walk-landmark-${state} relative block`}>
+        <span aria-hidden className="walk-landmark-shadow absolute left-1/2 block" style={{ width: size * 0.9, bottom: -2 }} />
         {src ? (
           // A plain <img>: the files are already small and drawn at a fixed
           // size, and next/image would add an optimisation request per picture.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" className="block" />
+          <img src={src} alt="" width={size} height={size} loading="lazy" decoding="async" className="relative block" />
         ) : (
-          <span aria-hidden className="walk-sign block" style={{ width: size, height: size }} />
+          <span aria-hidden className="walk-sign relative block" style={{ width: size, height: size }} />
         )}
       </span>
     </div>
