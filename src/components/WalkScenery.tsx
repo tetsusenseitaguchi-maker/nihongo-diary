@@ -69,14 +69,30 @@ function rnd(i: number, salt: number): number {
   return x - Math.floor(x);
 }
 
-/** A small bird in flight: two wings that beat, a body that glides. */
+/**
+ * A small bird in flight, the way a gull reads from far off: one stroke whose
+ * wings beat down and up a few times, then hold out in a glide. The shape
+ * itself changes (SMIL, which every browser runs, Safari included) rather
+ * than the stroke being squashed, so the wings bend instead of flipping.
+ */
 function Bird({ delay, scale }: { delay: number; scale: number }) {
+  const up = "M1 4.6 Q5 0.4 10 5 Q15 0.4 19 4.6";
+  const level = "M1 4 Q5 2.6 10 5 Q15 2.6 19 4";
+  const down = "M1 6.2 Q5 5.4 10 4.6 Q15 5.4 19 6.2";
   return (
-    <svg viewBox="0 0 20 10" width={18 * scale} height={9 * scale} aria-hidden style={{ overflow: "visible" }}>
-      <g fill="none" stroke="#5B5048" strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" opacity={0.7}>
-        <path className="walk-wing walk-wing-l" d="M10 6 Q6.5 2 2 3.5" style={{ animationDelay: `${delay}s` }} />
-        <path className="walk-wing walk-wing-r" d="M10 6 Q13.5 2 18 3.5" style={{ animationDelay: `${delay}s` }} />
-      </g>
+    <svg viewBox="0 0 20 9" width={18 * scale} height={8 * scale} aria-hidden style={{ overflow: "visible" }}>
+      <path d={level} fill="none" stroke="#5B5048" strokeWidth={1.35} strokeLinecap="round" strokeLinejoin="round" opacity={0.72}>
+        <animate
+          attributeName="d"
+          dur="2.4s"
+          begin={`${delay}s`}
+          repeatCount="indefinite"
+          calcMode="spline"
+          keyTimes="0;0.1;0.2;0.3;0.4;0.5;1"
+          keySplines="0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1;0.4 0 0.6 1"
+          values={`${level};${up};${down};${up};${down};${level};${level}`}
+        />
+      </path>
     </svg>
   );
 }
@@ -189,7 +205,9 @@ export function WalkScenery({
             animationDuration: `${22 + rnd(i, 24) * 10}s`,
           }}
         >
-          <Bird delay={-rnd(i, 25)} scale={0.8 + rnd(i, 26) * 0.4} />
+          <span className="walk-bird-bob block" style={{ animationDelay: `${-rnd(i, 27) * 3}s` }}>
+            <Bird delay={-rnd(i, 25) * 2.4} scale={0.8 + rnd(i, 26) * 0.4} />
+          </span>
         </span>
       ))}
       {Array.from({ length: trees }, (_, i) => {
