@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { WEEKLY_GOAL_ANCHOR_ID } from "@/components/DailyRecapOverlay";
-import { StreakFlame } from "@/components/StreakFlame";
+import { StreakChip } from "@/components/StreakChip";
 import { useT } from "@/contexts/locale";
 
 /**
@@ -150,10 +150,7 @@ export function WeeklyGoalCard({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         {currentStreak > 0 ? (
-          <span className="inline-flex items-center gap-1.5 text-sm font-bold text-pine">
-            <StreakFlame className="h-5 w-5 shrink-0" />
-            {t("dashboard.week.streak", { n: currentStreak })}
-          </span>
+          <StreakChip days={currentStreak} label={t("dashboard.week.streak")} />
         ) : (
           <span />
         )}

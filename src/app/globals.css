@@ -2375,3 +2375,59 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .recap-bar { transform-origin: left; animation: recap-bar 600ms var(--motion-out) both; }
 @keyframes recap-bar { from { transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce) { .recap-page, .recap-day, .recap-bar { animation: none; } }
+
+/* ── Streak chip on the home screen (StreakChip) ─────────────────────────────
+   A warm glass token: tinted gradient, a bright top edge and a soft warm
+   shadow; the number in a deeper ink of the same hue. Three warmths by length.
+   The glow behind the flame breathes; a band of light crosses every 7s. */
+.streak-chip {
+  --sc-a: #fff4e6; --sc-b: #ffe0c2; --sc-line: rgba(217, 83, 43, 0.22); --sc-ink: #a8431f; --sc-glow: rgba(246, 161, 60, 0.55);
+  background: linear-gradient(150deg, var(--sc-a), var(--sc-b));
+  border: 1px solid var(--sc-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(168, 67, 31, 0.08), 0 2px 10px -2px rgba(217, 83, 43, 0.28);
+  color: var(--sc-ink);
+}
+.streak-chip-gold { --sc-a: #fff8df; --sc-b: #ffe6a6; --sc-line: rgba(196, 138, 20, 0.3); --sc-ink: #8f5a07; --sc-glow: rgba(252, 212, 90, 0.7); }
+.streak-chip-ember { --sc-a: #ffeadf; --sc-b: #ffc4a6; --sc-line: rgba(190, 52, 30, 0.32); --sc-ink: #92260f; --sc-glow: rgba(236, 92, 50, 0.6); }
+.streak-chip-num { color: var(--sc-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
+.streak-chip-glow {
+  background: radial-gradient(circle, var(--sc-glow) 0%, transparent 68%);
+  animation: streak-glow 2.4s ease-in-out infinite;
+}
+@keyframes streak-glow { 0%, 100% { transform: scale(0.85); opacity: 0.7; } 50% { transform: scale(1.15); opacity: 1; } }
+.streak-chip-sheen {
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.75) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: streak-sheen 7s ease-in-out 1.2s infinite;
+}
+@keyframes streak-sheen { 0% { transform: translateX(-120%); } 14%, 100% { transform: translateX(120%); } }
+@media (prefers-reduced-motion: reduce) { .streak-chip-glow, .streak-chip-sheen { animation: none; } .streak-chip-sheen { display: none; } }
+
+/* ── Obie's walk: places and birds (ObieWalk Landmark, WalkScenery Bird) ───── */
+.walk-landmark img, .walk-landmark .walk-sign { filter: drop-shadow(0 1.5px 1px rgba(78, 33, 18, 0.18)); }
+.walk-landmark-shadow {
+  height: 6px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(60, 40, 25, 0.28), transparent);
+}
+.walk-landmark-next { filter: saturate(0.65) brightness(1.04); opacity: 0.9; }
+.walk-landmark-after { filter: saturate(0.4); opacity: 0.55; }
+.walk-label {
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 1px 2px rgba(30, 74, 51, 0.12), inset 0 0 0 1px rgba(30, 74, 51, 0.08);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.walk-label-ahead { background: rgba(255, 255, 255, 0.7); }
+.walk-bird { animation: walk-bird 26s linear infinite; }
+@keyframes walk-bird {
+  0% { transform: translate(40px, 4px); opacity: 0; }
+  8% { opacity: 1; }
+  50% { transform: translate(-150px, -6px); }
+  92% { opacity: 1; }
+  100% { transform: translate(-340px, 2px); opacity: 0; }
+}
+.walk-wing { transform-box: view-box; transform-origin: 10px 6px; animation: walk-wing 0.55s ease-in-out infinite alternate; }
+@keyframes walk-wing { from { transform: scaleY(1); } to { transform: scaleY(-0.55); } }
+@media (prefers-reduced-motion: reduce) { .walk-bird, .walk-wing { animation: none; } }
