@@ -403,6 +403,7 @@
   "complete.title": "일기를 저장했어요",
   "complete.chars": "글자 수",
   "complete.streak": "연속",
+  "complete.streakUp": "{n}일 연속!",
   "complete.total": "일기 수",
   "complete.best": "최고 기록",
   "gift.open": "열기",

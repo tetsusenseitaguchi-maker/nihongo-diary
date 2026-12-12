@@ -403,6 +403,7 @@
   "complete.title": "Tagebuch gespeichert",
   "complete.chars": "Zeichen",
   "complete.streak": "Serie",
+  "complete.streakUp": "{n} Tage in Folge!",
   "complete.total": "Tagebücher",
   "complete.best": "Rekord!",
   "gift.open": "Öffnen",

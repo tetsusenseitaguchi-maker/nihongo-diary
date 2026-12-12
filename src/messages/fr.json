@@ -403,6 +403,7 @@
   "complete.title": "Journal enregistré",
   "complete.chars": "Caractères",
   "complete.streak": "Série",
+  "complete.streakUp": "Série de {n} jours !",
   "complete.total": "Journaux",
   "complete.best": "Record !",
   "gift.open": "Ouvrir",

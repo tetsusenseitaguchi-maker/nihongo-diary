@@ -2421,13 +2421,46 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 }
 .walk-label-ahead { background: rgba(255, 255, 255, 0.7); }
 .walk-bird { animation: walk-bird 26s linear infinite; }
+/* Straight across, fading in and out at the ends; the rise and fall is the
+   bob below, on its own beat, so the path is a gentle wave, not a zigzag. */
 @keyframes walk-bird {
-  0% { transform: translate(40px, 4px); opacity: 0; }
-  8% { opacity: 1; }
-  50% { transform: translate(-150px, -6px); }
-  92% { opacity: 1; }
-  100% { transform: translate(-340px, 2px); opacity: 0; }
+  0% { transform: translateX(40px); opacity: 0; }
+  8%, 92% { opacity: 1; }
+  100% { transform: translateX(-340px); opacity: 0; }
 }
-.walk-wing { transform-box: view-box; transform-origin: 10px 6px; animation: walk-wing 0.55s ease-in-out infinite alternate; }
-@keyframes walk-wing { from { transform: scaleY(1); } to { transform: scaleY(-0.55); } }
-@media (prefers-reduced-motion: reduce) { .walk-bird, .walk-wing { animation: none; } }
+.walk-bird-bob { animation: walk-bird-bob 3s ease-in-out infinite alternate; }
+@keyframes walk-bird-bob { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .walk-bird, .walk-bird-bob { animation: none; } }
+
+/* ── The streak's moment after a save (StreakMoment) ─────────────────────── */
+.streak-moment { animation: sm-fade 260ms ease-out both; }
+@keyframes sm-fade { from { opacity: 0; } }
+.streak-moment-card { animation: sm-pop 520ms var(--motion-spring) both; }
+@keyframes sm-pop { from { opacity: 0; transform: scale(0.6) translateY(16px); } }
+.streak-moment-halo {
+  background: radial-gradient(circle, rgba(255, 196, 92, 0.75) 0%, rgba(242, 114, 47, 0.35) 38%, transparent 70%);
+  animation: sm-halo 1.6s ease-in-out infinite;
+}
+@keyframes sm-halo { 0%, 100% { transform: scale(0.92); opacity: 0.85; } 50% { transform: scale(1.12); opacity: 1; } }
+.bf-tongue { transform-box: fill-box; transform-origin: 50% 100%; }
+.bf-outer { animation: bf-flick 1.1s ease-in-out infinite alternate; }
+.bf-mid { animation: bf-flick 0.8s ease-in-out -0.3s infinite alternate-reverse; }
+.bf-core { animation: bf-flick 0.6s ease-in-out -0.1s infinite alternate; }
+@keyframes bf-flick {
+  0% { transform: scale(1, 1) skewX(0deg); }
+  35% { transform: scale(0.97, 1.05) skewX(-2.5deg); }
+  70% { transform: scale(1.03, 0.97) skewX(2deg); }
+  100% { transform: scale(0.98, 1.04) skewX(-1deg); }
+}
+.streak-glint { filter: drop-shadow(0 0 3px rgba(255, 220, 130, 0.9)); animation: sm-glint 1.2s ease-in-out infinite; }
+@keyframes sm-glint { 0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; } 45% { transform: scale(1.15) rotate(25deg); opacity: 1; } 70% { transform: scale(0.8) rotate(40deg); opacity: 0.8; } }
+.streak-ember {
+  background: radial-gradient(circle, #fff6c8, #ffb547 60%, transparent 70%);
+  box-shadow: 0 0 6px rgba(255, 181, 71, 0.9);
+  animation: sm-ember 1.6s ease-out infinite;
+}
+@keyframes sm-ember { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx, 0px), -90px) scale(0.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .streak-moment, .streak-moment-card, .streak-moment-halo, .bf-outer, .bf-mid, .bf-core, .streak-ember { animation: none; }
+  .streak-glint { animation: none; opacity: 1; }
+}

@@ -432,6 +432,7 @@
   "complete.title": "Diary saved",
   "complete.chars": "Characters",
   "complete.streak": "Streak",
+  "complete.streakUp": "{n}-day streak!",
   "complete.total": "Diaries",
   "complete.best": "Best!",
   "gift.open": "Open",

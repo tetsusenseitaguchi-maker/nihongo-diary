@@ -17,6 +17,8 @@ import { ObieGiftBox } from "@/components/ObieGiftBox";
 import { LivingAvatar, type AvatarAct } from "@/components/LivingAvatar";
 import { parseAvatar, type AvatarConfig } from "@/lib/avatar";
 import { GiftReveal } from "@/components/GiftReveal";
+import { RollNumber } from "@/components/RollNumber";
+import { StreakMoment } from "@/components/StreakMoment";
 
 /**
  * The "you did it" card that closes a saved diary — Obie, the day's numbers
@@ -66,36 +68,6 @@ function pick<T>(list: T[], seed: string): T {
   let h = 0;
   for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
   return list[h % list.length];
-}
-
-/**
- * One number turning over to the next, like a flip counter: `from` slides up
- * and out, `to` comes up from below. Waits `delay` ms after `go`. When the two
- * are the same it just shows the number.
- */
-export function RollNumber({ from, to, go, delay, onRoll }: { from: number; to: number; go: boolean; delay: number; onRoll?: () => void }) {
-  const [rolled, setRolled] = useState(false);
-  const rollRef = useRef(onRoll);
-  rollRef.current = onRoll;
-  useEffect(() => {
-    if (!go || from === to) return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setRolled(true);
-      return;
-    }
-    const id = window.setTimeout(() => {
-      setRolled(true);
-      rollRef.current?.();
-    }, delay);
-    return () => window.clearTimeout(id);
-  }, [go, from, to, delay]);
-  if (from === to) return <>{to}</>;
-  return (
-    <span className="roll-num inline-grid overflow-hidden align-bottom">
-      <span aria-hidden className={`[grid-area:1/1] text-center ${rolled ? "roll-out" : ""}`}>{from}</span>
-      <span className={`[grid-area:1/1] text-center ${rolled ? "roll-in" : "translate-y-full"}`}>{to}</span>
-    </span>
-  );
 }
 
 /** Counts from 0 to `to` once `go` turns true. */
@@ -237,6 +209,27 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
   const totalNow = history?.total ?? 0;
   const [flame, setFlame] = useState(false);
 
+  // The streak's moment comes after the gift: once the numbers have landed
+  // and any gift has been opened and put away. Then, if this diary moved the
+  // streak up, it gets its own full-screen beat (StreakMoment), once per
+  // diary; the card's counter turns over when that closes.
+  const giftPending = gift !== null && !opened;
+  const settled = go && !giftPending && !revealing;
+  const [moment, setMoment] = useState<"wait" | "show" | "done">("wait");
+  useEffect(() => {
+    if (!settled || moment !== "wait") return;
+    const key = `nd_streak_moment_${diaryId}`;
+    let seenBefore = false;
+    try {
+      seenBefore = window.sessionStorage.getItem(key) === "1";
+      window.sessionStorage.setItem(key, "1");
+    } catch {
+      /* ignore */
+    }
+    const id = window.setTimeout(() => setMoment(history?.grew && streakNow > 0 && !seenBefore ? "show" : "done"), 500);
+    return () => window.clearTimeout(id);
+  }, [settled, moment, diaryId, history?.grew, streakNow]);
+
   // A tick as the numbers land.
   const ticked = useRef(false);
   useEffect(() => {
@@ -298,13 +291,13 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
         <div className="rounded-xl bg-cream px-2 py-3">
           <dt className="text-[11px] font-semibold text-muted">{t("complete.streak")}</dt>
           <dd className="font-serif text-2xl font-bold tabular-nums text-pine">
-            <RollNumber from={streakFrom} to={streakNow} go={go} delay={820} onRoll={() => { setFlame(true); playTick(); }} />
+            <RollNumber from={streakFrom} to={streakNow} go={moment === "done"} delay={250} onRoll={() => setFlame(true)} />
             <span aria-hidden className={`ml-0.5 inline-block text-base ${flame ? "flame-pop" : ""}`}>🔥</span>
           </dd>
         </div>
         <div className="rounded-xl bg-cream px-2 py-3">
           <dt className="text-[11px] font-semibold text-muted">{t("complete.total")}</dt>
-          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">{history && history.total === 0 ? "–" : <RollNumber from={Math.max(0, totalNow - 1)} to={totalNow} go={go} delay={1050} />}</dd>
+          <dd className="font-serif text-2xl font-bold tabular-nums text-pine">{history && history.total === 0 ? "–" : <RollNumber from={Math.max(0, totalNow - 1)} to={totalNow} go={settled} delay={400} />}</dd>
         </div>
       </dl>
 
@@ -362,6 +355,7 @@ export function DiaryComplete({ diaryId, text, streak }: { diaryId: string; text
           )}
         </div>
       )}
+      {moment === "show" && <StreakMoment from={streakFrom} to={streakNow} onDone={() => setMoment("done")} />}
       {revealing && gift && (
         <GiftReveal
           gift={gift}

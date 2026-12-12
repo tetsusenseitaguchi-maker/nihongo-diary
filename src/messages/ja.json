@@ -403,6 +403,7 @@
   "complete.title": "日記を保存しました",
   "complete.chars": "文字数",
   "complete.streak": "連続",
+  "complete.streakUp": "{n}日連続！",
   "complete.total": "日記の数",
   "complete.best": "自己ベスト",
   "gift.open": "開ける",

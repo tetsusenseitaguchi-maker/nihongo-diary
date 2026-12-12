@@ -403,6 +403,7 @@
   "complete.title": "Diario guardado",
   "complete.chars": "Caracteres",
   "complete.streak": "Racha",
+  "complete.streakUp": "¡Racha de {n} días!",
   "complete.total": "Diarios",
   "complete.best": "¡Récord!",
   "gift.open": "Abrir",

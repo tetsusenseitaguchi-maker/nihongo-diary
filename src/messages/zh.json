@@ -403,6 +403,7 @@
   "complete.title": "日记已保存",
   "complete.chars": "字数",
   "complete.streak": "连续",
+  "complete.streakUp": "连续 {n} 天！",
   "complete.total": "日记数",
   "complete.best": "新纪录",
   "gift.open": "打开",

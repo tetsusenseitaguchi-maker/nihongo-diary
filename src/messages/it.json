@@ -403,6 +403,7 @@
   "complete.title": "Diario salvato",
   "complete.chars": "Caratteri",
   "complete.streak": "Serie",
+  "complete.streakUp": "{n} giorni di fila!",
   "complete.total": "Diari",
   "complete.best": "Record!",
   "gift.open": "Apri",
