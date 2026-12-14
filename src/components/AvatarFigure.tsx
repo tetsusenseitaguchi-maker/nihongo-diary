@@ -460,20 +460,39 @@ function Arm({ side, a, skin, gid, front = false }: { side: "l" | "r"; a: Avatar
   const upper = `M${sx} ${sy} L${ex} ${ey}`;
   // the short sleeve: shoulder down to just above the elbow
   const cx = sx + (ex - sx) * 0.7, cy = sy + (ey - sy) * 0.7;
-  const sleeve = `M${sx - 0.4 * d} ${sy + 1.2} L${cx} ${cy}`;
-  // over the body the sleeve starts up inside the shoulder, so it reads as part of the shirt
-  const sleeveFront = `M${sx - 1.6 * d} ${sy - 1.4} L${cx} ${cy}`;
   // Short sleeves: over the body only the sleeve is redrawn; the bare arm
   // below it already hangs clear of the torso.
   if (front && tee) {
+    // A short sleeve as a piece of the shirt: it grows out of the shoulder,
+    // flares a little, and ends in a hem square to the arm. Outlined over the
+    // shoulder, down the outside and along the hem; the seam on the inside
+    // melts into the body.
+    const X = (x: number) => 60 + (x - 60) * d;
+    const len = Math.hypot(ex - sx, ey - sy);
+    const ux = ((ex - sx) / len) * d, uy = (ey - sy) / len; // down the arm (in right-side terms)
+    const px = uy, py = -ux; // across the arm, outward
+    const P = { x: 60 + (cx - 60) * d, y: cy }; // right-side coordinates
+    const o = { x: P.x + px * 6.2, y: P.y + py * 6.2 };
+    const i = { x: P.x - px * 5.8, y: P.y - py * 5.8 };
+    const shape = `M${X(71.6)} 86 Q${X(79.6)} 86.4 ${X(81.6)} 89.8 L${X(o.x)} ${o.y} L${X(i.x)} ${i.y} Q${X(72.4)} 95 ${X(71.6)} 86 Z`;
+    // The outline starts partway over the shoulder (the body's own outline
+    // covers the rest) and stops where the hem meets the side of the body.
+    const q = (t: number, a0: number, a1: number, a2: number) => (1 - t) * (1 - t) * a0 + 2 * (1 - t) * t * a1 + t * t * a2;
+    const t0 = 0.45;
+    const sh = { x: q(t0, 71.6, 79.6, 81.6), y: q(t0, 86, 86.4, 89.8) };
+    const k = Math.min(1, Math.max(0, (o.x - 77.6) / (o.x - i.x)));
+    const hemEnd = { x: o.x + (i.x - o.x) * k, y: o.y + (i.y - o.y) * k };
+    const edge = `M${X(sh.x)} ${sh.y} Q${X(q(t0 + (1 - t0) / 2, 71.6, 79.6, 81.6) + 0.2)} ${q(t0 + (1 - t0) / 2, 86, 86.4, 89.8) - 0.4} ${X(81.6)} 89.8 L${X(o.x)} ${o.y} L${X(hemEnd.x)} ${hemEnd.y}`;
+    const hem = `M${X(o.x - ux * 1.6)} ${o.y - uy * 1.6} L${X(i.x - ux * 1.6)} ${i.y - uy * 1.6}`;
     return (
       <g className={`av-arm-${side}`} style={pv(sx, sy)}>
-        <path d={sleeveFront} stroke={top} strokeWidth={W + 1.4} strokeLinecap="butt" />
-        {PRINTS.includes(a.top) && <path d={sleeveFront} stroke={`url(#${gid}-print)`} strokeWidth={W + 1.4} strokeLinecap="butt" />}
-        {a.top === "border" && (
-          <path d={`M${sx + (cx - sx) * 0.55 - 4.4} ${sy + (cy - sy) * 0.55} h8.8`} transform={`rotate(${12 * d} ${sx + (cx - sx) * 0.55} ${sy + (cy - sy) * 0.55})`} stroke={TOP_COLORS[a.topColor]} strokeWidth={2.2} />
-        )}
-        <path d={`M${sx + 1.2 * d} ${sy + 1} L${cx + 0.6 * d} ${cy - 0.6}`} stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.35} />
+        <path d={shape} fill={top} />
+        {PRINTS.includes(a.top) && <path d={shape} fill={`url(#${gid}-print)`} />}
+        {a.top === "border" && <path d={`M${X(o.x - ux * 4.4)} ${o.y - uy * 4.4} L${X(i.x - ux * 4.4)} ${i.y - uy * 4.4}`} stroke={TOP_COLORS[a.topColor]} strokeWidth={2.2} />}
+        {/* the sleeve turns away from the light on its outer side */}
+        <path d={`M${X(80.4)} 89.4 L${X(o.x - px * 1.2)} ${o.y - py * 1.2}`} stroke="#000" strokeWidth={2.4} strokeLinecap="round" opacity={0.1} />
+        <path d={hem} stroke={dark} strokeWidth={0.9} opacity={0.45} />
+        <path d={edge} fill="none" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" strokeLinecap="round" />
       </g>
     );
   }
@@ -549,17 +568,6 @@ function Arm({ side, a, skin, gid, front = false }: { side: "l" | "r"; a: Avatar
         <ellipse cx={hx - 2.4 * d} cy={hy + 1.6} rx={1.7} ry={2.6} transform={`rotate(${24 * d} ${hx - 2.4 * d} ${hy + 1.6})`} fill={skin} stroke={LINE} strokeWidth={1.6} />
         <ellipse cx={hx} cy={hy + 3} rx={3.5} ry={4.5} fill={skin} stroke={LINE} strokeWidth={1.9} />
       </g>
-      {tee && (
-        <>
-          {!front && <path d={sleeve} stroke={LINE} strokeWidth={O + 2.4} strokeLinecap="butt" />}
-          <path d={sleeve} stroke={top} strokeWidth={W + 2.4} strokeLinecap="butt" />
-          {PRINTS.includes(a.top) && <path d={sleeve} stroke={`url(#${gid}-print)`} strokeWidth={W + 2.4} strokeLinecap="butt" />}
-          {a.top === "border" && (
-            <path d={`M${sx + (cx - sx) * 0.55 - 4.4} ${sy + (cy - sy) * 0.55} h8.8`} transform={`rotate(${12 * d} ${sx + (cx - sx) * 0.55} ${sy + (cy - sy) * 0.55})`} stroke={TOP_COLORS[a.topColor]} strokeWidth={2.2} />
-          )}
-          <path d={`M${sx + 1.2 * d} ${sy + 1} L${cx + 0.6 * d} ${cy - 0.6}`} stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.35} />
-        </>
-      )}
     </g>
   );
 }
@@ -587,7 +595,7 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
       {["sweat", "sweater", "cable", "turtle", "vneck", "hoodie"].includes(a.top) && (
         <path d="M45 116.8 Q52.6 118.6 60 118.4 Q67.4 118.6 75 116.8" fill="none" stroke="#000" strokeWidth={1.4} strokeLinecap="round" opacity={0.1} />
       )}
-      <path d="M44.6 94 Q45.6 104 45 116 M75.4 94 Q74.4 104 75 116" fill="none" stroke="#000" strokeWidth={2.2} strokeLinecap="round" opacity={0.08} />
+      {glossy(cloth) && <path d="M44.6 94 Q45.6 104 45 116 M75.4 94 Q74.4 104 75 116" fill="none" stroke="#000" strokeWidth={2.2} strokeLinecap="round" opacity={0.08} />}
       {a.top === "leather" && (
         <g fill="none" stroke="#fff" strokeLinecap="round">
           {/* leather: a long soft gleam, a crisp highlight on the shoulder, creases at the waist */}
