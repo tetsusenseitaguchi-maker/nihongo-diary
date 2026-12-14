@@ -427,7 +427,14 @@ function topFill(a: AvatarConfig): string {
  * together. A short sleeve is a straight tube that ends cleanly (butt ends),
  * not a puff.
  */
-function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: string; gid: string }) {
+/**
+ * `front`: the arm drawn a second time over the body, without its outline,
+ * so the sleeve joins the shoulder instead of sitting behind the torso
+ * (2026-12-14: "the arms look like they are behind"). The first pass, under
+ * the body, still gives the outline on the outside; this pass adds a soft
+ * line down the inner side where the arm crosses the body.
+ */
+function Arm({ side, a, skin, gid, front = false }: { side: "l" | "r"; a: AvatarConfig; skin: string; gid: string; front?: boolean }) {
   const top = topFill(a);
   const dark = shade(top, -30);
   const d = side === "l" ? -1 : 1;
@@ -452,12 +459,32 @@ function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: s
   // the short sleeve: shoulder down to just above the elbow
   const cx = sx + (ex - sx) * 0.7, cy = sy + (ey - sy) * 0.7;
   const sleeve = `M${sx - 0.4 * d} ${sy + 1.2} L${cx} ${cy}`;
+  // over the body the sleeve starts up inside the shoulder, so it reads as part of the shirt
+  const sleeveFront = `M${sx - 1.6 * d} ${sy - 1.4} L${cx} ${cy}`;
+  // Short sleeves: over the body only the sleeve is redrawn; the bare arm
+  // below it already hangs clear of the torso.
+  if (front && tee) {
+    return (
+      <g className={`av-arm-${side}`} style={pv(sx, sy)}>
+        <path d={sleeveFront} stroke={top} strokeWidth={W + 1.4} strokeLinecap="butt" />
+        {PRINTS.includes(a.top) && <path d={sleeveFront} stroke={`url(#${gid}-print)`} strokeWidth={W + 1.4} strokeLinecap="butt" />}
+        {a.top === "border" && (
+          <path d={`M${sx + (cx - sx) * 0.55 - 4.4} ${sy + (cy - sy) * 0.55} h8.8`} transform={`rotate(${12 * d} ${sx + (cx - sx) * 0.55} ${sy + (cy - sy) * 0.55})`} stroke={TOP_COLORS[a.topColor]} strokeWidth={2.2} />
+        )}
+        <path d={`M${sx + 1.2 * d} ${sy + 1} L${cx + 0.6 * d} ${cy - 0.6}`} stroke={dark} strokeWidth={2} strokeLinecap="round" opacity={0.35} />
+      </g>
+    );
+  }
   return (
     <g className={`av-arm-${side}`} style={pv(sx, sy)}>
-      <path d={upper} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
-      <g className={`av-fore-${side}`} style={pv(ex, ey)}>
-        <path d={fore} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
-      </g>
+      {!front && (
+        <>
+          <path d={upper} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
+          <g className={`av-fore-${side}`} style={pv(ex, ey)}>
+            <path d={fore} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
+          </g>
+        </>
+      )}
       <path d={upper} stroke={fill} strokeWidth={W} strokeLinecap="round" />
       {texture && <path d={upper} stroke={texture} strokeWidth={W} strokeLinecap="round" />}
       {pattern && <path d={upper} stroke={pattern} strokeWidth={W} strokeLinecap="round" />}
@@ -465,8 +492,19 @@ function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: s
       <path d={upper} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={edge} />
       <path d={upper} transform="translate(2.2 0)" stroke="#000" strokeWidth={1.8} strokeLinecap="round" opacity={0.16} />
       {a.top === "track" && <path d={upper} transform={`translate(${2.4 * d} 0)`} stroke="#FBF8F1" strokeWidth={1.1} />}
+      {/* where the arm lies over the body: its inner edge, below the armpit */}
+      {front && !tee && (
+        <path
+          d={`M${sx + (ex - sx) * 0.45 - 4.3 * d} ${sy + (ey - sy) * 0.45} L${ex - 4.3 * d} ${ey}`}
+          stroke={LINE}
+          strokeWidth={1.3}
+          strokeLinecap="round"
+          opacity={0.55}
+        />
+      )}
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
         <path d={fore} stroke={fill} strokeWidth={W} strokeLinecap="round" />
+        {front && <path d={`M${ex - 4.3 * d} ${ey} L${hx - 4.3 * d} ${hy - 1}`} stroke={LINE} strokeWidth={1.3} strokeLinecap="round" opacity={tee ? 0.75 : 0.55} />}
         {texture && <path d={fore} stroke={texture} strokeWidth={W} strokeLinecap="round" />}
         {pattern && <path d={fore} stroke={pattern} strokeWidth={W} strokeLinecap="round" />}
         {/* a track jacket's two stripes run down the outside of the arm */}
@@ -499,7 +537,7 @@ function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: s
       </g>
       {tee && (
         <>
-          <path d={sleeve} stroke={LINE} strokeWidth={O + 2.4} strokeLinecap="butt" />
+          {!front && <path d={sleeve} stroke={LINE} strokeWidth={O + 2.4} strokeLinecap="butt" />}
           <path d={sleeve} stroke={top} strokeWidth={W + 2.4} strokeLinecap="butt" />
           {PRINTS.includes(a.top) && <path d={sleeve} stroke={`url(#${gid}-print)`} strokeWidth={W + 2.4} strokeLinecap="butt" />}
           {a.top === "border" && (
@@ -1673,6 +1711,8 @@ export function AvatarFigure({
             <Torso a={a} gid={id} skin={skin} />
             <Neck a={a} />
           </g>
+          <Arm side="l" a={a} skin={skin} gid={id} front />
+          <Arm side="r" a={a} skin={skin} gid={id} front />
 
           <g className="av-head" style={pv(60, 78)}>
             <g transform={HEAD_T}>
