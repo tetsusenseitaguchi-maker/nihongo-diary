@@ -293,6 +293,9 @@ function EyeOpen({ a, skin, x }: { a: AvatarConfig; skin: string; x: number }) {
         <circle cx={x + 1.5} cy={y - 2} r={1.45} fill="#fff" />
         <circle cx={x - 1.5} cy={y + 2.2} r={0.7} fill="#fff" opacity={0.85} />
       </g>
+      {a.eyes !== "sleepy" && (
+        <path d={`M${x - 4.2} ${y - ry - 1.6} Q${x} ${y - ry - 3.4} ${x + 4.2} ${y - ry - 1.6}`} fill="none" stroke={shade(skin, -34)} strokeWidth={0.9} strokeLinecap="round" opacity={0.55} />
+      )}
       {a.eyes === "sleepy" && (
         <g>
           <path d={`M${x - 5.4} ${y - 6} H${x + 5.4} V${y - 0.6} Q${x} ${y - 3} ${x - 5.4} ${y - 0.6} Z`} fill={skin} />
@@ -1277,6 +1280,17 @@ export function AvatarFigure({
           <stop offset="0.45" stopColor="#9A3A48" />
           <stop offset="1" stopColor="#4E1822" />
         </linearGradient>
+        <linearGradient id={`${id}-hairlight`} x1="0.2" y1="0" x2="0.35" y2="1">
+          <stop offset="0" stopColor="#fff" stopOpacity={0.06} />
+          <stop offset="0.2" stopColor="#fff" stopOpacity={0.26} />
+          <stop offset="0.32" stopColor="#fff" stopOpacity={0} />
+          <stop offset="0.75" stopColor="#000" stopOpacity={0} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.22} />
+        </linearGradient>
+        <radialGradient id={`${id}-blush`} cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#F08C7A" stopOpacity={0.42} />
+          <stop offset="1" stopColor="#F08C7A" stopOpacity={0} />
+        </radialGradient>
         <clipPath id={`${id}-head`}>
           <ellipse cx={60} cy={50} rx={29} ry={28} />
         </clipPath>
@@ -1322,8 +1336,8 @@ export function AvatarFigure({
               </g>
             </g>
             <g className="av-gaze">
-              <ellipse cx={42} cy={62.5} rx={4.6} ry={2.6} fill="#F08C7A" opacity={0.3} />
-              <ellipse cx={78} cy={62.5} rx={4.6} ry={2.6} fill="#F08C7A" opacity={0.3} />
+              <ellipse cx={42} cy={62.5} rx={6.4} ry={3.8} fill={`url(#${id}-blush)`} />
+              <ellipse cx={78} cy={62.5} rx={6.4} ry={3.8} fill={`url(#${id}-blush)`} />
               {a.extra === "freckles" && (
                 <g fill={skinShadow} opacity={0.75}>
                   <circle cx={40} cy={60} r={0.8} />
@@ -1352,7 +1366,9 @@ export function AvatarFigure({
                 </g>
               </g>
               <Brows a={a} col={hair} />
+              <path d="M61.2 54.6 Q62.4 57.6 61.8 59.6" fill="none" stroke={skinShadow} strokeWidth={1.1} strokeLinecap="round" opacity={0.35} />
               <path d="M58.5 60.5 Q60 62 61.5 60.5" fill="none" stroke={skinShadow} strokeWidth={1.6} strokeLinecap="round" />
+              <circle cx={59.2} cy={58.4} r={0.7} fill="#fff" opacity={0.4} />
               {(
                 <>
                   <g className="av-mouth">
@@ -1370,6 +1386,9 @@ export function AvatarFigure({
             </g>
             <g clipPath={covered ? `url(#${id}-under-hat)` : undefined}>
               {hairFront(a, hair, 2)}
+              {/* volume: a soft band of light near the crown (the shine on
+                  real hair), deepening toward the ends */}
+              {a.hair !== "afro" && hairFront(a, `url(#${id}-hairlight)`, 0)}
               <HairDetail a={a} col={hair} />
             </g>
             <g className="av-gaze">
