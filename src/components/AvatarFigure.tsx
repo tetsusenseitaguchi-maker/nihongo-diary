@@ -421,8 +421,13 @@ function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: s
         <path d={fore} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
       </g>
       <path d={upper} stroke={fill} strokeWidth={W} strokeLinecap="round" />
+      {/* roundness: a lit edge toward the upper left, shade on the far edge */}
+      <path d={upper} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={0.2} />
+      <path d={upper} transform="translate(2.2 0)" stroke="#000" strokeWidth={1.8} strokeLinecap="round" opacity={0.16} />
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
         <path d={fore} stroke={fill} strokeWidth={W} strokeLinecap="round" />
+        <path d={fore} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={0.2} />
+        <path d={fore} transform="translate(2.2 0)" stroke="#000" strokeWidth={1.8} strokeLinecap="round" opacity={0.16} />
         {!tee && a.top !== "blazer" && a.top !== "suit" && a.top !== "sweat" && a.top !== "bomber" && a.top !== "cable" && a.top !== "rugby" && (
           <path d={`M${hx - 3.2} ${hy - 2} L${hx + 3.2} ${hy - 2}`} transform={`rotate(${8 * d} ${hx} ${hy - 2})`} stroke={dark} strokeWidth={1.3} strokeLinecap="round" opacity={0.8} />
         )}
@@ -467,12 +472,14 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
   const dark = shade(col, -30);
   const light = shade(col, 22);
   const body =
-    "M44.2 90.4 Q44.4 87.2 47.6 86.4 L53.6 85 Q60 86.6 66.4 85 L72.4 86.4 Q75.6 87.2 75.8 90.4 L76.6 119.8 Q76.6 122.6 73.8 122.8 Q60 123.6 46.2 122.8 Q43.4 122.6 43.4 119.8 Z";
+    "M43.8 92 Q43.6 86.6 49.4 85.6 L53.6 85 Q60 86.6 66.4 85 L70.6 85.6 Q76.4 86.6 76.2 92 Q76.6 104 76.1 110 L76.6 119.8 Q76.6 122.8 73.6 123 Q60 124 46.4 123 Q43.4 122.8 43.4 119.8 L43.9 110 Q43.4 104 43.8 92 Z";
   return (
     <g>
       <path d={body} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-      {/* cloth catches the light: brighter on the left, a soft falloff to the right */}
+      {/* cloth catches the light like a cylinder (defs: -cloth) */}
       <path d={body} fill={`url(#${gid}-cloth)`} />
+      <ellipse cx={60} cy={88.6} rx={9} ry={3.2} fill="#000" opacity={0.1} />
+      <path d="M44.6 94 Q45.6 104 45 116 M75.4 94 Q74.4 104 75 116" fill="none" stroke="#000" strokeWidth={2.2} strokeLinecap="round" opacity={0.08} />
       {a.top === "leather" && (
         <g fill="none" stroke="#fff" strokeLinecap="round">
           {/* leather: a long soft gleam, a crisp highlight on the shoulder, creases at the waist */}
@@ -776,7 +783,7 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
       {(a.bottom === "pants" || a.bottom === "jeans") && (
         <g>
           <path d={pantsTo(F - 1, false)} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-          <path d={pantsTo(F - 1, false)} fill={`url(#${gid}-cloth)`} />
+          <path d={pantsTo(F - 1, false)} fill={`url(#${gid}-legs)`} />
           <path d={`M70 ${H + 6} Q71 ${(H + F) / 2} 69.6 ${F - 3}`} fill="none" stroke={dark} strokeWidth={2.6} strokeLinecap="round" opacity={0.4} />
           <path d={`M49 ${H + 8} Q48.6 ${(H + F) / 2} 49.4 ${F - 4}`} fill="none" stroke={light} strokeWidth={1.6} strokeLinecap="round" opacity={0.6} />
           <path d={`M52 ${(H + F) / 2 + 2} q2 1 4 0 M64 ${(H + F) / 2 + 3} q2 1 4 0`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
@@ -804,7 +811,7 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
         <g>
           {/* dress trousers: a sharp crease down the middle of each leg, a slight break over the shoe */}
           <path d={pantsTo(F + 0.4, false)} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-          <path d={pantsTo(F + 0.4, false)} fill={`url(#${gid}-cloth)`} />
+          <path d={pantsTo(F + 0.4, false)} fill={`url(#${gid}-legs)`} />
           <path d={pantsTo(F + 0.4, false)} fill={`url(#${gid}-twill)`} opacity={0.45} />
           <path d={`M51 ${H + 4} V${F - 1} M69 ${H + 4} V${F - 1}`} stroke={light} strokeWidth={1.1} opacity={0.75} />
           <path d={`M51.7 ${H + 4} V${F - 1} M69.7 ${H + 4} V${F - 1}`} stroke={dark} strokeWidth={0.7} opacity={0.5} />
@@ -815,7 +822,7 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
         <g>
           {/* cut to the ankle: a pressed crease, slant pockets, a clean hem */}
           <path d={pantsTo(F - 9.4, false)} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-          <path d={pantsTo(F - 9.4, false)} fill={`url(#${gid}-cloth)`} />
+          <path d={pantsTo(F - 9.4, false)} fill={`url(#${gid}-legs)`} />
           <path d={`M51 ${H + 6} V${F - 10.8} M69 ${H + 6} V${F - 10.8}`} stroke={light} strokeWidth={1} opacity={0.7} />
           <path d={`M51.6 ${H + 6} V${F - 10.8} M69.6 ${H + 6} V${F - 10.8}`} stroke={dark} strokeWidth={0.8} opacity={0.45} />
           <path d={`M45 ${H + 1} L48.4 ${H + 7} M75 ${H + 1} L71.6 ${H + 7}`} stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.7} />
@@ -826,7 +833,7 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
         <g>
           {/* close through the leg and narrow at the ankle */}
           <path d={`M43.8 ${H} H76.2 L74.4 ${F - 10.4} Q74.2 ${F - 9.2} 73 ${F - 9.2} H64.6 Q63.6 ${F - 9.2} 63.4 ${F - 10.4} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L56.6 ${F - 10.4} Q56.4 ${F - 9.2} 55.4 ${F - 9.2} H47 Q45.8 ${F - 9.2} 45.6 ${F - 10.4} Z`} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-          <path d={`M43.8 ${H} H76.2 L74.4 ${F - 10.4} Q74.2 ${F - 9.2} 73 ${F - 9.2} H64.6 Q63.6 ${F - 9.2} 63.4 ${F - 10.4} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L56.6 ${F - 10.4} Q56.4 ${F - 9.2} 55.4 ${F - 9.2} H47 Q45.8 ${F - 9.2} 45.6 ${F - 10.4} Z`} fill={`url(#${gid}-cloth)`} />
+          <path d={`M43.8 ${H} H76.2 L74.4 ${F - 10.4} Q74.2 ${F - 9.2} 73 ${F - 9.2} H64.6 Q63.6 ${F - 9.2} 63.4 ${F - 10.4} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L56.6 ${F - 10.4} Q56.4 ${F - 9.2} 55.4 ${F - 9.2} H47 Q45.8 ${F - 9.2} 45.6 ${F - 10.4} Z`} fill={`url(#${gid}-legs)`} />
           <path d={`M50 ${H + 20} q2 1 4 0 M50 ${F - 15} q2 1 4 0 M66 ${H + 22} q2 1 4 0`} fill="none" stroke={dark} strokeWidth={1} strokeLinecap="round" opacity={0.55} />
         </g>
       )}
@@ -834,7 +841,7 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
         <g>
           {/* wide all the way down, breaking over the shoe in soft folds */}
           <path d={`M43.4 ${H} H76.6 L79.4 ${F + 1.6} Q79.2 ${F + 3} 77.6 ${F + 3} H63.2 Q61.6 ${F + 3} 61.6 ${F + 1.6} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L58.4 ${F + 1.6} Q58.4 ${F + 3} 56.8 ${F + 3} H42.4 Q40.8 ${F + 3} 40.6 ${F + 1.6} Z`} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-          <path d={`M43.4 ${H} H76.6 L79.4 ${F + 1.6} Q79.2 ${F + 3} 77.6 ${F + 3} H63.2 Q61.6 ${F + 3} 61.6 ${F + 1.6} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L58.4 ${F + 1.6} Q58.4 ${F + 3} 56.8 ${F + 3} H42.4 Q40.8 ${F + 3} 40.6 ${F + 1.6} Z`} fill={`url(#${gid}-cloth)`} />
+          <path d={`M43.4 ${H} H76.6 L79.4 ${F + 1.6} Q79.2 ${F + 3} 77.6 ${F + 3} H63.2 Q61.6 ${F + 3} 61.6 ${F + 1.6} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L58.4 ${F + 1.6} Q58.4 ${F + 3} 56.8 ${F + 3} H42.4 Q40.8 ${F + 3} 40.6 ${F + 1.6} Z`} fill={`url(#${gid}-legs)`} />
           <path d={`M47 ${H + 14} Q49 ${(H + F) / 2} 46.6 ${F - 6} M72.6 ${H + 14} Q71 ${(H + F) / 2} 73.6 ${F - 6}`} fill="none" stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.5} />
           <path d={`M42 ${F - 4} q4 -2 8 0 q3 1.6 6 0 M63 ${F - 4} q4 -2 8 0 q3 1.6 6 0`} fill="none" stroke={dark} strokeWidth={1.2} strokeLinecap="round" opacity={0.6} />
           <path d={`M44 ${F - 0.6} q5 -1.4 10 0 M65 ${F - 0.6} q5 -1.4 10 0`} fill="none" stroke={light} strokeWidth={1} strokeLinecap="round" opacity={0.6} />
@@ -1219,10 +1226,31 @@ export function AvatarFigure({
           <path clipRule="evenodd" d={`M-40 -40 H160 V280 H-40 Z ${HAT_DOME[a.hat] ?? HAT_DOME.knit}`} />
         </clipPath>
         {/* light on cloth: from the upper left, falling off to the right */}
-        <linearGradient id={`${id}-cloth`} x1="0" y1="0" x2="1" y2="0.35">
-          <stop offset="0" stopColor="#fff" stopOpacity={0.24} />
-          <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
-          <stop offset="1" stopColor="#000" stopOpacity={0.18} />
+        {/* light on cloth, as on a cylinder: the far edges turn away into
+            shade, the light sits a little left of centre, the right side
+            falls into shadow */}
+        <linearGradient id={`${id}-cloth`} x1="0" y1="0" x2="1" y2="0.18">
+          <stop offset="0" stopColor="#000" stopOpacity={0.14} />
+          <stop offset="0.1" stopColor="#fff" stopOpacity={0.06} />
+          <stop offset="0.3" stopColor="#fff" stopOpacity={0.24} />
+          <stop offset="0.52" stopColor="#fff" stopOpacity={0} />
+          <stop offset="0.82" stopColor="#000" stopOpacity={0.12} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.3} />
+        </linearGradient>
+        {/* each trouser leg as its own column: the gradient repeats every 18
+            units, the distance between the two legs */}
+        <linearGradient id={`${id}-legs`} gradientUnits="userSpaceOnUse" x1={42} y1={0} x2={60} y2={0} spreadMethod="repeat">
+          <stop offset="0" stopColor="#000" stopOpacity={0.16} />
+          <stop offset="0.28" stopColor="#fff" stopOpacity={0.2} />
+          <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.24} />
+        </linearGradient>
+        {/* the neck as a column: lit on the left, shaded on the right */}
+        <linearGradient id={`${id}-neck`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#000" stopOpacity={0.08} />
+          <stop offset="0.3" stopColor="#fff" stopOpacity={0.16} />
+          <stop offset="0.6" stopColor="#fff" stopOpacity={0} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.2} />
         </linearGradient>
         {/* all-over prints, small and evenly spaced like real shirting */}
         {a.top === "obieprint" && (
@@ -1309,7 +1337,8 @@ export function AvatarFigure({
             </g>
           </g>
           {/* neck */}
-          <path d="M52.8 72 H67.2 V89 Q60 92 52.8 89 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d="M53.6 72 Q53 80 52.6 88.8 Q60 92 67.4 88.8 Q67 80 66.4 72 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d="M53.6 72 Q53 80 52.6 88.8 Q60 92 67.4 88.8 Q67 80 66.4 72 Z" fill={`url(#${id}-neck)`} />
           <path d="M52.8 76 Q60 82 67.2 76 V73 H52.8 Z" fill={skinShadow} opacity={0.55} />
           <Arm side="l" a={a} skin={skin} gid={id} />
           <Arm side="r" a={a} skin={skin} gid={id} />
