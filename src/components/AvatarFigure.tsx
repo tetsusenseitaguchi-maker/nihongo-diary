@@ -448,7 +448,9 @@ function Arm({ side, a, skin, gid, front = false }: { side: "l" | "r"; a: Avatar
   const fill = tee ? skin : vest ? "#FBF8F1" : top;
   // Skin keeps its soft lit edge; cloth gets as much as its material takes.
   const cloth = topCloth(a.top);
-  const edge = tee ? 0.2 : glossy(cloth) ? 0.26 : cloth === "wool" ? 0.12 : 0.06;
+  const edge = tee ? 0.16 : glossy(cloth) ? 0.26 : cloth === "wool" ? 0.08 : 0.05;
+  // the shade down the far side of the arm: soft on matte cloth and skin
+  const shadeOp = tee ? 0.12 : glossy(cloth) ? 0.16 : 0.08;
   const texture = !tee && !vest && TEXTURED.includes(cloth) ? `url(#${gid}-${cloth})` : null;
   // the check runs down the sleeves too
   const pattern = a.top === "flannel" ? `url(#${gid}-check)` : null;
@@ -489,30 +491,42 @@ function Arm({ side, a, skin, gid, front = false }: { side: "l" | "r"; a: Avatar
       {texture && <path d={upper} stroke={texture} strokeWidth={W} strokeLinecap="round" />}
       {pattern && <path d={upper} stroke={pattern} strokeWidth={W} strokeLinecap="round" />}
       {/* roundness: a lit edge toward the upper left, shade on the far edge */}
-      <path d={upper} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={edge} />
-      <path d={upper} transform="translate(2.2 0)" stroke="#000" strokeWidth={1.8} strokeLinecap="round" opacity={0.16} />
+      <path d={upper} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" opacity={edge} />
+      <path d={upper} transform="translate(2.2 0)" stroke="#000" strokeWidth={2.4} strokeLinecap="round" opacity={shadeOp} />
       {a.top === "track" && <path d={upper} transform={`translate(${2.4 * d} 0)`} stroke="#FBF8F1" strokeWidth={1.1} />}
-      {/* where the arm lies over the body: its inner edge, below the armpit */}
+      {/* where the arm lies over the body: a soft shadow it casts on the
+          body, and a fine edge that fades in below the armpit */}
       {front && !tee && (
-        <path
-          d={`M${sx + (ex - sx) * 0.45 - 4.3 * d} ${sy + (ey - sy) * 0.45} L${ex - 4.3 * d} ${ey}`}
-          stroke={LINE}
-          strokeWidth={1.3}
-          strokeLinecap="round"
-          opacity={0.55}
-        />
+        <>
+          <path
+            d={`M${sx - 3 * d} ${sy + 4} Q${ex - 5.4 * d} ${(sy + ey) / 2 + 2} ${ex - 5.2 * d} ${ey + 2}`}
+            fill="none"
+            stroke="#000"
+            strokeWidth={2.6}
+            strokeLinecap="round"
+            opacity={0.09}
+          />
+          <path
+            d={`M${sx + (ex - sx) * 0.4 - 4 * d} ${sy + (ey - sy) * 0.4} Q${ex - 4.4 * d} ${(sy + ey) / 2 + 3} ${ex - 4.1 * d} ${ey + 1}`}
+            fill="none"
+            stroke={LINE}
+            strokeWidth={0.9}
+            strokeLinecap="round"
+            opacity={0.35}
+          />
+        </>
       )}
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
         <path d={fore} stroke={fill} strokeWidth={W} strokeLinecap="round" />
-        {front && <path d={`M${ex - 4.3 * d} ${ey} L${hx - 4.3 * d} ${hy - 1}`} stroke={LINE} strokeWidth={1.3} strokeLinecap="round" opacity={tee ? 0.75 : 0.55} />}
+        {front && <path d={`M${ex - 4.1 * d} ${ey + 1} L${hx - 4.2 * d} ${hy - 1.6}`} stroke={LINE} strokeWidth={0.9} strokeLinecap="round" opacity={tee ? 0.5 : 0.35} />}
         {texture && <path d={fore} stroke={texture} strokeWidth={W} strokeLinecap="round" />}
         {pattern && <path d={fore} stroke={pattern} strokeWidth={W} strokeLinecap="round" />}
         {/* a track jacket's two stripes run down the outside of the arm */}
         {a.top === "track" && (
           <path d={fore} transform={`translate(${2.4 * d} 0)`} stroke="#FBF8F1" strokeWidth={1.1} strokeDasharray="0" />
         )}
-        <path d={fore} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={edge} />
-        <path d={fore} transform="translate(2.2 0)" stroke="#000" strokeWidth={1.8} strokeLinecap="round" opacity={0.16} />
+        <path d={fore} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" opacity={edge} />
+        <path d={fore} transform="translate(2.2 0)" stroke="#000" strokeWidth={2.4} strokeLinecap="round" opacity={shadeOp} />
         {!tee && !["blazer", "suit", "sweat", "bomber", "cable", "rugby", "yukata", "turtle", "vneck", "track", "fleecezip", "pcoat"].includes(a.top) && (
           <path d={`M${hx - 3.2} ${hy - 2} L${hx + 3.2} ${hy - 2}`} transform={`rotate(${8 * d} ${hx} ${hy - 2})`} stroke={dark} strokeWidth={1.3} strokeLinecap="round" opacity={0.8} />
         )}
@@ -569,11 +583,7 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
       {/* cloth catches the light like a cylinder (defs: -cloth) */}
       <path d={body} fill={`url(#${gid}-cloth)`} />
       <ellipse cx={60} cy={88.6} rx={9} ry={3.2} fill="#000" opacity={glossy(cloth) ? 0.1 : 0.06} />
-      {/* soft cloth drapes from the armpits toward the waist, and a knit or
-          sweatshirt blouses a little over its ribbed hem */}
-      {!glossy(cloth) && (
-        <path d="M46.4 97 Q49.6 104 51.4 113 M73.6 97 Q70.4 104 68.6 113" fill="none" stroke="#000" strokeWidth={1.6} strokeLinecap="round" opacity={0.07} />
-      )}
+      {/* a knit or sweatshirt blouses a little over its ribbed hem */}
       {["sweat", "sweater", "cable", "turtle", "vneck", "hoodie"].includes(a.top) && (
         <path d="M45 116.8 Q52.6 118.6 60 118.4 Q67.4 118.6 75 116.8" fill="none" stroke="#000" strokeWidth={1.4} strokeLinecap="round" opacity={0.1} />
       )}
