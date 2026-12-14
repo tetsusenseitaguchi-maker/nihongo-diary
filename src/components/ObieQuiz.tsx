@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useT } from "@/contexts/locale";
 import { Furigana } from "@/components/Furigana";
 import { ObieFront } from "@/components/ObieFront";
+import { QuizPicture } from "@/components/QuizPicture";
 import { stripRubyText } from "@/lib/furigana";
 import { buildQuestions, type Question, type QuizWord } from "@/lib/quiz";
 import { playPop } from "@/lib/sfx";
@@ -231,7 +232,14 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
       ) : (
         <div key={i} className="quiz-q-in mt-3 grid gap-3">
           <p className="text-xs font-semibold text-muted">{t(`quiz.prompt.${q.kind}`)}</p>
-          {q.kind !== "natural" && (
+          {q.kind === "picture" && (
+            <div className="flex justify-center">
+              <span className="quiz-picture grid h-32 w-32 place-items-center rounded-3xl bg-cream">
+                <QuizPicture art={q.art} className="h-24 w-24" />
+              </span>
+            </div>
+          )}
+          {q.kind !== "natural" && q.kind !== "picture" && (
             <p className="text-center font-jp text-3xl font-bold text-pine">
               {/* The reading question shows the bare word — its reading is the
                   answer. The meaning question shows it with furigana. */}
@@ -249,11 +257,11 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
                   onClick={() => choose(k)}
                   disabled={picked !== null}
                   className={`press-in rounded-2xl border-[1.5px] border-line bg-paper px-4 py-2.5 text-left text-[15px] transition-colors enabled:hover:border-moss ${
-                    q.kind === "meaning" ? "" : "font-jp"
+                    q.kind === "meaning" ? "" : "font-jp text-base"
                   } ${state}`}
                 >
                   {/* Both choices carry furigana (lib/quiz.ts, withBorrowedReadings). */}
-                  {q.kind === "natural" ? <Furigana text={c} /> : c}
+                  {q.kind === "natural" || q.kind === "picture" ? <Furigana text={c} /> : c}
                 </button>
               );
             })}
@@ -265,7 +273,11 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
                 lastOk ? "bg-mint text-pine" : "bg-apricot/15 text-ink"
               }`}
             >
-              <span aria-hidden>{lastOk ? "🎉" : "💡"}</span>
+              {"art" in q && q.art ? (
+                <QuizPicture art={q.art} className="h-9 w-9 shrink-0" />
+              ) : (
+                <span aria-hidden>{lastOk ? "🎉" : "💡"}</span>
+              )}
               <span>
                 <b>{lastOk ? t("quiz.correct") : t("quiz.wrong")}</b> <Furigana text={q.note} className="font-jp" />
               </span>

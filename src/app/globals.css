@@ -2464,3 +2464,8 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   .streak-moment, .streak-moment-card, .streak-moment-halo, .bf-outer, .bf-mid, .bf-core, .streak-ember { animation: none; }
   .streak-glint { animation: none; opacity: 1; }
 }
+
+/* Quiz picture: lands with a small bounce (ObieQuiz, kind "picture"). */
+.quiz-picture { box-shadow: inset 0 0 0 1px rgba(30, 74, 51, 0.08); animation: quiz-pic 420ms var(--motion-spring) both; }
+@keyframes quiz-pic { from { transform: scale(0.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .quiz-picture { animation: none; } }

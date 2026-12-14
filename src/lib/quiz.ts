@@ -1,4 +1,5 @@
 import { parseRubySegments, vocabWordText } from "@/lib/furigana";
+import { QUIZ_ART, artFor, nearArt } from "@/lib/quiz-art";
 
 /**
  * Picks Obie's quiz questions (see ObieQuiz) from words and past corrections.
@@ -9,7 +10,8 @@ import { parseRubySegments, vocabWordText } from "@/lib/furigana";
 export const QUIZ_COUNT = 5;
 
 export type Question =
-  | { key: string; kind: "meaning"; word: string; display: string; choices: string[]; answer: number; note: string }
+  | { key: string; kind: "meaning"; word: string; display: string; choices: string[]; answer: number; note: string; art?: string }
+  | { key: string; kind: "picture"; word: string; art: string; choices: string[]; answer: number; note: string }
   | { key: string; kind: "reading"; word: string; choices: string[]; answer: number; note: string }
   | { key: string; kind: "natural"; choices: string[]; answer: number; note: string };
 
@@ -56,7 +58,16 @@ export function buildQuestions(
     const m = fourWay(w.meaning, meanings);
     // display: the word with its reading as furigana, for the question.
     const display = vocabWordText(w.word, w.reading);
-    if (m) candidates.push({ key: `m:${w.word}`, kind: "meaning", word: w.word, display, ...m, note: `${display} = ${w.meaning}` });
+    const art = artFor(w.word, w.reading) ?? undefined;
+    if (m) candidates.push({ key: `m:${w.word}`, kind: "meaning", word: w.word, display, ...m, note: `${display} = ${w.meaning}`, art });
+    // 2026-12-14: a word with a picture (lib/quiz-art.ts) can also be asked
+    // the other way round — the picture, pick the word. The other three come
+    // from the learner's own words first, then from the picture words.
+    if (art) {
+      const others = [...words.map((o) => vocabWordText(o.word, o.reading)), ...Object.values(QUIZ_ART).map((a) => vocabWordText(a.word, a.reading))];
+      const p = fourWay(display, others.filter((o) => { const oa = artFor(o); return !oa || !nearArt(oa, art); }));
+      if (p) candidates.push({ key: `p:${w.word}`, kind: "picture", word: w.word, art, ...p, note: `${display} = ${w.meaning}` });
+    }
     // 2026-12-02: no "how do you read this kanji" questions any more — the
     // quiz is about vocabulary (what a word means) and corrections, not
     // kanji readings (Tetsu's call). The "reading" kind stays in the type so
@@ -71,7 +82,8 @@ export function buildQuestions(
   const pool = onlyFresh || fresh.length >= count ? fresh : shuffle(candidates);
   const picked: Question[] = [];
   const usedWords = new Set<string>();
-  const kinds = ["meaning"] as const;
+  // Pictures first, then meanings, in turn — one question per word.
+  const kinds = ["picture", "meaning"] as const;
   // Alternate the kinds; enough passes to fill `count` even when only one
   // kind has questions (a learner with saved words but no corrections yet).
   for (let pass = 0; pass < count && picked.length < count; pass++) {
