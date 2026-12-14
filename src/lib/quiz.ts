@@ -50,6 +50,11 @@ export function buildQuestions(
   recent: Set<string>,
   count: number = QUIZ_COUNT,
   onlyFresh = false,
+  /** Picture questions (lib/quiz-art.ts) — everyday N5–N4 things, so for
+   *  learners writing at that level (ObieQuiz decides from their latest
+   *  diary's level). Above it a picture of a dog is too easy to be worth a
+   *  question, and their own words are asked by meaning only. */
+  pictures = true,
 ): Question[] {
   const meanings = words.map((w) => w.meaning);
   const candidates: Question[] = [];
@@ -63,7 +68,7 @@ export function buildQuestions(
     // 2026-12-14: a word with a picture (lib/quiz-art.ts) can also be asked
     // the other way round — the picture, pick the word. The other three come
     // from the learner's own words first, then from the picture words.
-    if (art) {
+    if (art && pictures) {
       const others = [...words.map((o) => vocabWordText(o.word, o.reading)), ...Object.values(QUIZ_ART).map((a) => vocabWordText(a.word, a.reading))];
       const p = fourWay(display, others.filter((o) => { const oa = artFor(o); return !oa || !nearArt(oa, art); }));
       if (p) candidates.push({ key: `p:${w.word}`, kind: "picture", word: w.word, art, ...p, note: `${display} = ${w.meaning}` });

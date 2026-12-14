@@ -63,7 +63,7 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
   const [results, setResults] = useState<boolean[]>([]);
   const [closed, setClosed] = useState(false);
   // What the questions are built from, kept for "one more round".
-  const poolRef = useRef<{ words: QuizWord[]; mistakes: MistakeItem[] } | null>(null);
+  const poolRef = useRef<{ words: QuizWord[]; mistakes: MistakeItem[]; pictures: boolean } | null>(null);
   const askedRef = useRef<Set<string>>(new Set());
   const [round, setRound] = useState(1);
   const [noMore, setNoMore] = useState(false);
@@ -79,7 +79,7 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
       if (!user) return;
       let diaryQuery = supabase
         .from("diary_entries")
-        .select("id, key_mistakes, useful_vocabulary")
+        .select("id, level, key_mistakes, useful_vocabulary")
         .eq("user_id", user.id)
         .not("key_mistakes", "is", null)
         .order("diary_date", { ascending: false })
@@ -110,8 +110,12 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
         }
         for (const m of (d.key_mistakes as MistakeItem[] | null) ?? []) if (m) mistakes.push(m);
       }
-      poolRef.current = { words: [...words.values()], mistakes };
-      const qs = buildQuestions([...words.values()], new Set(readRecent()));
+      // Picture questions for N5–N4 writers (and anyone with no level yet);
+      // the newest corrected diary decides.
+      const level = (diaryRows?.[0] as { level?: string | null } | undefined)?.level ?? null;
+      const pictures = !level || level === "N5" || level === "N4";
+      poolRef.current = { words: [...words.values()], mistakes, pictures };
+      const qs = buildQuestions([...words.values()], new Set(readRecent()), undefined, false, pictures);
       qs.forEach((q) => askedRef.current.add(q.key));
       if (qs.length > 0) writeRecent([...readRecent(), ...qs.map((q) => q.key)]);
       setQuestions(qs);
@@ -148,7 +152,7 @@ export function ObieQuiz({ excludeDiaryId }: { excludeDiaryId?: string }) {
     const pool = poolRef.current;
     if (!pool) return;
     const recent = new Set([...readRecent(), ...askedRef.current]);
-    const qs = buildQuestions(pool.words, recent, MORE_COUNT, true);
+    const qs = buildQuestions(pool.words, recent, MORE_COUNT, true, pool.pictures);
     if (qs.length === 0) {
       setNoMore(true);
       return;
