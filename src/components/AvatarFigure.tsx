@@ -530,7 +530,15 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
       {TEXTURED.includes(cloth) && <path d={body} fill={`url(#${gid}-${cloth})`} />}
       {/* cloth catches the light like a cylinder (defs: -cloth) */}
       <path d={body} fill={`url(#${gid}-cloth)`} />
-      <ellipse cx={60} cy={88.6} rx={9} ry={3.2} fill="#000" opacity={0.1} />
+      <ellipse cx={60} cy={88.6} rx={9} ry={3.2} fill="#000" opacity={glossy(cloth) ? 0.1 : 0.06} />
+      {/* soft cloth drapes from the armpits toward the waist, and a knit or
+          sweatshirt blouses a little over its ribbed hem */}
+      {!glossy(cloth) && (
+        <path d="M46.4 97 Q49.6 104 51.4 113 M73.6 97 Q70.4 104 68.6 113" fill="none" stroke="#000" strokeWidth={1.6} strokeLinecap="round" opacity={0.07} />
+      )}
+      {["sweat", "sweater", "cable", "turtle", "vneck", "hoodie"].includes(a.top) && (
+        <path d="M45 116.8 Q52.6 118.6 60 118.4 Q67.4 118.6 75 116.8" fill="none" stroke="#000" strokeWidth={1.4} strokeLinecap="round" opacity={0.1} />
+      )}
       <path d="M44.6 94 Q45.6 104 45 116 M75.4 94 Q74.4 104 75 116" fill="none" stroke="#000" strokeWidth={2.2} strokeLinecap="round" opacity={0.08} />
       {a.top === "leather" && (
         <g fill="none" stroke="#fff" strokeLinecap="round">
@@ -557,7 +565,6 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
       {a.top === "tee" && (
         <g>
           <path d="M53.4 85.2 Q60 91.4 66.6 85.2" fill={shade(col, -8)} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
-          <path d="M48 116 q3 1.4 6 0.6" fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.5} />
         </g>
       )}
       {a.top === "hoodie" && (
@@ -734,7 +741,6 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
           <path d="M58.4 90.2 L60 93.4 L61.6 90.2" fill="none" stroke={dark} strokeWidth={1.1} strokeLinejoin="round" />
           <path d="M53 86 L46.4 96 M67 86 L73.6 96" stroke={dark} strokeWidth={0.9} opacity={0.5} />
           <path d="M43.8 119.6 Q60 121.4 76.2 119.6" fill="none" stroke={dark} strokeWidth={3} strokeDasharray="0.9 0.6" opacity={0.6} />
-          <path d="M50 106 q3 1.2 6 0 M63 110 q3 1.2 6 0" fill="none" stroke={dark} strokeWidth={0.9} strokeLinecap="round" opacity={0.4} />
         </g>
       )}
       {a.top === "suit" && (
@@ -965,9 +971,9 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
           <path d={pantsTo(F - 1, false)} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
           {a.bottom === "jeans" && <path d={pantsTo(F - 1, false)} fill={`url(#${gid}-denim)`} />}
           <path d={pantsTo(F - 1, false)} fill={`url(#${gid}-legs)`} />
-          <path d={`M70 ${H + 6} Q71 ${(H + F) / 2} 69.6 ${F - 3}`} fill="none" stroke={dark} strokeWidth={2.6} strokeLinecap="round" opacity={0.4} />
+          <path d={`M70 ${H + 6} Q71 ${(H + F) / 2} 69.6 ${F - 3}`} fill="none" stroke={dark} strokeWidth={2.6} strokeLinecap="round" opacity={0.22} />
           <path d={`M49 ${H + 8} Q48.6 ${(H + F) / 2} 49.4 ${F - 4}`} fill="none" stroke={light} strokeWidth={1.6} strokeLinecap="round" opacity={0.25} />
-          <path d={`M52 ${(H + F) / 2 + 2} q2 1 4 0 M64 ${(H + F) / 2 + 3} q2 1 4 0`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
+          <path d={`M52 ${(H + F) / 2 + 2} q2 1 4 0 M64 ${(H + F) / 2 + 3} q2 1 4 0`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.25} />
         </g>
       )}
       {/* Socks, where the trousers stop short of the shoe. */}
