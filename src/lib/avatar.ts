@@ -20,8 +20,9 @@ export const EYE_COLORS = ["#2B1A12", "#6B3E1F", "#9A6B2F", "#3E6FA8", "#4A7D4A"
 // colours — navy, camel, olive, burgundy, oatmeal, oxford blue, white,
 // saddle brown, charcoal, forest.
 export const TOP_COLORS = ["#233d30", "#E0915C", "#4B7FC4", "#F3E6CF", "#6E6E73", "#E88AA6", "#5E9E7A", "#3A3F4B", "#E9C25A", "#B23A3A", "#1F2A44", "#B98A5A", "#5D6440", "#6E2333", "#D8CDB8", "#A9C3E0", "#F7F5F0", "#5A3A26", "#3B3D42", "#2F4A3A"] as const;
-// Append only (index stored). 2026-12-14: stone, navy, cream, brown, raw indigo.
-export const BOTTOM_COLORS = ["#2E3A55", "#4F6E9C", "#B9A47E", "#2B2B2E", "#7C7C80", "#59613F", "#D6CCB8", "#1F2A44", "#E9E0CC", "#6B4A33", "#26304A"] as const;
+// Append only (index stored). 2026-12-14: stone, navy, cream, brown, raw indigo;
+// then charcoal and slate, to match a suit jacket.
+export const BOTTOM_COLORS = ["#2E3A55", "#4F6E9C", "#B9A47E", "#2B2B2E", "#7C7C80", "#59613F", "#D6CCB8", "#1F2A44", "#E9E0CC", "#6B4A33", "#26304A", "#3B3D42", "#4A4F5C"] as const;
 
 export const HAIRS = [
   "short", "side", "spiky", "curly", "afro", "buzz",
@@ -33,8 +34,8 @@ export const BROWS = ["soft", "straight", "thick", "raised"] as const;
 export const MOUTHS = ["smile", "grin", "small", "cat"] as const;
 export const BEARDS = ["none", "stubble", "mustache", "goatee", "full"] as const;
 export const EXTRAS = ["none", "freckles", "mole"] as const;
-export const TOPS = ["tee", "shirt", "hoodie", "sweater", "border", "polo", "cardigan", "jacket", "denim", "down", "oxford", "henley", "rugby", "cable", "blazer", "leather", "bomber", "chore"] as const;
-export const BOTTOMS = ["pants", "jeans", "shorts", "skirt", "chinos", "slim", "baggy"] as const;
+export const TOPS = ["tee", "shirt", "hoodie", "sweater", "border", "polo", "cardigan", "jacket", "denim", "down", "oxford", "henley", "rugby", "cable", "blazer", "leather", "bomber", "chore", "suit"] as const;
+export const BOTTOMS = ["pants", "jeans", "shorts", "skirt", "chinos", "slim", "baggy", "slacks"] as const;
 export const SHOES = ["sneakers", "hightops", "boots", "loafers", "derby", "chelsea"] as const;
 /** Socks show where the trousers stop short (chinos, slim, shorts, a skirt). */
 export const SOCKS = ["none", "white", "gray", "navy", "burgundy", "stripe"] as const;

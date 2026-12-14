@@ -94,6 +94,7 @@ export const GIFT_ITEMS: GiftItem[] = [
   av("socks", "burgundy", "common"),
   av("top", "blazer", "special"),
   av("top", "leather", "special"),
+  av("top", "suit", "special"),
 ];
 
 /** How many items were in the list before the 2026-12-14 wardrobe. */

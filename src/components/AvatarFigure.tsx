@@ -418,12 +418,12 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
       <path d={upper} stroke={fill} strokeWidth={W} strokeLinecap="round" />
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
         <path d={fore} stroke={fill} strokeWidth={W} strokeLinecap="round" />
-        {!tee && a.top !== "blazer" && a.top !== "bomber" && a.top !== "cable" && a.top !== "rugby" && (
+        {!tee && a.top !== "blazer" && a.top !== "suit" && a.top !== "bomber" && a.top !== "cable" && a.top !== "rugby" && (
           <path d={`M${hx - 3.2} ${hy - 2} L${hx + 3.2} ${hy - 2}`} transform={`rotate(${8 * d} ${hx} ${hy - 2})`} stroke={dark} strokeWidth={1.3} strokeLinecap="round" opacity={0.8} />
         )}
         {/* cuffs: a white shirt cuff under a blazer, ribbed knit on a bomber
             or a cable sweater, a white collar-and-cuff on a rugby shirt */}
-        {(a.top === "blazer" || a.top === "rugby") && (
+        {(a.top === "blazer" || a.top === "suit" || a.top === "rugby") && (
           <path d={`M${hx - 3.6} ${hy - 1.2} L${hx + 3.6} ${hy - 1.2}`} transform={`rotate(${8 * d} ${hx} ${hy - 1.2})`} stroke="#FBF8F1" strokeWidth={2.6} />
         )}
         {(a.top === "bomber" || a.top === "cable") && (
@@ -467,7 +467,19 @@ function Torso({ a, gid }: { a: AvatarConfig; gid: string }) {
       <path d={body} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
       {/* cloth catches the light: brighter on the left, a soft falloff to the right */}
       <path d={body} fill={`url(#${gid}-cloth)`} />
-      {a.top === "leather" && <path d="M47.4 89 Q50 100 48.6 116" fill="none" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" opacity={0.22} />}
+      {a.top === "leather" && (
+        <g fill="none" stroke="#fff" strokeLinecap="round">
+          {/* leather: a long soft gleam, a crisp highlight on the shoulder, creases at the waist */}
+          <path d="M47.4 89 Q50 100 48.6 116" strokeWidth={2.6} opacity={0.2} />
+          <path d="M48.2 90.6 Q49.4 95 49 99" strokeWidth={0.9} opacity={0.6} />
+          <path d="M70.4 88 Q72.6 92 72.4 97" strokeWidth={0.8} opacity={0.35} />
+          <path d="M47 112 q2.6 -1 5 0 M66 112.4 q2.6 -1 5 0" stroke="#000" strokeWidth={0.8} opacity={0.3} />
+        </g>
+      )}
+      {(a.top === "blazer" || a.top === "suit") && (
+        // wool: a faint diagonal twill over the whole cloth
+        <path d={body} fill={`url(#${gid}-twill)`} opacity={0.5} />
+      )}
       {/* light from the upper left: shade down the right side, a little under the collar */}
       <path d="M70.6 86 L72.4 86.4 Q75.6 87.2 75.8 90.4 L76.6 119.8 Q76.6 122.6 73.8 122.8 L70.4 123 Q72 104 70.6 86 Z" fill={dark} opacity={0.28} />
       <path d="M47 90 V104" stroke={light} strokeWidth={1.8} strokeLinecap="round" opacity={0.6} />
@@ -633,6 +645,23 @@ function Torso({ a, gid }: { a: AvatarConfig; gid: string }) {
           <path d="M43.8 119.6 Q60 121.4 76.2 119.6" fill="none" stroke={dark} strokeWidth={3} strokeDasharray="0.9 0.6" opacity={0.6} />
         </g>
       )}
+      {a.top === "suit" && (
+        <g>
+          {/* a single-breasted suit jacket over a white shirt and a silk tie */}
+          <path d="M54 85.2 Q57 100 59.2 110 H60.8 Q63 100 66 85.2 Q60 88.6 54 85.2 Z" fill="#FBF8F1" stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M56.2 85.4 L60 89.6 L63.8 85.4" fill="none" stroke={LINE} strokeWidth={1} />
+          <path d="M58.6 89.4 L61.4 89.4 L62 91.6 L60 93 L58 91.6 Z" fill="#7A2A36" stroke={LINE} strokeWidth={0.6} strokeLinejoin="round" />
+          <path d="M58.4 92.4 L61.6 92.4 L62.6 107 L60 110 L57.4 107 Z" fill={`url(#${gid}-silk)`} stroke={LINE} strokeWidth={0.7} strokeLinejoin="round" />
+          <path d="M59.6 94 L59 106" stroke="#fff" strokeWidth={0.6} opacity={0.45} strokeLinecap="round" />
+          <path d="M53.8 85 Q52.4 90 52.6 94 L50.6 95.4 L55.4 101.6 Q57.4 106 59.2 110.4 Q57 98 55.6 88 Z" fill={shade(col, -14)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M66.2 85 Q67.6 90 67.4 94 L69.4 95.4 L64.6 101.6 Q62.6 106 60.8 110.4 Q63 98 64.4 88 Z" fill={shade(col, -6)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M51.6 95.6 Q53.4 99 55 101.2" fill="none" stroke="#fff" strokeWidth={0.6} opacity={0.35} />
+          <path d="M60 110.4 V123.2" stroke={LINE} strokeWidth={1.1} />
+          <circle cx={58.4} cy={114.6} r={1} fill={shade(col, -35)} stroke={LINE} strokeWidth={0.4} />
+          <path d="M45.6 113 h8 l-.4 2.4 h-7.2 Z M66.4 113 h8 l-.4 2.4 h-7.2 Z" fill={shade(col, -10)} stroke={LINE} strokeWidth={0.8} strokeLinejoin="round" />
+          <path d="M66.8 99 h5.6" stroke={LINE} strokeWidth={0.9} />
+        </g>
+      )}
       {a.top === "blazer" && (
         <g>
           {/* a white oxford underneath, notched lapels, two buttons, flap pockets, a chest pocket square */}
@@ -741,6 +770,17 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
           })}
         </g>
       )}
+      {a.bottom === "slacks" && (
+        <g>
+          {/* dress trousers: a sharp crease down the middle of each leg, a slight break over the shoe */}
+          <path d={pantsTo(F + 0.4, false)} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d={pantsTo(F + 0.4, false)} fill={`url(#${gid}-cloth)`} />
+          <path d={pantsTo(F + 0.4, false)} fill={`url(#${gid}-twill)`} opacity={0.45} />
+          <path d={`M51 ${H + 4} V${F - 1} M69 ${H + 4} V${F - 1}`} stroke={light} strokeWidth={1.1} opacity={0.75} />
+          <path d={`M51.7 ${H + 4} V${F - 1} M69.7 ${H + 4} V${F - 1}`} stroke={dark} strokeWidth={0.7} opacity={0.5} />
+          <path d={`M46 ${F - 2.4} q5 1.6 10 0 M64 ${F - 2.4} q5 1.6 10 0`} fill="none" stroke={dark} strokeWidth={0.9} opacity={0.45} />
+        </g>
+      )}
       {a.bottom === "chinos" && (
         <g>
           {/* cut to the ankle: a pressed crease, slant pockets, a clean hem */}
@@ -828,7 +868,8 @@ function Shoes({ a }: { a: AvatarConfig }) {
                 <path d={`M${x - 7.6} 164.8 H${x + 9.2} V166.4 H${x - 7.8} Z`} fill="#3A2416" />
                 <path d={`M${x - 3} 158.4 Q${x + 1} 160.8 ${x + 2.4} 164`} fill="none" stroke="#4E2E16" strokeWidth={1} />
                 <path d={`M${x - 2.6} 159.4 l2.6 .8 M${x - 1.8} 161.2 l2.6 .8`} stroke="#E9D9C0" strokeWidth={0.8} strokeLinecap="round" />
-                <path d={`M${x + 4.4} 160 q2.6 .8 3.4 3`} fill="none" stroke="#fff" strokeWidth={1.1} strokeLinecap="round" opacity={0.4} />
+                <path d={`M${x + 4.4} 160 q2.6 .8 3.4 3`} fill="none" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" opacity={0.55} />
+                <circle cx={x + 6.6} cy={161.2} r={0.7} fill="#fff" opacity={0.8} />
               </g>
             );
           case "chelsea":
@@ -848,7 +889,8 @@ function Shoes({ a }: { a: AvatarConfig }) {
               <g key={k}>
                 <path d={`M${x - 7.4} 166 Q${x - 7.8} 158.6 ${x} 158.6 Q${x + 8.8} 158.6 ${x + 8.8} 166 Z`} fill="#3A2A22" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
                 <path d={`M${x - 3.6} 160.6 h7.2`} stroke="#6B4A36" strokeWidth={1.6} strokeLinecap="round" />
-                <path d={`M${x + 3} 160.2 q2.4 0.4 3.4 2.4`} fill="none" stroke="#fff" strokeWidth={1} strokeLinecap="round" opacity={0.45} />
+                <path d={`M${x + 3} 160.2 q2.4 0.4 3.4 2.4`} fill="none" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" opacity={0.6} />
+                <circle cx={x + 5.4} cy={161.2} r={0.7} fill="#fff" opacity={0.8} />
               </g>
             );
           default:
@@ -1122,9 +1164,19 @@ export function AvatarFigure({
         </clipPath>
         {/* light on cloth: from the upper left, falling off to the right */}
         <linearGradient id={`${id}-cloth`} x1="0" y1="0" x2="1" y2="0.35">
-          <stop offset="0" stopColor="#fff" stopOpacity={0.2} />
+          <stop offset="0" stopColor="#fff" stopOpacity={0.24} />
           <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
-          <stop offset="1" stopColor="#000" stopOpacity={0.14} />
+          <stop offset="1" stopColor="#000" stopOpacity={0.18} />
+        </linearGradient>
+        {/* wool twill: fine diagonal lines, barely there */}
+        <pattern id={`${id}-twill`} width={2.2} height={2.2} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path d="M0 0 V2.2" stroke="#000" strokeWidth={0.5} opacity={0.18} />
+        </pattern>
+        {/* a silk tie: deep wine with a sheen down the middle */}
+        <linearGradient id={`${id}-silk`} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#5E1F2A" />
+          <stop offset="0.45" stopColor="#9A3A48" />
+          <stop offset="1" stopColor="#4E1822" />
         </linearGradient>
         <clipPath id={`${id}-head`}>
           <ellipse cx={60} cy={50} rx={29} ry={28} />
