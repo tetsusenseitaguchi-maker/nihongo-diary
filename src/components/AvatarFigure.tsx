@@ -375,6 +375,8 @@ function Beard({ a, col }: { a: AvatarConfig; col: string }) {
 /* ───────────────────────── body ───────────────────────── */
 
 const CREAM = "#F7F3EA";
+/** Open-collar short-sleeve shirts with an all-over print (defs: `${id}-print`). */
+const PRINTS: string[] = ["obieprint", "dogprint", "pigprint"];
 const SOCK_COLORS: Record<string, string> = { white: "#F7F5F0", gray: "#A9A6A0", navy: "#1F2A44", burgundy: "#6E2333", stripe: "#F7F5F0" };
 const DENIM = "#4F6E9C";
 /** The garment's main colour: a border tee is cream with stripes in the
@@ -392,7 +394,7 @@ function topFill(a: AvatarConfig): string {
  * together. A short sleeve is a straight tube that ends cleanly (butt ends),
  * not a puff.
  */
-function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string }) {
+function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: string; gid: string }) {
   const top = topFill(a);
   const dark = shade(top, -30);
   const d = side === "l" ? -1 : 1;
@@ -400,7 +402,7 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
   const ex = 60 + 20 * d, ey = 103.6;
   const hx = 60 + 22 * d, hy = 113.4;
   // short sleeves
-  const tee = a.top === "tee" || a.top === "polo" || a.top === "border";
+  const tee = a.top === "tee" || a.top === "polo" || a.top === "border" || PRINTS.includes(a.top);
   const fill = tee ? skin : top;
   const O = 11.4;
   const W = 8;
@@ -418,7 +420,7 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
       <path d={upper} stroke={fill} strokeWidth={W} strokeLinecap="round" />
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
         <path d={fore} stroke={fill} strokeWidth={W} strokeLinecap="round" />
-        {!tee && a.top !== "blazer" && a.top !== "suit" && a.top !== "bomber" && a.top !== "cable" && a.top !== "rugby" && (
+        {!tee && a.top !== "blazer" && a.top !== "suit" && a.top !== "sweat" && a.top !== "bomber" && a.top !== "cable" && a.top !== "rugby" && (
           <path d={`M${hx - 3.2} ${hy - 2} L${hx + 3.2} ${hy - 2}`} transform={`rotate(${8 * d} ${hx} ${hy - 2})`} stroke={dark} strokeWidth={1.3} strokeLinecap="round" opacity={0.8} />
         )}
         {/* cuffs: a white shirt cuff under a blazer, ribbed knit on a bomber
@@ -426,7 +428,7 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
         {(a.top === "blazer" || a.top === "suit" || a.top === "rugby") && (
           <path d={`M${hx - 3.6} ${hy - 1.2} L${hx + 3.6} ${hy - 1.2}`} transform={`rotate(${8 * d} ${hx} ${hy - 1.2})`} stroke="#FBF8F1" strokeWidth={2.6} />
         )}
-        {(a.top === "bomber" || a.top === "cable") && (
+        {(a.top === "bomber" || a.top === "cable" || a.top === "sweat") && (
           <path d={`M${hx - 3.8} ${hy - 1.8} L${hx + 3.8} ${hy - 1.8}`} transform={`rotate(${8 * d} ${hx} ${hy - 1.8})`} stroke={shade(top, -22)} strokeWidth={3} strokeDasharray="0.9 0.6" />
         )}
         {side === "l" && a.wrist === "watch" && (
@@ -444,6 +446,7 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
         <>
           <path d={sleeve} stroke={LINE} strokeWidth={O + 2.4} strokeLinecap="butt" />
           <path d={sleeve} stroke={top} strokeWidth={W + 2.4} strokeLinecap="butt" />
+          {PRINTS.includes(a.top) && <path d={sleeve} stroke={`url(#${gid}-print)`} strokeWidth={W + 2.4} strokeLinecap="butt" />}
           {a.top === "border" && (
             <path d={`M${sx + (cx - sx) * 0.55 - 4.4} ${sy + (cy - sy) * 0.55} h8.8`} transform={`rotate(${12 * d} ${sx + (cx - sx) * 0.55} ${sy + (cy - sy) * 0.55})`} stroke={TOP_COLORS[a.topColor]} strokeWidth={2.2} />
           )}
@@ -456,7 +459,7 @@ function Arm({ side, a, skin }: { side: "l" | "r"; a: AvatarConfig; skin: string
 
 /** A slim, straight body — shoulders level with the arms, sides that fall
  *  straight, a hem — so it reads as a garment, not a balloon. */
-function Torso({ a, gid }: { a: AvatarConfig; gid: string }) {
+function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string }) {
   const col = topFill(a);
   const dark = shade(col, -30);
   const light = shade(col, 22);
@@ -643,6 +646,30 @@ function Torso({ a, gid }: { a: AvatarConfig; gid: string }) {
           ))}
           <path d="M55.4 92 V121 M64.6 92 V121" stroke={dark} strokeWidth={0.8} strokeDasharray="1 0.8" opacity={0.5} />
           <path d="M43.8 119.6 Q60 121.4 76.2 119.6" fill="none" stroke={dark} strokeWidth={3} strokeDasharray="0.9 0.6" opacity={0.6} />
+        </g>
+      )}
+      {PRINTS.includes(a.top) && (
+        <g>
+          <path d={body} fill={`url(#${gid}-print)`} />
+          <path d={body} fill={`url(#${gid}-cloth)`} />
+          {/* a camp collar lying open, a straight placket with buttons */}
+          <path d="M54 85.2 Q57.2 91.6 59.6 96 L60.4 96 Q62.8 91.6 66 85.2 Q60 88.4 54 85.2 Z" fill={skin} stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
+          <path d="M53.6 84.6 Q50.4 88.6 49.8 92.6 L56.6 94.8 Q55 89.6 53.6 84.6 Z M66.4 84.6 Q69.6 88.6 70.2 92.6 L63.4 94.8 Q65 89.6 66.4 84.6 Z" fill={col} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M60 96 V123.2" stroke={dark} strokeWidth={1.1} />
+          {[101, 108, 115].map((y) => (
+            <circle key={y} cx={61.4} cy={y} r={0.9} fill="#FBF8F1" stroke={dark} strokeWidth={0.4} />
+          ))}
+        </g>
+      )}
+      {a.top === "sweat" && (
+        <g>
+          {/* a crewneck sweatshirt: rib collar with the little V, raglan seams, rib hem */}
+          <path d="M53.6 85.4 Q60 92 66.4 85.4" fill="none" stroke={dark} strokeWidth={3.4} strokeLinecap="round" strokeDasharray="0.9 0.6" />
+          <path d="M53.4 85.2 Q60 92 66.6 85.2" fill="none" stroke={LINE} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
+          <path d="M58.4 90.2 L60 93.4 L61.6 90.2" fill="none" stroke={dark} strokeWidth={1.1} strokeLinejoin="round" />
+          <path d="M53 86 L46.4 96 M67 86 L73.6 96" stroke={dark} strokeWidth={0.9} opacity={0.5} />
+          <path d="M43.8 119.6 Q60 121.4 76.2 119.6" fill="none" stroke={dark} strokeWidth={3} strokeDasharray="0.9 0.6" opacity={0.6} />
+          <path d="M50 106 q3 1.2 6 0 M63 110 q3 1.2 6 0" fill="none" stroke={dark} strokeWidth={0.9} strokeLinecap="round" opacity={0.4} />
         </g>
       )}
       {a.top === "suit" && (
@@ -836,72 +863,98 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
   );
 }
 
+/**
+ * Shoes seen from the front, as the rest of the body is: a rounded toe box,
+ * the sole as a band underneath, the throat and laces on top. Each foot turns
+ * out a little, the way people stand. Light from the upper left, so leather
+ * shines on the left of each toe.
+ */
 function Shoes({ a }: { a: AvatarConfig }) {
+  const toe = (x: number, top = 157.6) => `M${x - 7} 165 Q${x - 7.6} ${top + 1.4} ${x} ${top} Q${x + 7.6} ${top + 1.4} ${x + 7} 165 Z`;
+  const tall = (x: number, top: number) => `M${x - 6.4} 165 L${x - 5.8} ${top} H${x + 5.8} L${x + 6.4} 165 Z`;
+  const sole = (x: number, c: string) => <rect x={x - 7.6} y={164.2} width={15.2} height={2.4} rx={1.1} fill={c} stroke={LINE} strokeWidth={1.2} />;
+  const shine = (x: number, y = 160.6) => (
+    <>
+      <path d={`M${x - 4.6} ${y + 2} Q${x - 4.2} ${y - 0.6} ${x - 1.6} ${y - 1.4}`} fill="none" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" opacity={0.55} />
+      <circle cx={x - 3.2} cy={y - 0.4} r={0.6} fill="#fff" opacity={0.8} />
+    </>
+  );
   return (
     <>
       {[51, 69].map((x) => {
-        const k = x;
-        switch (a.shoes) {
-          case "hightops":
-            return (
-              <g key={k}>
-                <path d={`M${x - 7.4} 166 L${x - 6.6} 153.4 Q${x} 151.8 ${x + 5.6} 153.6 L${x + 6} 158.4 Q${x + 8.8} 159.6 ${x + 8.6} 166 Z`} fill="#B23A3A" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-                <path d={`M${x - 7.2} 162.4 H${x + 8.4} V166 H${x - 7.4} Z`} fill={CREAM} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
-                <circle cx={x - 3.4} cy={157.6} r={2.4} fill={CREAM} stroke={LINE} strokeWidth={1} />
-                <path d={`M${x + 0.6} 154.6 l3 1 M${x + 0.6} 157 l3 1`} stroke={CREAM} strokeWidth={1.1} strokeLinecap="round" />
-              </g>
-            );
-          case "boots":
-            return (
-              <g key={k}>
-                <path d={`M${x - 7} 166 L${x - 6.4} 151.6 H${x + 5.8} L${x + 6.2} 158 Q${x + 9} 159.4 ${x + 8.8} 166 Z`} fill="#7A4A22" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-                <path d={`M${x - 7} 163.6 H${x + 8.8}`} stroke="#4A2C14" strokeWidth={2.4} />
-                <path d={`M${x - 6.4} 154 H${x + 5.8}`} stroke="#9A6234" strokeWidth={1.4} />
-                <path d={`M${x - 4} 156 v4`} stroke="#A87444" strokeWidth={1.4} strokeLinecap="round" opacity={0.8} />
-              </g>
-            );
-          case "derby":
-            return (
-              <g key={k}>
-                {/* a brown leather derby: open lacing, a toe that catches the light, a stacked sole */}
-                <path d={`M${x - 7.2} 165.2 Q${x - 7.8} 157.8 ${x - 1} 157.4 Q${x + 9} 157.6 ${x + 9} 165.2 Z`} fill="#7A4A26" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
-                <path d={`M${x - 7.6} 164.8 H${x + 9.2} V166.4 H${x - 7.8} Z`} fill="#3A2416" />
-                <path d={`M${x - 3} 158.4 Q${x + 1} 160.8 ${x + 2.4} 164`} fill="none" stroke="#4E2E16" strokeWidth={1} />
-                <path d={`M${x - 2.6} 159.4 l2.6 .8 M${x - 1.8} 161.2 l2.6 .8`} stroke="#E9D9C0" strokeWidth={0.8} strokeLinecap="round" />
-                <path d={`M${x + 4.4} 160 q2.6 .8 3.4 3`} fill="none" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" opacity={0.55} />
-                <circle cx={x + 6.6} cy={161.2} r={0.7} fill="#fff" opacity={0.8} />
-              </g>
-            );
-          case "chelsea":
-            return (
-              <g key={k}>
-                {/* a chelsea boot: ankle-high, an elastic side panel, a pull tab */}
-                <path d={`M${x - 6.8} 165.4 L${x - 6.2} 150.6 H${x + 5.2} L${x + 5.8} 157.6 Q${x + 9.2} 158.6 ${x + 9} 165.4 Z`} fill="#3E2A1E" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
-                <path d={`M${x - 4.6} 151.4 Q${x - 0.4} 156.4 ${x + 3.6} 151.4 L${x + 3.4} 156 Q${x - 0.4} 159 ${x - 4.4} 156 Z`} fill="#25201C" opacity={0.9} />
-                <path d={`M${x - 3.4} 152.6 v2.6 M${x - 1.6} 153.6 v2.6 M${x + 0.2} 153.8 v2.6 M${x + 2} 153 v2.6`} stroke="#4A423C" strokeWidth={0.5} />
-                <path d={`M${x + 3.6} 150.6 v-2.4 h-2 v2.4`} fill="none" stroke="#3E2A1E" strokeWidth={1.2} />
-                <path d={`M${x - 7.2} 164.4 H${x + 9.2} V166.2 H${x - 7.2} Z`} fill="#1E1410" />
-                <path d={`M${x + 4.6} 159.6 q2.6 .8 3.4 3`} fill="none" stroke="#fff" strokeWidth={1.1} strokeLinecap="round" opacity={0.35} />
-              </g>
-            );
-          case "loafers":
-            return (
-              <g key={k}>
-                <path d={`M${x - 7.4} 166 Q${x - 7.8} 158.6 ${x} 158.6 Q${x + 8.8} 158.6 ${x + 8.8} 166 Z`} fill="#3A2A22" stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-                <path d={`M${x - 3.6} 160.6 h7.2`} stroke="#6B4A36" strokeWidth={1.6} strokeLinecap="round" />
-                <path d={`M${x + 3} 160.2 q2.4 0.4 3.4 2.4`} fill="none" stroke="#fff" strokeWidth={1.2} strokeLinecap="round" opacity={0.6} />
-                <circle cx={x + 5.4} cy={161.2} r={0.7} fill="#fff" opacity={0.8} />
-              </g>
-            );
-          default:
-            return (
-              <g key={k}>
-                <path d={`M${x - 7.4} 166 Q${x - 8} 157.6 ${x} 157.6 Q${x + 8.6} 157.6 ${x + 8.6} 166 Z`} fill={CREAM} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
-                <path d={`M${x - 6.8} 163.4 H${x + 8}`} stroke={LINE} strokeWidth={1.1} opacity={0.45} />
-                <path d={`M${x - 2} 160 h4`} stroke={shade(BOTTOM_COLORS[a.bottomColor], -10)} strokeWidth={1.2} strokeLinecap="round" opacity={0.6} />
-              </g>
-            );
-        }
+        const out = x < 60 ? -1 : 1;
+        const body = (() => {
+          switch (a.shoes) {
+            case "hightops":
+              return (
+                <>
+                  <path d={tall(x, 150.8)} fill="#B23A3A" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={toe(x, 158.6)} fill="#B23A3A" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={`M${x - 6.8} 162 Q${x} 159.4 ${x + 6.8} 162 L${x + 7} 165 H${x - 7} Z`} fill={CREAM} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
+                  <path d={`M${x - 2.6} 152.4 l5.2 1.6 M${x + 2.6} 152.4 l-5.2 1.6 M${x - 2.6} 155 l5.2 1.6 M${x + 2.6} 155 l-5.2 1.6`} stroke={CREAM} strokeWidth={1} strokeLinecap="round" />
+                  <circle cx={x + 5 * out} cy={154} r={1.9} fill={CREAM} stroke={LINE} strokeWidth={0.8} />
+                  {sole(x, CREAM)}
+                </>
+              );
+            case "boots":
+              return (
+                <>
+                  <path d={tall(x, 150.4)} fill="#7A4A22" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={toe(x, 158.2)} fill="#7A4A22" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={`M${x - 2.4} 151.6 L${x + 2.4} 154 M${x + 2.4} 151.6 L${x - 2.4} 154 M${x - 2.4} 154.8 L${x + 2.4} 157.2 M${x + 2.4} 154.8 L${x - 2.4} 157.2`} stroke="#E9D9C0" strokeWidth={0.8} strokeLinecap="round" />
+                  <path d={`M${x - 5.8} 152.6 H${x + 5.8}`} stroke="#9A6234" strokeWidth={1.2} />
+                  {shine(x, 161)}
+                  {sole(x, "#4A2C14")}
+                </>
+              );
+            case "loafers":
+              return (
+                <>
+                  <path d={toe(x)} fill="#3A2A22" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={`M${x - 4.6} 160.6 Q${x} 162.6 ${x + 4.6} 160.6`} fill="none" stroke="#6B4A36" strokeWidth={1.6} strokeLinecap="round" />
+                  <path d={`M${x - 1.6} 160.8 h3.2`} stroke="#1E140F" strokeWidth={1.2} strokeLinecap="round" />
+                  {shine(x)}
+                  {sole(x, "#1E140F")}
+                </>
+              );
+            case "derby":
+              return (
+                <>
+                  <path d={toe(x)} fill="#7A4A26" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={`M${x - 3.6} 158.2 L${x} 162.4 L${x + 3.6} 158.2`} fill="#5E3820" stroke="#4E2E16" strokeWidth={0.9} strokeLinejoin="round" />
+                  <path d={`M${x - 2.2} 159.2 h4.4 M${x - 1.4} 160.6 h2.8`} stroke="#E9D9C0" strokeWidth={0.8} strokeLinecap="round" />
+                  <path d={`M${x - 6} 163.2 Q${x} 161.4 ${x + 6} 163.2`} fill="none" stroke="#4E2E16" strokeWidth={0.8} opacity={0.7} />
+                  {shine(x, 161.4)}
+                  {sole(x, "#3A2416")}
+                </>
+              );
+            case "chelsea":
+              return (
+                <>
+                  <path d={tall(x, 151)} fill="#3E2A1E" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={toe(x, 158.4)} fill="#3E2A1E" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={`M${x + 3.2 * out} 151.6 Q${x + 5.4 * out} 155 ${x + 6 * out} 158.6 L${x + 4.4 * out} 158.8 Q${x + 3.6 * out} 155 ${x + 1.6 * out} 151.6 Z`} fill="#25201C" />
+                  <path d={`M${x} 151 v-2.2`} stroke="#3E2A1E" strokeWidth={2.2} strokeLinecap="round" />
+                  {shine(x, 161.2)}
+                  {sole(x, "#1E1410")}
+                </>
+              );
+            default:
+              return (
+                <>
+                  <path d={toe(x)} fill={CREAM} stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={`M${x - 6.6} 162.6 Q${x} 160.2 ${x + 6.6} 162.6`} fill="none" stroke={LINE} strokeWidth={0.9} opacity={0.4} />
+                  <path d={`M${x - 2.4} 158.8 h4.8 M${x - 2} 160.2 h4`} stroke={shade(BOTTOM_COLORS[a.bottomColor], -10)} strokeWidth={1} strokeLinecap="round" opacity={0.7} />
+                  {sole(x, "#F2EEE4")}
+                </>
+              );
+          }
+        })();
+        return (
+          <g key={x} transform={`rotate(${4 * out} ${x} 166)`}>
+            {body}
+          </g>
+        );
       })}
     </>
   );
@@ -1168,6 +1221,52 @@ export function AvatarFigure({
           <stop offset="0.45" stopColor="#fff" stopOpacity={0} />
           <stop offset="1" stopColor="#000" stopOpacity={0.18} />
         </linearGradient>
+        {/* all-over prints, small and evenly spaced like real shirting */}
+        {a.top === "obieprint" && (
+          <pattern id={`${id}-print`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+            {[[2.6, 2.6], [7.1, 7.1]].map(([x, y]) => (
+              <g key={x}>
+                <circle cx={x - 1.5} cy={y + 0.2} r={0.95} fill="#8E3A1C" />
+                <circle cx={x + 1.5} cy={y + 0.2} r={0.95} fill="#8E3A1C" />
+                <circle cx={x} cy={y} r={1.5} fill="#B5532E" />
+                <circle cx={x - 0.7} cy={y - 1.3} r={0.6} fill="#C8683F" />
+                <circle cx={x + 0.7} cy={y - 1.3} r={0.6} fill="#C8683F" />
+                <circle cx={x - 0.5} cy={y - 0.1} r={0.22} fill="#1C110C" />
+                <circle cx={x + 0.5} cy={y - 0.1} r={0.22} fill="#1C110C" />
+                <ellipse cx={x} cy={y + 0.6} rx={0.32} ry={0.24} fill="#1C110C" />
+              </g>
+            ))}
+          </pattern>
+        )}
+        {a.top === "dogprint" && (
+          <pattern id={`${id}-print`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+            {[[2.6, 2.6], [7.1, 7.1]].map(([x, y]) => (
+              <g key={x}>
+                <path d={`M${x - 1.6} ${y - 0.6} L${x - 1.2} ${y - 2.2} L${x - 0.3} ${y - 1.1} Z M${x + 1.6} ${y - 0.6} L${x + 1.2} ${y - 2.2} L${x + 0.3} ${y - 1.1} Z`} fill="#D9893F" />
+                <circle cx={x} cy={y} r={1.55} fill="#D9893F" />
+                <ellipse cx={x} cy={y + 0.6} rx={0.95} ry={0.7} fill="#FBF1DE" />
+                <circle cx={x - 0.55} cy={y - 0.2} r={0.2} fill="#1C110C" />
+                <circle cx={x + 0.55} cy={y - 0.2} r={0.2} fill="#1C110C" />
+                <ellipse cx={x} cy={y + 0.35} rx={0.3} ry={0.2} fill="#1C110C" />
+              </g>
+            ))}
+          </pattern>
+        )}
+        {a.top === "pigprint" && (
+          <pattern id={`${id}-print`} width={9} height={9} patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+            {[[2.6, 2.6], [7.1, 7.1]].map(([x, y]) => (
+              <g key={x}>
+                <path d={`M${x - 1.5} ${y - 0.6} L${x - 1.4} ${y - 2} L${x - 0.4} ${y - 1.3} Z M${x + 1.5} ${y - 0.6} L${x + 1.4} ${y - 2} L${x + 0.4} ${y - 1.3} Z`} fill="#E58FA0" />
+                <circle cx={x} cy={y} r={1.55} fill="#F4AFBB" />
+                <ellipse cx={x} cy={y + 0.45} rx={0.75} ry={0.5} fill="#E58FA0" />
+                <circle cx={x - 0.25} cy={y + 0.45} r={0.14} fill="#7A3040" />
+                <circle cx={x + 0.25} cy={y + 0.45} r={0.14} fill="#7A3040" />
+                <circle cx={x - 0.6} cy={y - 0.45} r={0.2} fill="#1C110C" />
+                <circle cx={x + 0.6} cy={y - 0.45} r={0.2} fill="#1C110C" />
+              </g>
+            ))}
+          </pattern>
+        )}
         {/* wool twill: fine diagonal lines, barely there */}
         <pattern id={`${id}-twill`} width={2.2} height={2.2} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
           <path d="M0 0 V2.2" stroke="#000" strokeWidth={0.5} opacity={0.18} />
@@ -1198,14 +1297,14 @@ export function AvatarFigure({
           {/* neck */}
           <path d="M52.8 72 H67.2 V89 Q60 92 52.8 89 Z" fill={skin} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
           <path d="M52.8 76 Q60 82 67.2 76 V73 H52.8 Z" fill={skinShadow} opacity={0.55} />
-          <Arm side="l" a={a} skin={skin} />
-          <Arm side="r" a={a} skin={skin} />
+          <Arm side="l" a={a} skin={skin} gid={id} />
+          <Arm side="r" a={a} skin={skin} gid={id} />
           {/* The body is a little shorter than it was drawn (scaled from the
               shoulders), and the legs start higher — legs longer than the
               body, as on a person; the arms keep their length, so the hands
               fall to the thigh. */}
           <g transform={TORSO_T}>
-            <Torso a={a} gid={id} />
+            <Torso a={a} gid={id} skin={skin} />
             <Neck a={a} />
           </g>
 

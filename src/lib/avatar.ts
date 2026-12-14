@@ -34,7 +34,7 @@ export const BROWS = ["soft", "straight", "thick", "raised"] as const;
 export const MOUTHS = ["smile", "grin", "small", "cat"] as const;
 export const BEARDS = ["none", "stubble", "mustache", "goatee", "full"] as const;
 export const EXTRAS = ["none", "freckles", "mole"] as const;
-export const TOPS = ["tee", "shirt", "hoodie", "sweater", "border", "polo", "cardigan", "jacket", "denim", "down", "oxford", "henley", "rugby", "cable", "blazer", "leather", "bomber", "chore", "suit"] as const;
+export const TOPS = ["tee", "shirt", "hoodie", "sweater", "border", "polo", "cardigan", "jacket", "denim", "down", "oxford", "henley", "rugby", "cable", "blazer", "leather", "bomber", "chore", "suit", "sweat", "obieprint", "dogprint", "pigprint"] as const;
 export const BOTTOMS = ["pants", "jeans", "shorts", "skirt", "chinos", "slim", "baggy", "slacks"] as const;
 export const SHOES = ["sneakers", "hightops", "boots", "loafers", "derby", "chelsea"] as const;
 /** Socks show where the trousers stop short (chinos, slim, shorts, a skirt). */
