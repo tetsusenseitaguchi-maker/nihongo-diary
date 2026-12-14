@@ -31,6 +31,10 @@ import { OnThisDayCard } from "@/components/OnThisDayCard";
 import { onThisDay } from "@/lib/on-this-day";
 import { GrowthCard } from "@/components/GrowthCard";
 import { computeGrowth, growthWindowStart } from "@/lib/growth";
+import { pickFixes } from "@/lib/daily-fix";
+import { DailyFix } from "@/components/DailyFix";
+import { CoreImageCard } from "@/components/CoreImageCard";
+import type { MistakeItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -142,6 +146,15 @@ export default async function DashboardPage() {
       fixes: Array.isArray(r.key_mistakes) ? r.key_mistakes.length : 0,
     })),
   );
+  // 前回の直し (DailyFix): the newest corrected diary before today that has
+  // something worth asking, from the same rows. Nothing older than the growth
+  // window — a fix from two months ago is not "last time".
+  const lastFixes =
+    [...(fixRows ?? [])]
+      .filter((r) => (r.diary_date as string) < todayStr)
+      .sort((a, b) => ((a.diary_date as string) < (b.diary_date as string) ? 1 : -1))
+      .map((r) => pickFixes(r.key_mistakes as MistakeItem[] | null))
+      .find((f) => f.length > 0) ?? [];
 
 
   /**
@@ -518,6 +531,11 @@ export default async function DashboardPage() {
               <Icon.arrow className="h-4 w-4 shrink-0 text-muted" />
             </Link>
           )}
+
+          {/* The day's one-minute things, besides the diary: last time's
+              corrections asked back, and one grammar picture. */}
+          <DailyFix items={lastFixes} todayStr={todayStr} />
+          <CoreImageCard todayStr={todayStr} />
 
           {/* ── Obie's walk ───────────────────────────────────────────────
               One footprint per diary, in total. id and diary_date only,

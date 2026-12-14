@@ -2469,3 +2469,8 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .quiz-picture { box-shadow: inset 0 0 0 1px rgba(30, 74, 51, 0.08); animation: quiz-pic 420ms var(--motion-spring) both; }
 @keyframes quiz-pic { from { transform: scale(0.8); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .quiz-picture { animation: none; } }
+
+/* Core image card opening (CoreImageCard). */
+.core-open { animation: core-open 260ms var(--motion-spring) both; }
+@keyframes core-open { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .core-open { animation: none; } }
