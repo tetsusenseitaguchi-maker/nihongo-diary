@@ -79,7 +79,27 @@ export const GIFT_ITEMS: GiftItem[] = [
   av("hair", "mohawk", "special"),
   av("hair", "bun", "common"),
   av("hair", "combover", "special"),
+  // 2026-12-14: a proper wardrobe — classic, grown-up clothes. These join the
+  // order only after the first GIFT_ORDER_KEEP places (see giftOrder), so no
+  // one's earlier gifts change.
+  av("top", "henley", "common"),
+  av("bottom", "baggy", "common"),
+  av("shoes", "derby", "rare"),
+  av("top", "rugby", "common"),
+  av("socks", "stripe", "common"),
+  av("top", "cable", "rare"),
+  av("top", "bomber", "rare"),
+  av("shoes", "chelsea", "rare"),
+  av("top", "chore", "common"),
+  av("socks", "burgundy", "common"),
+  av("top", "blazer", "special"),
+  av("top", "leather", "special"),
 ];
+
+/** How many items were in the list before the 2026-12-14 wardrobe. */
+const GIFT_V1 = 40;
+/** Places at the start of everyone's order that stay exactly as they were. */
+const GIFT_ORDER_KEEP = 24;
 
 /** The i18n key for a gift's name. */
 export function giftNameKey(g: GiftItem): string {
@@ -127,8 +147,26 @@ const orderCache = new Map<string, GiftItem[]>();
 export function giftOrder(userId: string): GiftItem[] {
   const hit = orderCache.get(userId);
   if (hit) return hit;
-  const rand = seeded(userId);
-  const pool = [...GIFT_ITEMS];
+  // The first list is shuffled exactly as it always was (same seed, same
+  // steps), so gifts people already have keep their place.
+  const first = arrange(GIFT_ITEMS.slice(0, GIFT_V1), seeded(userId));
+  // Items added later are shuffled on their own and woven in after the first
+  // GIFT_ORDER_KEEP places, one every other gift.
+  const later = arrange(GIFT_ITEMS.slice(GIFT_V1), seeded(`${userId}:v2`));
+  const out = first.slice(0, GIFT_ORDER_KEEP);
+  const rest = first.slice(GIFT_ORDER_KEEP);
+  while (rest.length || later.length) {
+    if (later.length) out.push(later.shift()!);
+    if (rest.length) out.push(rest.shift()!);
+  }
+  orderCache.set(userId, out);
+  return out;
+}
+
+/** Shuffle, then spread so no two of a kind come back to back and nothing
+ *  special comes in the first five. */
+function arrange(items: GiftItem[], rand: () => number): GiftItem[] {
+  const pool = [...items];
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(rand() * (i + 1));
     [pool[i], pool[j]] = [pool[j], pool[i]];
@@ -142,7 +180,6 @@ export function giftOrder(userId: string): GiftItem[] {
     if (k < 0) k = 0;
     out.push(pool.splice(k, 1)[0]);
   }
-  orderCache.set(userId, out);
   return out;
 }
 

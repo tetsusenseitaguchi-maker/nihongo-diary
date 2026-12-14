@@ -21,6 +21,7 @@ import {
   HATS,
   NECKS,
   SHOES,
+  SOCKS,
   WRISTS,
   giftIdFor,
   HAIR_COLORS,
@@ -38,7 +39,7 @@ const TABS: Tab[] = ["body", "hair", "face", "beard", "top", "extras"];
 /** Which parts each tab holds — for the dot that says a tab has something new. */
 const TAB_PARTS: Partial<Record<Tab, [string, readonly string[]][]>> = {
   hair: [["hair", HAIRS]],
-  top: [["top", TOPS], ["bottom", BOTTOMS], ["shoes", SHOES]],
+  top: [["top", TOPS], ["bottom", BOTTOMS], ["shoes", SHOES], ["socks", SOCKS]],
   extras: [["glasses", GLASSES], ["hat", HATS], ["neck", NECKS], ["wrist", WRISTS]],
 };
 const SEEN_KEY = "nd_avatar_seen";
@@ -68,6 +69,7 @@ function randomAvatar(prev: AvatarConfig, has: (part: string, v: string) => bool
     bottom: pickHave("bottom", BOTTOMS),
     bottomColor: pickIdx(BOTTOM_COLORS.length),
     shoes: pickHave("shoes", SHOES),
+    socks: pickHave("socks", SOCKS),
     height: pick(HEIGHTS),
   };
 }
@@ -306,6 +308,8 @@ export function AvatarEditor({ userId, initial, owned: ownedOnServer = [] }: { u
             <Swatches k="bottomColor" colors={BOTTOM_COLORS} />
             <Label k="avatar.shoes" />
             <Options k="shoes" values={SHOES} crop="full" />
+            <Label k="avatar.socks" />
+            <Options k="socks" values={SOCKS} crop="full" />
           </>
         )}
       </div>
