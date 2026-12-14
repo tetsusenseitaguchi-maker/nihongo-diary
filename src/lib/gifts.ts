@@ -98,12 +98,37 @@ export const GIFT_ITEMS: GiftItem[] = [
   av("top", "dogprint", "rare"),
   av("top", "pigprint", "rare"),
   av("top", "obieprint", "special"),
+  // 2026-12-14, second wardrobe: more everyday clothes, and a yukata with geta.
+  // Woven in only after the first GIFT_ORDER_KEEP_V3 places (see giftOrder).
+  av("top", "turtle", "common"),
+  av("bottom", "cargo", "common"),
+  av("shoes", "runner", "common"),
+  av("top", "flannel", "common"),
+  av("bottom", "jogger", "common"),
+  av("top", "vneck", "common"),
+  av("shoes", "canvas", "common"),
+  av("bottom", "cords", "rare"),
+  av("top", "knitvest", "rare"),
+  av("top", "fleecezip", "common"),
+  av("bottom", "wide", "rare"),
+  av("top", "aloha", "rare"),
+  av("top", "track", "rare"),
+  av("bottom", "pleated", "rare"),
+  av("top", "trench", "special"),
+  av("top", "pcoat", "special"),
+  av("top", "yukata", "special"),
+  av("shoes", "geta", "special"),
 ];
 
 /** How many items were in the list before the 2026-12-14 wardrobe. */
 const GIFT_V1 = 40;
 /** Places at the start of everyone's order that stay exactly as they were. */
 const GIFT_ORDER_KEEP = 24;
+/** How many items were in the list before the second 2026-12-14 wardrobe. */
+const GIFT_V2 = 56;
+/** Places that stay exactly as they were when that wardrobe was added. Gifts
+ *  began 2026-12-05 at up to two a day, so no one is near this yet. */
+const GIFT_ORDER_KEEP_V3 = 30;
 
 /** The i18n key for a gift's name. */
 export function giftNameKey(g: GiftItem): string {
@@ -156,12 +181,21 @@ export function giftOrder(userId: string): GiftItem[] {
   const first = arrange(GIFT_ITEMS.slice(0, GIFT_V1), seeded(userId));
   // Items added later are shuffled on their own and woven in after the first
   // GIFT_ORDER_KEEP places, one every other gift.
-  const later = arrange(GIFT_ITEMS.slice(GIFT_V1), seeded(`${userId}:v2`));
-  const out = first.slice(0, GIFT_ORDER_KEEP);
+  const later = arrange(GIFT_ITEMS.slice(GIFT_V1, GIFT_V2), seeded(`${userId}:v2`));
+  const base = first.slice(0, GIFT_ORDER_KEEP);
   const rest = first.slice(GIFT_ORDER_KEEP);
   while (rest.length || later.length) {
-    if (later.length) out.push(later.shift()!);
-    if (rest.length) out.push(rest.shift()!);
+    if (later.length) base.push(later.shift()!);
+    if (rest.length) base.push(rest.shift()!);
+  }
+  // The third set, the same way: its own shuffle, woven in every other gift
+  // after GIFT_ORDER_KEEP_V3, so everything before that stays put.
+  const third = arrange(GIFT_ITEMS.slice(GIFT_V2), seeded(`${userId}:v3`));
+  const out = base.slice(0, GIFT_ORDER_KEEP_V3);
+  const tail = base.slice(GIFT_ORDER_KEEP_V3);
+  while (tail.length || third.length) {
+    if (third.length) out.push(third.shift()!);
+    if (tail.length) out.push(tail.shift()!);
   }
   orderCache.set(userId, out);
   return out;

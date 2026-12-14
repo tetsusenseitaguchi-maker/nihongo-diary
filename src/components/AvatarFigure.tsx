@@ -379,9 +379,39 @@ function Beard({ a, col }: { a: AvatarConfig; col: string }) {
 
 const CREAM = "#F7F3EA";
 /** Open-collar short-sleeve shirts with an all-over print (defs: `${id}-print`). */
-const PRINTS: string[] = ["obieprint", "dogprint", "pigprint"];
+const PRINTS: string[] = ["obieprint", "dogprint", "pigprint", "aloha"];
 const SOCK_COLORS: Record<string, string> = { white: "#F7F5F0", gray: "#A9A6A0", navy: "#1F2A44", burgundy: "#6E2333", stripe: "#F7F5F0" };
 const DENIM = "#4F6E9C";
+
+/**
+ * What each garment is made of, and so how it takes the light (2026-12-14:
+ * everything used to shine like satin). Matte cloth — knit, fleece, cotton,
+ * denim — gets a broad, soft light and a texture of its own; only wool
+ * suiting gives a faint sheen, and only nylon and leather really gleam.
+ */
+type Cloth = "knit" | "fleece" | "cotton" | "denim" | "cord" | "jersey" | "wool" | "nylon" | "leather";
+const TOP_CLOTH: Record<string, Cloth> = {
+  tee: "cotton", shirt: "cotton", hoodie: "fleece", sweater: "knit", border: "cotton", polo: "cotton",
+  cardigan: "knit", jacket: "cotton", denim: "denim", down: "nylon", oxford: "cotton", henley: "cotton",
+  rugby: "cotton", cable: "knit", blazer: "wool", leather: "leather", bomber: "nylon", chore: "cotton",
+  suit: "wool", sweat: "fleece", obieprint: "cotton", dogprint: "cotton", pigprint: "cotton",
+  turtle: "knit", vneck: "knit", knitvest: "knit", flannel: "cotton", aloha: "cotton", trench: "cotton",
+  pcoat: "wool", track: "jersey", fleecezip: "fleece", yukata: "cotton",
+};
+const BOTTOM_CLOTH: Record<string, Cloth> = {
+  pants: "cotton", jeans: "denim", shorts: "cotton", skirt: "cotton", chinos: "cotton", slim: "denim", baggy: "cotton", slacks: "wool",
+  cargo: "cotton", cords: "cord", jogger: "fleece", wide: "wool", pleated: "wool",
+};
+/** How bright the lit side gets, per cloth. */
+const CLOTH_LIGHT: Record<Cloth, number> = { knit: 0.05, fleece: 0.06, cotton: 0.07, denim: 0.08, cord: 0.07, jersey: 0.16, wool: 0.12, nylon: 0.3, leather: 0.36 };
+const TEXTURED: Cloth[] = ["knit", "fleece", "denim", "cord"];
+const glossy = (c: Cloth) => c === "nylon" || c === "leather";
+function topCloth(top: string): Cloth {
+  return TOP_CLOTH[top] ?? "cotton";
+}
+function bottomCloth(bottom: string): Cloth {
+  return BOTTOM_CLOTH[bottom] ?? "cotton";
+}
 /** The garment's main colour: a border tee is cream with stripes in the
  *  chosen colour; a denim jacket is denim over a tee in the chosen colour. */
 function topFill(a: AvatarConfig): string {
@@ -406,7 +436,15 @@ function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: s
   const hx = 60 + 22 * d, hy = 113.4;
   // short sleeves
   const tee = a.top === "tee" || a.top === "polo" || a.top === "border" || PRINTS.includes(a.top);
-  const fill = tee ? skin : top;
+  // A knit vest has the white shirt's sleeves.
+  const vest = a.top === "knitvest";
+  const fill = tee ? skin : vest ? "#FBF8F1" : top;
+  // Skin keeps its soft lit edge; cloth gets as much as its material takes.
+  const cloth = topCloth(a.top);
+  const edge = tee ? 0.2 : glossy(cloth) ? 0.26 : cloth === "wool" ? 0.12 : 0.06;
+  const texture = !tee && !vest && TEXTURED.includes(cloth) ? `url(#${gid}-${cloth})` : null;
+  // the check runs down the sleeves too
+  const pattern = a.top === "flannel" ? `url(#${gid}-check)` : null;
   const O = 11.4;
   const W = 8;
   const fore = `M${ex} ${ey} L${hx} ${hy}`;
@@ -421,22 +459,31 @@ function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: s
         <path d={fore} stroke={LINE} strokeWidth={O} strokeLinecap="round" />
       </g>
       <path d={upper} stroke={fill} strokeWidth={W} strokeLinecap="round" />
+      {texture && <path d={upper} stroke={texture} strokeWidth={W} strokeLinecap="round" />}
+      {pattern && <path d={upper} stroke={pattern} strokeWidth={W} strokeLinecap="round" />}
       {/* roundness: a lit edge toward the upper left, shade on the far edge */}
-      <path d={upper} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={0.2} />
+      <path d={upper} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={edge} />
       <path d={upper} transform="translate(2.2 0)" stroke="#000" strokeWidth={1.8} strokeLinecap="round" opacity={0.16} />
+      {a.top === "track" && <path d={upper} transform={`translate(${2.4 * d} 0)`} stroke="#FBF8F1" strokeWidth={1.1} />}
       <g className={`av-fore-${side}`} style={pv(ex, ey)}>
         <path d={fore} stroke={fill} strokeWidth={W} strokeLinecap="round" />
-        <path d={fore} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={0.2} />
+        {texture && <path d={fore} stroke={texture} strokeWidth={W} strokeLinecap="round" />}
+        {pattern && <path d={fore} stroke={pattern} strokeWidth={W} strokeLinecap="round" />}
+        {/* a track jacket's two stripes run down the outside of the arm */}
+        {a.top === "track" && (
+          <path d={fore} transform={`translate(${2.4 * d} 0)`} stroke="#FBF8F1" strokeWidth={1.1} strokeDasharray="0" />
+        )}
+        <path d={fore} transform="translate(-1.9 0)" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" opacity={edge} />
         <path d={fore} transform="translate(2.2 0)" stroke="#000" strokeWidth={1.8} strokeLinecap="round" opacity={0.16} />
-        {!tee && a.top !== "blazer" && a.top !== "suit" && a.top !== "sweat" && a.top !== "bomber" && a.top !== "cable" && a.top !== "rugby" && (
+        {!tee && !["blazer", "suit", "sweat", "bomber", "cable", "rugby", "yukata", "turtle", "vneck", "track", "fleecezip", "pcoat"].includes(a.top) && (
           <path d={`M${hx - 3.2} ${hy - 2} L${hx + 3.2} ${hy - 2}`} transform={`rotate(${8 * d} ${hx} ${hy - 2})`} stroke={dark} strokeWidth={1.3} strokeLinecap="round" opacity={0.8} />
         )}
         {/* cuffs: a white shirt cuff under a blazer, ribbed knit on a bomber
             or a cable sweater, a white collar-and-cuff on a rugby shirt */}
-        {(a.top === "blazer" || a.top === "suit" || a.top === "rugby") && (
+        {["blazer", "suit", "rugby", "pcoat"].includes(a.top) && (
           <path d={`M${hx - 3.6} ${hy - 1.2} L${hx + 3.6} ${hy - 1.2}`} transform={`rotate(${8 * d} ${hx} ${hy - 1.2})`} stroke="#FBF8F1" strokeWidth={2.6} />
         )}
-        {(a.top === "bomber" || a.top === "cable" || a.top === "sweat") && (
+        {["bomber", "cable", "sweat", "turtle", "vneck", "track", "fleecezip"].includes(a.top) && (
           <path d={`M${hx - 3.8} ${hy - 1.8} L${hx + 3.8} ${hy - 1.8}`} transform={`rotate(${8 * d} ${hx} ${hy - 1.8})`} stroke={shade(top, -22)} strokeWidth={3} strokeDasharray="0.9 0.6" />
         )}
         {side === "l" && a.wrist === "watch" && (
@@ -469,6 +516,7 @@ function Arm({ side, a, skin, gid }: { side: "l" | "r"; a: AvatarConfig; skin: s
  *  straight, a hem — so it reads as a garment, not a balloon. */
 function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string }) {
   const col = topFill(a);
+  const cloth = topCloth(a.top);
   const dark = shade(col, -30);
   const light = shade(col, 22);
   const body =
@@ -476,6 +524,10 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
   return (
     <g>
       <path d={body} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+      {a.top === "flannel" && <path d={body} fill={`url(#${gid}-check)`} />}
+      {a.top === "yukata" && <path d={body} fill={`url(#${gid}-shima)`} />}
+      {/* the cloth's own surface: knit stitches, fleece, denim twill */}
+      {TEXTURED.includes(cloth) && <path d={body} fill={`url(#${gid}-${cloth})`} />}
       {/* cloth catches the light like a cylinder (defs: -cloth) */}
       <path d={body} fill={`url(#${gid}-cloth)`} />
       <ellipse cx={60} cy={88.6} rx={9} ry={3.2} fill="#000" opacity={0.1} />
@@ -494,8 +546,11 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
         <path d={body} fill={`url(#${gid}-twill)`} opacity={0.5} />
       )}
       {/* light from the upper left: shade down the right side, a little under the collar */}
-      <path d="M70.6 86 L72.4 86.4 Q75.6 87.2 75.8 90.4 L76.6 119.8 Q76.6 122.6 73.8 122.8 L70.4 123 Q72 104 70.6 86 Z" fill={dark} opacity={0.28} />
-      <path d="M47 90 V104" stroke={light} strokeWidth={1.8} strokeLinecap="round" opacity={0.6} />
+      <path d="M70.6 86 L72.4 86.4 Q75.6 87.2 75.8 90.4 L76.6 119.8 Q76.6 122.6 73.8 122.8 L70.4 123 Q72 104 70.6 86 Z" fill={dark} opacity={glossy(cloth) ? 0.28 : cloth === "wool" ? 0.2 : 0.1} />
+      {/* a gleam down the lit side — only on cloth that shines */}
+      {(glossy(cloth) || cloth === "wool") && (
+        <path d="M47 90 V104" stroke={light} strokeWidth={1.8} strokeLinecap="round" opacity={glossy(cloth) ? 0.6 : 0.25} />
+      )}
       {/* armpit seams */}
       <path d="M45.4 96 Q47 97.6 47.2 99.4 M74.6 96 Q73 97.6 72.8 99.4" fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.55} />
 
@@ -752,8 +807,133 @@ function Torso({ a, gid, skin }: { a: AvatarConfig; gid: string; skin: string })
           ))}
         </g>
       )}
+      {a.top === "turtle" && (
+        <g>
+          {/* a rolled turtleneck: a ribbed tube folded over at the neck */}
+          <path d="M52.8 79.4 Q60 81.4 67.2 79.4 L67.8 88 Q60 91.4 52.2 88 Z" fill={shade(col, -4)} stroke={LINE} strokeWidth={1.6} strokeLinejoin="round" />
+          {[54.6, 56.8, 59, 61.2, 63.4, 65.6].map((x) => (
+            <path key={x} d={`M${x} ${80.6 + Math.abs(x - 60) * 0.05} V${88.6 + (60 - Math.abs(x - 60)) * 0.04}`} stroke={dark} strokeWidth={0.7} opacity={0.45} />
+          ))}
+          <path d="M52.6 84 Q60 86.6 67.4 84" fill="none" stroke={dark} strokeWidth={1.1} opacity={0.55} />
+          <path d="M43.8 119.6 Q60 121.4 76.2 119.6" fill="none" stroke={dark} strokeWidth={3} strokeDasharray="0.9 0.6" opacity={0.55} />
+        </g>
+      )}
+      {a.top === "vneck" && (
+        <g>
+          {/* a V-neck sweater over a white shirt collar */}
+          <path d="M53.8 85.2 L60 98 L66.2 85.2 Q60 87.8 53.8 85.2 Z" fill="#FBF8F1" stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
+          <path d="M53.6 84.6 L60 91.2 L57.4 93.6 L51.8 87.6 Z M66.4 84.6 L60 91.2 L62.6 93.6 L68.2 87.6 Z" fill="#FBF8F1" stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
+          <path d="M53.2 85 L60 99.2 L66.8 85" fill="none" stroke={dark} strokeWidth={2.8} strokeLinejoin="round" strokeDasharray="0.9 0.6" />
+          <path d="M53 84.6 L60 99.8 L67 84.6" fill="none" stroke={LINE} strokeWidth={1} strokeLinejoin="round" opacity={0.7} />
+          <path d="M43.8 119.6 Q60 121.4 76.2 119.6" fill="none" stroke={dark} strokeWidth={3} strokeDasharray="0.9 0.6" opacity={0.55} />
+        </g>
+      )}
+      {a.top === "knitvest" && (
+        <g>
+          {/* a knit vest over a white shirt: the shirt's collar and the deep V */}
+          <path d="M53.8 85.2 L60 101 L66.2 85.2 Q60 87.8 53.8 85.2 Z" fill="#FBF8F1" stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
+          <path d="M60 89.4 V101" stroke="#D9D2C4" strokeWidth={0.8} />
+          <path d="M53.6 84.6 L60 91 L57.4 93.4 L51.8 87.4 Z M66.4 84.6 L60 91 L62.6 93.4 L68.2 87.4 Z" fill="#FBF8F1" stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
+          <path d="M53.2 86 L60 102 L66.8 86" fill="none" stroke={dark} strokeWidth={2.6} strokeLinejoin="round" strokeDasharray="0.9 0.6" />
+          {/* armholes: the vest stops at the shoulder */}
+          <path d="M44.2 91 Q47.6 95 47.4 101 M75.8 91 Q72.4 95 72.6 101" fill="none" stroke={dark} strokeWidth={2.2} strokeDasharray="0.9 0.6" />
+          {/* a cable down each side of the front */}
+          <path d="M51 104 q1.4 2 0 4 q-1.4 2 0 4 q1.4 2 0 4 M69 104 q1.4 2 0 4 q-1.4 2 0 4 q1.4 2 0 4" fill="none" stroke={light} strokeWidth={1.3} opacity={0.8} />
+          <path d="M43.8 119.6 Q60 121.4 76.2 119.6" fill="none" stroke={dark} strokeWidth={3} strokeDasharray="0.9 0.6" opacity={0.55} />
+        </g>
+      )}
+      {a.top === "flannel" && (
+        <g>
+          {/* a check flannel shirt: collar, placket, two flap pockets */}
+          <path d="M60 92 V123.2" stroke={dark} strokeWidth={1.1} />
+          <path d="M53.6 85 L60 92.4 L57.2 95 L51.4 88.4 Z M66.4 85 L60 92.4 L62.8 95 L68.6 88.4 Z" fill={col} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          {[100, 107.4, 114.8].map((y) => (
+            <circle key={y} cx={61.6} cy={y} r={0.95} fill="#F2EEE4" stroke={dark} strokeWidth={0.4} />
+          ))}
+          <path d="M47.4 97.6 h6 v5.6 h-6 Z M66.6 97.6 h6 v5.6 h-6 Z" fill={col} stroke={dark} strokeWidth={0.9} opacity={0.95} />
+          <path d="M47.4 97.6 h6 v2 l-3 1 l-3 -1 Z M66.6 97.6 h6 v2 l-3 1 l-3 -1 Z" fill={shade(col, -10)} stroke={LINE} strokeWidth={0.7} strokeLinejoin="round" />
+        </g>
+      )}
+      {a.top === "trench" && (
+        <g>
+          {/* a trench coat: wide lapels open over a white shirt, double-breasted
+              buttons, a storm flap, shoulder straps and a belt at the waist */}
+          <path d="M54 85.2 Q57 96 59.4 104 H60.6 Q63 96 66 85.2 Q60 88.6 54 85.2 Z" fill="#FBF8F1" stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M53.8 85 Q51 89.6 50.6 95.4 L55.6 99.4 Q58 101.6 59.4 104 Q56.6 95 55.6 88 Z" fill={shade(col, -8)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M66.2 85 Q69 89.6 69.4 95.4 L64.4 99.4 Q62 101.6 60.6 104 Q63.4 95 64.4 88 Z" fill={shade(col, -2)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M66.6 89.6 L72.4 92 L71.6 99 L66 97.4 Z" fill={shade(col, -4)} stroke={dark} strokeWidth={0.8} strokeLinejoin="round" opacity={0.9} />
+          <path d="M45.4 87.6 L51.6 86.4 M74.6 87.6 L68.4 86.4" stroke={dark} strokeWidth={2.2} strokeLinecap="round" />
+          <path d="M60.6 104 L63.6 123.2" stroke={LINE} strokeWidth={1.1} />
+          {[[55.4, 106.6], [64.6, 106.6], [55.4, 116.6], [64.6, 116.6]].map(([x, y]) => (
+            <circle key={`${x}${y}`} cx={x} cy={y} r={1.1} fill={shade(col, -40)} stroke={LINE} strokeWidth={0.4} />
+          ))}
+          <path d="M43.6 110.2 H76.4 V113.4 H43.6 Z" fill={shade(col, -6)} stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
+          <rect x={57.6} y={109.4} width={4.8} height={4.8} rx={0.6} fill="none" stroke={shade(col, -45)} strokeWidth={1} />
+          <path d="M60 111.8 h3" stroke={shade(col, -45)} strokeWidth={0.9} />
+        </g>
+      )}
+      {a.top === "pcoat" && (
+        <g>
+          {/* a pea coat: a big wool collar, six anchor buttons, slash pockets */}
+          <path d="M54.6 85.2 Q57.6 90 59 93.4 H61 Q62.4 90 65.4 85.2 Q60 88 54.6 85.2 Z" fill={shade(col, 30)} stroke={LINE} strokeWidth={1.1} strokeLinejoin="round" />
+          <path d="M53.4 84.4 Q49.4 88.4 48.6 94.4 L55 97.6 Q57.6 99.6 59 93.4 Q55.6 89.6 53.4 84.4 Z" fill={shade(col, -10)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M66.6 84.4 Q70.6 88.4 71.4 94.4 L65 97.6 Q62.4 99.6 61 93.4 Q64.4 89.6 66.6 84.4 Z" fill={shade(col, -4)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M59 93.4 Q63 104 63.4 123.2" fill="none" stroke={LINE} strokeWidth={1.1} />
+          {[101, 109, 117].map((y) => (
+            <g key={y}>
+              <circle cx={55.6} cy={y} r={1.4} fill={shade(col, -32)} stroke={LINE} strokeWidth={0.5} />
+              <circle cx={66.2} cy={y} r={1.4} fill={shade(col, -32)} stroke={LINE} strokeWidth={0.5} />
+              <path d={`M55.6 ${y - 0.6} v1.2 M66.2 ${y - 0.6} v1.2`} stroke={shade(col, 25)} strokeWidth={0.4} />
+            </g>
+          ))}
+          <path d="M45.6 108 L48.4 116 M74.4 108 L71.6 116" stroke={dark} strokeWidth={1.4} strokeLinecap="round" />
+        </g>
+      )}
+      {a.top === "track" && (
+        <g>
+          {/* a track jacket: stand collar, a full zip, a stripe down each side */}
+          <path d="M52.6 83.6 Q60 87.8 67.4 83.6 L67.6 87.6 Q60 91.6 52.4 87.6 Z" fill={col} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
+          <path d="M52.8 86.2 Q60 90 67.2 86.2" fill="none" stroke="#FBF8F1" strokeWidth={0.9} />
+          <path d="M60 89.4 V123.2" stroke="#C9C2B4" strokeWidth={1.3} />
+          <path d="M60 89.4 V123.2" stroke={LINE} strokeWidth={0.5} strokeDasharray="0.8 0.8" />
+          <rect x={59.1} y={90.4} width={1.8} height={3} rx={0.5} fill="#C9C2B4" stroke={LINE} strokeWidth={0.5} />
+          <path d="M44.6 92 V121 M75.4 92 V121" stroke="#FBF8F1" strokeWidth={1.2} />
+          <path d="M43.6 119.6 Q60 121.6 76.4 119.6" fill="none" stroke={dark} strokeWidth={2.4} opacity={0.5} />
+        </g>
+      )}
+      {a.top === "fleecezip" && (
+        <g>
+          {/* a fleece jacket: a contrast yoke over the shoulders, stand collar, zip, a zipped chest pocket */}
+          <path d="M43.8 92 Q43.6 86.6 49.4 85.6 L53.6 85 Q60 86.6 66.4 85 L70.6 85.6 Q76.4 86.6 76.2 92 L76.3 96 Q60 99.4 43.7 96 Z" fill={shade(col, -26)} stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+          <path d="M52.4 83.2 Q60 87.6 67.6 83.2 L67.8 87.8 Q60 92 52.2 87.8 Z" fill={shade(col, -26)} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
+          <path d="M60 89.6 V123.2" stroke={LINE} strokeWidth={1.4} />
+          <rect x={59} y={90.6} width={2} height={3.2} rx={0.6} fill="#2B2B2E" />
+          <path d="M65 102 l6.4 -1.2" stroke={LINE} strokeWidth={1} strokeLinecap="round" />
+          <path d="M43.6 119.4 Q60 121.4 76.4 119.4" fill="none" stroke={shade(col, -26)} strokeWidth={2.4} />
+        </g>
+      )}
+      {a.top === "yukata" && (
+        <g>
+          {/* a yukata: left side over right, the collar band crossing down to
+              the obi, a wide obi tied at the waist */}
+          <path d="M53.6 85 Q57 92 60.6 99" fill="none" stroke={LINE} strokeWidth={1.2} />
+          <path d="M66.4 85 Q61 94 56 108" fill="none" stroke={shade(col, -30)} strokeWidth={3.4} strokeLinecap="round" />
+          <path d="M66.4 85 Q61 94 56 108" fill="none" stroke={LINE} strokeWidth={0.8} transform="translate(1.8 0)" />
+          <path d="M53.6 85 Q55.6 88.4 57.6 91" fill="none" stroke={shade(col, -30)} strokeWidth={3} strokeLinecap="round" />
+          <path d="M43.6 106.6 Q60 108.2 76.4 106.6 V114.4 Q60 116 43.6 114.4 Z" fill={obi(col)} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d="M43.8 110.4 Q60 112 76.2 110.4" fill="none" stroke={shade(obi(col), -25)} strokeWidth={0.8} />
+          <path d="M57 116 Q60 120 63 116" fill="none" stroke={shade(obi(col), -25)} strokeWidth={1} />
+        </g>
+      )}
     </g>
   );
+}
+
+/** The obi on a yukata: warm on a dark yukata, deep green on a light one. */
+function obi(col: string): string {
+  const n = parseInt(col.slice(1), 16);
+  const lum = ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11;
+  return lum < 120 ? "#E0915C" : "#233d30";
 }
 
 /** One pair of trousers (or shorts, or a skirt), not two sticks: a waist,
@@ -773,8 +953,8 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
     `M43.8 ${H} H76.2 L${open ? 77.2 : 75.6} ${y} Q${open ? 77 : 75.4} ${y + 1.2} ${open ? 75.8 : 74.4} ${y + 1.2} H${open ? 62.6 : 63.6} Q${open ? 61.8 : 62.6} ${y + 1.2} ${open ? 61.7 : 62.4} ${y} L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L${open ? 58.3 : 57.6} ${y} Q${open ? 58.2 : 57.4} ${y + 1.2} ${open ? 57.4 : 56.4} ${y + 1.2} H${open ? 44.2 : 45.6} Q${open ? 43 : 44.6} ${y + 1.2} ${open ? 42.8 : 44.4} ${y} Z`;
   return (
     <g>
-      {a.bottom === "baggy" && <Shoes a={a} />}
-      {a.bottom !== "pants" && a.bottom !== "baggy" && (
+      {a.bottom === "baggy" && <Shoes a={a} skin={skin} />}
+      {!["pants", "baggy", "cargo", "cords"].includes(a.bottom) && (
         <>
           {skinLeg(51, H + 8)}
           {skinLeg(69, H + 8)}
@@ -783,17 +963,18 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
       {(a.bottom === "pants" || a.bottom === "jeans") && (
         <g>
           <path d={pantsTo(F - 1, false)} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          {a.bottom === "jeans" && <path d={pantsTo(F - 1, false)} fill={`url(#${gid}-denim)`} />}
           <path d={pantsTo(F - 1, false)} fill={`url(#${gid}-legs)`} />
           <path d={`M70 ${H + 6} Q71 ${(H + F) / 2} 69.6 ${F - 3}`} fill="none" stroke={dark} strokeWidth={2.6} strokeLinecap="round" opacity={0.4} />
-          <path d={`M49 ${H + 8} Q48.6 ${(H + F) / 2} 49.4 ${F - 4}`} fill="none" stroke={light} strokeWidth={1.6} strokeLinecap="round" opacity={0.6} />
+          <path d={`M49 ${H + 8} Q48.6 ${(H + F) / 2} 49.4 ${F - 4}`} fill="none" stroke={light} strokeWidth={1.6} strokeLinecap="round" opacity={0.25} />
           <path d={`M52 ${(H + F) / 2 + 2} q2 1 4 0 M64 ${(H + F) / 2 + 3} q2 1 4 0`} fill="none" stroke={dark} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
         </g>
       )}
       {/* Socks, where the trousers stop short of the shoe. */}
-      {a.socks !== "none" && (a.bottom === "chinos" || a.bottom === "slim" || a.bottom === "shorts" || a.bottom === "skirt") && (
+      {a.socks !== "none" && ["chinos", "slim", "shorts", "skirt", "jogger", "wide", "pleated"].includes(a.bottom) && (
         <g>
           {[51, 69].map((x) => {
-            const top = a.bottom === "shorts" || a.bottom === "skirt" ? 147 : F - 11;
+            const top = ["shorts", "skirt", "pleated"].includes(a.bottom) ? 147 : F - 11;
             const c = SOCK_COLORS[a.socks];
             return (
               <g key={x}>
@@ -868,7 +1049,59 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
           <path d={`M44.6 ${F - 4.6} H57.8 V${F} H44.4 Z M62.2 ${F - 4.6} H75.4 L75.6 ${F} H62.4 Z`} fill={light} stroke={LINE} strokeWidth={1.4} strokeLinejoin="round" />
         </g>
       )}
-      {a.bottom !== "baggy" && <Shoes a={a} />}
+      {(a.bottom === "cargo" || a.bottom === "cords") && (
+        <g>
+          <path d={pantsTo(F - 1, false)} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          {a.bottom === "cords" && <path d={pantsTo(F - 1, false)} fill={`url(#${gid}-cord)`} />}
+          <path d={pantsTo(F - 1, false)} fill={`url(#${gid}-legs)`} />
+          {a.bottom === "cargo" ? (
+            <g>
+              {/* bellows pockets with flaps on the outside of each thigh */}
+              <path d={`M44.4 ${H + 16} h6.4 v8.6 h-6.4 Z M69.2 ${H + 16} h6.4 v8.6 h-6.4 Z`} fill={shade(col, -4)} stroke={LINE} strokeWidth={1} strokeLinejoin="round" />
+              <path d={`M44.2 ${H + 15} h6.8 v2.6 h-6.8 Z M69 ${H + 15} h6.8 v2.6 h-6.8 Z`} fill={shade(col, -12)} stroke={LINE} strokeWidth={0.9} strokeLinejoin="round" />
+              <path d={`M45 ${H + 1} L48.4 ${H + 7} M75 ${H + 1} L71.6 ${H + 7}`} stroke={dark} strokeWidth={1} strokeLinecap="round" opacity={0.7} />
+              <path d={`M47 ${F - 5} q4 -1.4 8 0 M65 ${F - 5} q4 -1.4 8 0`} fill="none" stroke={dark} strokeWidth={1} strokeLinecap="round" opacity={0.5} />
+            </g>
+          ) : (
+            <path d={`M45 ${H + 1} L48.4 ${H + 7} M75 ${H + 1} L71.6 ${H + 7}`} stroke={dark} strokeWidth={1} strokeLinecap="round" opacity={0.7} />
+          )}
+        </g>
+      )}
+      {a.bottom === "jogger" && (
+        <g>
+          {/* joggers: a drawstring waist, tapered to ribbed cuffs at the ankle */}
+          <path d={`M43.8 ${H} H76.2 L74.2 ${F - 13} H63.6 L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L56.4 ${F - 13} H45.8 Z`} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d={`M43.8 ${H} H76.2 L74.2 ${F - 13} H63.6 L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L56.4 ${F - 13} H45.8 Z`} fill={`url(#${gid}-fleece)`} />
+          <path d={`M43.8 ${H} H76.2 L74.2 ${F - 13} H63.6 L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L56.4 ${F - 13} H45.8 Z`} fill={`url(#${gid}-legs)`} />
+          <path d={`M46 ${F - 13.4} h10.2 l-.4 4 h-9.4 Z M63.8 ${F - 13.4} h10.2 l-.4 4 h-9.4 Z`} fill={shade(col, -10)} stroke={LINE} strokeWidth={1.3} strokeLinejoin="round" />
+          <path d={`M46.4 ${F - 11.4} h9.4 M64.2 ${F - 11.4} h9.4`} stroke={dark} strokeWidth={1.8} strokeDasharray="0.8 0.6" opacity={0.6} />
+          <path d={`M58.4 ${H + 1.6} q-1 4 -2.4 6 M61.6 ${H + 1.6} q1 4 2.4 6`} fill="none" stroke="#FBF8F1" strokeWidth={1} strokeLinecap="round" />
+          <path d={`M48 ${H + 18} q3 1 6 0 M66 ${H + 20} q3 1 6 0`} fill="none" stroke={dark} strokeWidth={1} strokeLinecap="round" opacity={0.5} />
+        </g>
+      )}
+      {a.bottom === "wide" && (
+        <g>
+          {/* wide-leg trousers, cropped above the ankle, with a pressed crease */}
+          <path d={`M43.6 ${H} H76.4 L79 ${F - 5.6} H62.4 L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L57.6 ${F - 5.6} H41 Z`} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d={`M43.6 ${H} H76.4 L79 ${F - 5.6} H62.4 L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L57.6 ${F - 5.6} H41 Z`} fill={`url(#${gid}-legs)`} />
+          <path d={`M43.6 ${H} H76.4 L79 ${F - 5.6} H62.4 L61.2 ${H + 11} Q60 ${H + 13} 58.8 ${H + 11} L57.6 ${F - 5.6} H41 Z`} fill={`url(#${gid}-twill)`} opacity={0.4} />
+          <path d={`M50.2 ${H + 4} L49.4 ${F - 7} M69.8 ${H + 4} L70.6 ${F - 7}`} stroke={light} strokeWidth={1} opacity={0.6} />
+          <path d={`M50.9 ${H + 4} L50.1 ${F - 7} M70.5 ${H + 4} L71.3 ${F - 7}`} stroke={dark} strokeWidth={0.7} opacity={0.45} />
+          <path d={`M46 ${H} V${H + 4} M54 ${H} V${H + 4} M66 ${H} V${H + 4} M74 ${H} V${H + 4}`} stroke={dark} strokeWidth={0.8} opacity={0.5} />
+        </g>
+      )}
+      {a.bottom === "pleated" && (
+        <g>
+          {/* a long pleated skirt, to mid-calf */}
+          <path d={`M43.6 ${H} H76.4 L82 ${H + 29} Q60 ${H + 32} 38 ${H + 29} Z`} fill={col} stroke={LINE} strokeWidth={2} strokeLinejoin="round" />
+          <path d={`M43.6 ${H} H76.4 L82 ${H + 29} Q60 ${H + 32} 38 ${H + 29} Z`} fill={`url(#${gid}-legs)`} />
+          {[-15, -9, -3, 3, 9, 15].map((o) => (
+            <path key={o} d={`M${60 + o * 0.95} ${H + 2.4} L${60 + o * 1.4} ${H + 30}`} stroke={o < 0 ? light : dark} strokeWidth={1} opacity={0.5} />
+          ))}
+          <path d={`M43.6 ${H + 2.4} H76.4`} stroke={dark} strokeWidth={1} opacity={0.5} />
+        </g>
+      )}
+      {a.bottom !== "baggy" && <Shoes a={a} skin={skin} />}
     </g>
   );
 }
@@ -879,7 +1112,7 @@ function Legs({ a, skin, hipY: H, gid }: { a: AvatarConfig; skin: string; hipY: 
  * out a little, the way people stand. Light from the upper left, so leather
  * shines on the left of each toe.
  */
-function Shoes({ a }: { a: AvatarConfig }) {
+function Shoes({ a, skin }: { a: AvatarConfig; skin: string }) {
   const toe = (x: number, top = 157.6) => `M${x - 7} 165 Q${x - 7.6} ${top + 1.4} ${x} ${top} Q${x + 7.6} ${top + 1.4} ${x + 7} 165 Z`;
   const tall = (x: number, top: number) => `M${x - 6.4} 165 L${x - 5.8} ${top} H${x + 5.8} L${x + 6.4} 165 Z`;
   const sole = (x: number, c: string) => <rect x={x - 7.6} y={164.2} width={15.2} height={2.4} rx={1.1} fill={c} stroke={LINE} strokeWidth={1.2} />;
@@ -947,6 +1180,39 @@ function Shoes({ a }: { a: AvatarConfig }) {
                   <path d={`M${x} 151 v-2.2`} stroke="#3E2A1E" strokeWidth={2.2} strokeLinecap="round" />
                   {shine(x, 161.2)}
                   {sole(x, "#1E1410")}
+                </>
+              );
+            case "runner":
+              return (
+                <>
+                  {/* a running shoe: mesh upper, a colour flash, a thick foam sole */}
+                  <path d={toe(x, 157.2)} fill="#E6E4DF" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={`M${x - 6.6} 162.2 Q${x - 2} 159.4 ${x + 1.4} 160.6 Q${x + 4} 161.6 ${x + 6.8} 160.8`} fill="none" stroke="#4B7FC4" strokeWidth={1.6} strokeLinecap="round" />
+                  <path d={`M${x - 2.2} 158.4 h4.4 M${x - 1.8} 159.8 h3.6`} stroke="#9A988F" strokeWidth={0.9} strokeLinecap="round" />
+                  <rect x={x - 7.8} y={163.4} width={15.6} height={3.4} rx={1.5} fill="#FBF8F1" stroke={LINE} strokeWidth={1.2} />
+                  <path d={`M${x - 7} 165.6 H${x + 7}`} stroke="#E0915C" strokeWidth={1} />
+                </>
+              );
+            case "canvas":
+              return (
+                <>
+                  {/* a low canvas sneaker: black upper, white rubber toe cap and foxing */}
+                  <path d={toe(x, 157.8)} fill="#2B2B2E" stroke={LINE} strokeWidth={1.9} strokeLinejoin="round" />
+                  <path d={`M${x - 6.8} 162.4 Q${x} 159.6 ${x + 6.8} 162.4 L${x + 7} 165 H${x - 7} Z`} fill="#F7F5F0" stroke={LINE} strokeWidth={1.2} strokeLinejoin="round" />
+                  <path d={`M${x - 3.6} 162.6 Q${x} 161 ${x + 3.6} 162.6`} fill="none" stroke={LINE} strokeWidth={0.6} opacity={0.5} />
+                  <path d={`M${x - 2.4} 158.8 h4.8 M${x - 2} 160.2 h4`} stroke="#F7F5F0" strokeWidth={0.9} strokeLinecap="round" />
+                  {sole(x, "#F2EEE4")}
+                </>
+              );
+            case "geta":
+              return (
+                <>
+                  {/* geta: a bare foot (or a white sock) on a wooden board with two teeth, a red thong */}
+                  <path d={toe(x, 158.6)} fill={a.socks === "none" ? skin : SOCK_COLORS[a.socks] ?? skin} stroke={LINE} strokeWidth={1.7} strokeLinejoin="round" />
+                  <rect x={x - 7.8} y={163.6} width={15.6} height={2} rx={0.6} fill="#C9A47C" stroke={LINE} strokeWidth={1.1} />
+                  <path d={`M${x - 5.6} 165.6 v2.2 M${x + 5.6} 165.6 v2.2`} stroke="#8A6A48" strokeWidth={2.2} />
+                  <path d={`M${x - 6} 163.4 Q${x} 157.8 ${x + 6} 163.4`} fill="none" stroke="#B23A3A" strokeWidth={1.6} strokeLinecap="round" />
+                  <path d={`M${x} 159.6 v3.6`} stroke="#B23A3A" strokeWidth={1.2} />
                 </>
               );
             default:
@@ -1215,6 +1481,7 @@ export function AvatarFigure({
   const ty = 42 - HEIGHT_LEG[a.height];
   const id = idOf(a);
   const covered = a.hat === "cap" || a.hat === "knit" || a.hat === "beanie" || a.hat === "chefhat";
+  const topCl = topCloth(a.top);
 
   return (
     <svg aria-hidden focusable="false" viewBox={avatarView(a, crop)} className={className} preserveAspectRatio="xMidYMax meet" overflow="visible">
@@ -1229,22 +1496,39 @@ export function AvatarFigure({
         {/* light on cloth, as on a cylinder: the far edges turn away into
             shade, the light sits a little left of centre, the right side
             falls into shadow */}
+        {/* matte cloth turns into shade gently; only shiny cloth has hard
+            contrast between its lit middle and dark edges */}
         <linearGradient id={`${id}-cloth`} x1="0" y1="0" x2="1" y2="0.18">
-          <stop offset="0" stopColor="#000" stopOpacity={0.14} />
-          <stop offset="0.1" stopColor="#fff" stopOpacity={0.06} />
-          <stop offset="0.3" stopColor="#fff" stopOpacity={0.24} />
-          <stop offset="0.52" stopColor="#fff" stopOpacity={0} />
-          <stop offset="0.82" stopColor="#000" stopOpacity={0.12} />
-          <stop offset="1" stopColor="#000" stopOpacity={0.3} />
+          <stop offset="0" stopColor="#000" stopOpacity={glossy(topCl) ? 0.14 : 0.08} />
+          <stop offset={glossy(topCl) ? 0.1 : 0.2} stopColor="#fff" stopOpacity={CLOTH_LIGHT[topCl] * (glossy(topCl) ? 0.3 : 0.6)} />
+          <stop offset={glossy(topCl) ? 0.3 : 0.4} stopColor="#fff" stopOpacity={CLOTH_LIGHT[topCl]} />
+          <stop offset={glossy(topCl) ? 0.52 : 0.72} stopColor="#fff" stopOpacity={0} />
+          <stop offset="0.82" stopColor="#000" stopOpacity={glossy(topCl) ? 0.12 : 0.08} />
+          <stop offset="1" stopColor="#000" stopOpacity={glossy(topCl) ? 0.3 : 0.2} />
         </linearGradient>
         {/* each trouser leg as its own column: the gradient repeats every 18
             units, the distance between the two legs */}
         <linearGradient id={`${id}-legs`} gradientUnits="userSpaceOnUse" x1={42} y1={0} x2={60} y2={0} spreadMethod="repeat">
           <stop offset="0" stopColor="#000" stopOpacity={0.16} />
-          <stop offset="0.28" stopColor="#fff" stopOpacity={0.2} />
-          <stop offset="0.55" stopColor="#fff" stopOpacity={0} />
+          <stop offset="0.3" stopColor="#fff" stopOpacity={CLOTH_LIGHT[bottomCloth(a.bottom)]} />
+          <stop offset="0.6" stopColor="#fff" stopOpacity={0} />
           <stop offset="1" stopColor="#000" stopOpacity={0.24} />
         </linearGradient>
+        {/* knit: rows of tiny Vs, the stockinette stitch */}
+        <pattern id={`${id}-knit`} width={1.9} height={1.5} patternUnits="userSpaceOnUse">
+          <path d="M0.15 0.1 L0.95 1.3 L1.75 0.1" fill="none" stroke="#000" strokeWidth={0.32} opacity={0.2} />
+          <path d="M0.35 0.1 L0.95 1" fill="none" stroke="#fff" strokeWidth={0.22} opacity={0.12} />
+        </pattern>
+        {/* fleece: a soft, uneven nap */}
+        <pattern id={`${id}-fleece`} width={2.2} height={2.2} patternUnits="userSpaceOnUse">
+          <circle cx={0.5} cy={0.6} r={0.22} fill="#000" opacity={0.05} />
+          <circle cx={1.6} cy={1.7} r={0.24} fill="#000" opacity={0.045} />
+          <circle cx={1.7} cy={0.4} r={0.2} fill="#fff" opacity={0.05} />
+        </pattern>
+        {/* denim: the light diagonal twill of the weft */}
+        <pattern id={`${id}-denim`} width={1.6} height={1.6} patternUnits="userSpaceOnUse" patternTransform="rotate(-35)">
+          <path d="M0 0 V1.6" stroke="#fff" strokeWidth={0.4} opacity={0.14} />
+        </pattern>
         {/* the neck as a column: lit on the left, shaded on the right */}
         <linearGradient id={`${id}-neck`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#000" stopOpacity={0.08} />
@@ -1294,6 +1578,39 @@ export function AvatarFigure({
                 <circle cx={x + 0.25} cy={y + 0.45} r={0.14} fill="#7A3040" />
                 <circle cx={x - 0.6} cy={y - 0.45} r={0.2} fill="#1C110C" />
                 <circle cx={x + 0.6} cy={y - 0.45} r={0.2} fill="#1C110C" />
+              </g>
+            ))}
+          </pattern>
+        )}
+        {/* flannel: a check woven from the garment's colour */}
+        {a.top === "flannel" && (
+          <pattern id={`${id}-check`} width={7} height={7} patternUnits="userSpaceOnUse">
+            <rect x={0} y={0} width={3} height={7} fill={shade(TOP_COLORS[a.topColor], -38)} opacity={0.45} />
+            <rect x={0} y={0} width={7} height={3} fill={shade(TOP_COLORS[a.topColor], -38)} opacity={0.45} />
+            <path d="M5 0 V7 M0 5 H7" stroke={shade(TOP_COLORS[a.topColor], 60)} strokeWidth={0.5} opacity={0.7} />
+          </pattern>
+        )}
+        {/* yukata: fine vertical stripes */}
+        {a.top === "yukata" && (
+          <pattern id={`${id}-shima`} width={3.2} height={4} patternUnits="userSpaceOnUse">
+            <path d="M0.8 0 V4" stroke={shade(TOP_COLORS[a.topColor], 55)} strokeWidth={0.5} opacity={0.75} />
+            <path d="M1.6 0 V4" stroke={shade(TOP_COLORS[a.topColor], 55)} strokeWidth={0.25} opacity={0.6} />
+          </pattern>
+        )}
+        {/* corduroy: soft vertical wales */}
+        <pattern id={`${id}-cord`} width={1.4} height={4} patternUnits="userSpaceOnUse">
+          <path d="M0.35 0 V4" stroke="#000" strokeWidth={0.4} opacity={0.18} />
+          <path d="M0.95 0 V4" stroke="#fff" strokeWidth={0.3} opacity={0.1} />
+        </pattern>
+        {a.top === "aloha" && (
+          <pattern id={`${id}-print`} width={10} height={10} patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+            {[[3, 3], [8, 8]].map(([x, y]) => (
+              <g key={x}>
+                <path d={`M${x + 1.6} ${y + 1.6} q2.4 -0.4 3 1.6 q-2 0.6 -3 -1.6 Z`} fill={shade(TOP_COLORS[a.topColor], -35)} />
+                {[0, 72, 144, 216, 288].map((r) => (
+                  <ellipse key={r} cx={x} cy={y - 0.8} rx={0.6} ry={0.9} transform={`rotate(${r} ${x} ${y})`} fill={obi(TOP_COLORS[a.topColor]) === "#E0915C" ? "#F7F3EA" : "#C8423A"} opacity={0.9} />
+                ))}
+                <circle cx={x} cy={y} r={0.32} fill="#E9C25A" />
               </g>
             ))}
           </pattern>
