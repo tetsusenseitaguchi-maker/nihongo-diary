@@ -4,6 +4,7 @@ import { Plus_Jakarta_Sans, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import "./globals.css";
 import { OUTFIT_BOOT_SCRIPT } from "@/lib/wardrobe";
+import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -52,10 +53,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     // suppressHydrationWarning: OUTFIT_BOOT_SCRIPT sets data-outfit on <html>
-    // before React hydrates (Obie's wardrobe, lib/wardrobe.ts).
+    // before React hydrates (Obie's wardrobe, lib/wardrobe.ts), and
+    // THEME_BOOT_SCRIPT sets data-theme (lib/theme.ts).
     <html lang="en" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: OUTFIT_BOOT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
       <body
         className={`${jakarta.variable} ${notoJP.variable} ${notoSerifJP.variable} antialiased`}

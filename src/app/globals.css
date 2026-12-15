@@ -2474,3 +2474,82 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .core-open { animation: core-open 260ms var(--motion-spring) both; }
 @keyframes core-open { from { opacity: 0; transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .core-open { animation: none; } }
+
+/* ── Dark screen (2026-12-15) ─────────────────────────────────────────────
+   Set by lib/theme.ts on <html data-theme="dark">. Every colour in the app
+   comes from these tokens, so redefining them turns the whole app: the cream
+   page becomes a deep green-black, paper cards a lifted charcoal-green, and
+   pine — the ink for headings and the fill of primary buttons — turns pale,
+   so a pine button with cream text reads as a pale button with dark text.
+   Apricot and the moss accents only brighten a little to hold contrast. */
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --color-cream: #121714;
+  --color-sand: #2a2720;
+  --color-paper: #1b211e;
+  --color-mint: #1f2d26;
+  --color-sage: #2c3b32;
+  --color-moss: #7fb08f;
+  --color-moss-600: #6fa281;
+  --color-pine: #d3e6d8;
+  --color-pine-700: #e6f1e9;
+  --color-ink: #e3e9e5;
+  --color-muted: #9aa8a0;
+  --color-apricot: #eaa173;
+  --color-line: #2e3732;
+  --color-tint-green: #1c2a22;
+  --color-tint-sage: #1f2822;
+  --color-tint-blue: #1e242d;
+  --color-tint-pink: #2d2125;
+  --color-tint-violet: #26212d;
+  --color-tint-sand: #2a261e;
+  /* the few stock Tailwind colours in use: warnings and badges */
+  --color-red-50: #33201f;
+  --color-red-200: #6b3330;
+  --color-red-300: #8a3e39;
+  --color-red-400: #c4605a;
+  --color-red-500: #ef7f77;
+  --color-red-600: #f08c84;
+  --color-amber-50: #2f2716;
+  --color-amber-200: #6a5424;
+  --color-amber-700: #e8b75a;
+  --color-amber-800: #f0c878;
+  --color-violet-100: #2c2438;
+  --color-violet-700: #c7b1ec;
+  --color-sky-100: #1c2b36;
+  --color-sky-700: #8fc6ea;
+}
+/* the two tinted rows in the guided writer */
+html[data-theme="dark"] .bg-\[\#f3e8f6\] { background-color: #2b2230; }
+html[data-theme="dark"] .bg-\[\#fbe9e4\] { background-color: #2f2421; }
+html[data-theme="dark"] .gloss-panel {
+  background-color: color-mix(in srgb, var(--tint, var(--color-tint-sage)) 75%, var(--color-paper));
+}
+html[data-theme="dark"] .gloss-card,
+html[data-theme="dark"] .gloss-btn {
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+html[data-theme="dark"] .gloss-green {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 14px 36px -16px rgba(0, 0, 0, 0.7);
+}
+html[data-theme="dark"] .sticky-note {
+  background-color: #2e2a1f;
+  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.6);
+}
+/* ruled and grid paper: pale lines instead of green ones */
+html[data-theme="dark"] .genkou {
+  background-image:
+    linear-gradient(to right, rgba(211, 230, 216, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(211, 230, 216, 0.07) 1px, transparent 1px);
+}
+html[data-theme="dark"] .notebook {
+  background-image:
+    linear-gradient(to right, rgba(234, 161, 115, 0.35) 1px, transparent 1px),
+    repeating-linear-gradient(to bottom, transparent 0, transparent 33px, rgba(211, 230, 216, 0.1) 33px, rgba(211, 230, 216, 0.1) 34px);
+}
+html[data-theme="dark"] .walk-label { background: rgba(27, 33, 30, 0.85); }
+html[data-theme="dark"] .walk-label-ahead { background: rgba(27, 33, 30, 0.72); }
+/* a switch's knob stays light, so it shows on the dark track */
+html[data-theme="dark"] .switch-thumb { background-color: var(--color-ink); }

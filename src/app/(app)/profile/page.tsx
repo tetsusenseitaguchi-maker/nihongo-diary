@@ -13,6 +13,7 @@ import { DeleteAccountButton } from "@/components/DeleteAccountButton";
 import { DiscoveryOptOutToggle } from "@/components/DiscoveryOptOutToggle";
 import { DailyReviewPushToggle } from "@/components/DailyReviewPushToggle";
 import { SoundEffectsToggle } from "@/components/SoundEffectsToggle";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import { WebPushToggle } from "@/components/WebPushToggle";
 import { RestorePurchasesButton } from "@/components/RestorePurchasesButton";
 import { computeStats, type DiaryRow } from "@/lib/diary";
@@ -199,6 +200,11 @@ export default async function ProfilePage() {
           <h3 className="mb-1 font-serif text-base font-bold text-pine">{t("profile.language.title")}</h3>
           <p className="mb-3 text-sm text-muted">{t("profile.language.desc")}</p>
           <LanguageSelector initialLanguage={profile?.preferred_language ?? "en"} />
+        </div>
+        <div className="p-5 sm:p-6">
+          <h3 className="mb-1 font-serif text-base font-bold text-pine">{t("profile.theme.heading")}</h3>
+          <p className="mb-3 text-sm text-muted">{t("profile.theme.desc")}</p>
+          <ThemeToggle />
         </div>
         <div className="p-5 sm:p-6">
           <h3 className="mb-1 font-serif text-base font-bold text-pine">{t("profile.sound.heading")}</h3>
