@@ -4,7 +4,8 @@ import { Plus_Jakarta_Sans, Noto_Sans_JP, Noto_Serif_JP } from "next/font/google
 import { ServiceWorkerRegistration } from "@/components/ServiceWorkerRegistration";
 import "./globals.css";
 import { OUTFIT_BOOT_SCRIPT } from "@/lib/wardrobe";
-import { THEME_BOOT_SCRIPT } from "@/lib/theme";
+import { THEME_BOOT_SCRIPT, THEME_COOKIE } from "@/lib/theme";
+import { cookies } from "next/headers";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -48,14 +49,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Dark screen from the cookie, rendered on the server so it survives React
+  // re-creating <html> (lib/theme.ts).
+  const theme = (await cookies()).get(THEME_COOKIE)?.value === "dark" ? "dark" : undefined;
   return (
     // suppressHydrationWarning: OUTFIT_BOOT_SCRIPT sets data-outfit on <html>
     // before React hydrates (Obie's wardrobe, lib/wardrobe.ts), and
     // THEME_BOOT_SCRIPT sets data-theme (lib/theme.ts).
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-theme={theme} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: OUTFIT_BOOT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
