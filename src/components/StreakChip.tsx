@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { StreakFlame } from "@/components/StreakFlame";
+import { FLAME_STAGES, flameStage } from "@/lib/flame";
 
 /**
  * The streak on the home screen, as a small lit token rather than a line of
@@ -9,17 +10,11 @@ import { StreakFlame } from "@/components/StreakFlame";
  * number set large in the display face. A soft band of light passes over it
  * every few seconds; on the first visit of the day the flame flares up.
  *
- * It warms with the length of the streak — amber up to a week, gold from 7
- * days, a deep ember from 30 — so a long streak looks like one.
+ * It takes the colour of the streak's flame (lib/flame.ts): every full week
+ * the flame grows into a new form, and the chip goes with it.
  * Display only: the number comes in from lib/streak.ts.
  */
 const SEEN_KEY = "nd_streak_flare_day";
-
-function tierOf(n: number): "amber" | "gold" | "ember" {
-  if (n >= 30) return "ember";
-  if (n >= 7) return "gold";
-  return "amber";
-}
 
 export function StreakChip({ days, label }: { days: number; label: string }) {
   const [burst, setBurst] = useState(false);
@@ -37,13 +32,17 @@ export function StreakChip({ days, label }: { days: number; label: string }) {
 
   // "{n}-day streak" → the number set apart from the words around it.
   const [before, after = ""] = label.split("{n}");
+  const p = FLAME_STAGES[flameStage(days)];
 
   return (
-    <span className={`streak-chip streak-chip-${tierOf(days)} relative inline-flex items-center gap-1.5 overflow-hidden rounded-full py-1 pl-1.5 pr-3.5`}>
+    <span
+      className="streak-chip relative inline-flex items-center gap-1.5 overflow-hidden rounded-full py-1 pl-1.5 pr-3.5"
+      style={{ ["--sc-a" as string]: p.chip[0], ["--sc-b" as string]: p.chip[1], ["--sc-ink" as string]: p.chip[2], ["--sc-glow" as string]: p.glow }}
+    >
       <span aria-hidden className="streak-chip-sheen pointer-events-none absolute inset-0" />
       <span className="relative grid h-7 w-7 place-items-center">
         <span aria-hidden className="streak-chip-glow absolute inset-0 rounded-full" />
-        <StreakFlame className="relative h-[1.35rem] w-[1.35rem]" burst={burst} />
+        <StreakFlame className="relative h-[1.35rem] w-[1.35rem]" burst={burst} days={days} />
       </span>
       <span className="relative whitespace-nowrap text-sm font-bold">
         {before}

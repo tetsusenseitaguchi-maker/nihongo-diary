@@ -2387,8 +2387,6 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), inset 0 -1px 0 rgba(168, 67, 31, 0.08), 0 2px 10px -2px rgba(217, 83, 43, 0.28);
   color: var(--sc-ink);
 }
-.streak-chip-gold { --sc-a: #fff8df; --sc-b: #ffe6a6; --sc-line: rgba(196, 138, 20, 0.3); --sc-ink: #8f5a07; --sc-glow: rgba(252, 212, 90, 0.7); }
-.streak-chip-ember { --sc-a: #ffeadf; --sc-b: #ffc4a6; --sc-line: rgba(190, 52, 30, 0.32); --sc-ink: #92260f; --sc-glow: rgba(236, 92, 50, 0.6); }
 .streak-chip-num { color: var(--sc-ink); text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); }
 .streak-chip-glow {
   background: radial-gradient(circle, var(--sc-glow) 0%, transparent 68%);
@@ -2438,7 +2436,8 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .streak-moment-card { animation: sm-pop 520ms var(--motion-spring) both; }
 @keyframes sm-pop { from { opacity: 0; transform: scale(0.6) translateY(16px); } }
 .streak-moment-halo {
-  background: radial-gradient(circle, rgba(255, 196, 92, 0.75) 0%, rgba(242, 114, 47, 0.35) 38%, transparent 70%);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, var(--sm-glow, rgba(242, 114, 47, 0.55)) 30%, transparent 70%);
+  transition: background 400ms ease;
   animation: sm-halo 1.6s ease-in-out infinite;
 }
 @keyframes sm-halo { 0%, 100% { transform: scale(0.92); opacity: 0.85; } 50% { transform: scale(1.12); opacity: 1; } }
@@ -2455,8 +2454,8 @@ html[data-vt="tab"]::view-transition-old(bottom-nav) {
 .streak-glint { filter: drop-shadow(0 0 3px rgba(255, 220, 130, 0.9)); animation: sm-glint 1.2s ease-in-out infinite; }
 @keyframes sm-glint { 0%, 100% { transform: scale(0.2) rotate(0deg); opacity: 0; } 45% { transform: scale(1.15) rotate(25deg); opacity: 1; } 70% { transform: scale(0.8) rotate(40deg); opacity: 0.8; } }
 .streak-ember {
-  background: radial-gradient(circle, #fff6c8, #ffb547 60%, transparent 70%);
-  box-shadow: 0 0 6px rgba(255, 181, 71, 0.9);
+  background: radial-gradient(circle, #ffffff, var(--em-a, #ffb547) 45%, var(--em-b, #f2722f) 65%, transparent 72%);
+  box-shadow: 0 0 6px var(--em-b, rgba(255, 181, 71, 0.9));
   animation: sm-ember 1.6s ease-out infinite;
 }
 @keyframes sm-ember { 0% { transform: translate(0, 0) scale(1); opacity: 0; } 15% { opacity: 1; } 100% { transform: translate(var(--dx, 0px), -90px) scale(0.3); opacity: 0; } }
@@ -2553,3 +2552,35 @@ html[data-theme="dark"] .walk-label { background: rgba(27, 33, 30, 0.85); }
 html[data-theme="dark"] .walk-label-ahead { background: rgba(27, 33, 30, 0.72); }
 /* a switch's knob stays light, so it shows on the dark track */
 html[data-theme="dark"] .switch-thumb { background-color: var(--color-ink); }
+
+/* ── The flame growing into its next form (StreakMoment, lib/flame.ts) ──────
+   The old flame swells and burns out in a flash of light; the new one bursts
+   out of it, overshoots and settles; two rings in its colour roll outward;
+   the stage name pops in under the number. */
+.bf-side-l { animation: bf-flick 0.9s ease-in-out -0.2s infinite alternate; }
+.bf-side-r { animation: bf-flick 1s ease-in-out -0.5s infinite alternate-reverse; }
+.sm-charge { animation: sm-charge 500ms ease-in both; }
+@keyframes sm-charge {
+  0% { transform: none; filter: brightness(1); }
+  20% { transform: translateX(-2px) scale(1.03); }
+  40% { transform: translateX(2px) scale(1.06); }
+  60% { transform: translateX(-2px) scale(1.09); }
+  80% { transform: translateX(2px) scale(1.12); }
+  100% { transform: scale(1.15); filter: brightness(1.5); }
+}
+.sm-old-out { animation: sm-old-out 420ms ease-in both; }
+@keyframes sm-old-out { 0% { transform: scale(1); opacity: 1; filter: brightness(1); } 100% { transform: scale(1.45, 1.6); opacity: 0; filter: brightness(2.2); } }
+.sm-flash { background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.6) 25%, transparent 60%); animation: sm-flash 650ms ease-out both; pointer-events: none; }
+@keyframes sm-flash { 0% { transform: scale(0.3); opacity: 0; } 20% { opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+.sm-ring { border: 3px solid var(--em-b, #f2722f); box-shadow: 0 0 14px var(--sm-glow); animation: sm-ring 900ms ease-out 80ms both; pointer-events: none; }
+.sm-ring-2 { border-width: 2px; animation-delay: 260ms; }
+@keyframes sm-ring { 0% { transform: scale(0.4); opacity: 0.95; } 100% { transform: scale(1.9); opacity: 0; } }
+.sm-new-in { transform-origin: 50% 90%; animation: sm-new-in 900ms cubic-bezier(0.2, 1.5, 0.35, 1) 60ms both; }
+@keyframes sm-new-in { 0% { transform: scale(0.15, 0.1); opacity: 0; } 35% { opacity: 1; } 60% { transform: scale(1.18, 1.26); } 80% { transform: scale(0.96, 0.94); } 100% { transform: scale(1); } }
+.sm-evolved { animation: sm-evolved 520ms var(--motion-spring) 250ms both; box-shadow: 0 6px 20px -6px var(--sm-glow); }
+@keyframes sm-evolved { from { transform: scale(0.5) translateY(8px); opacity: 0; } }
+.streak-flame-star { transform-box: fill-box; transform-origin: 50% 50%; animation: sm-glint 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .bf-side-l, .bf-side-r, .sm-charge, .sm-old-out, .sm-flash, .sm-ring, .sm-new-in, .sm-evolved, .streak-flame-star { animation: none; }
+  .sm-old-out, .sm-flash, .sm-ring { opacity: 0; }
+}

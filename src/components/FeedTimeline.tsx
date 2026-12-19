@@ -112,7 +112,7 @@ export function FeedCard({ item }: { item: FeedItem }) {
                   className="inline-flex items-center gap-0.5 text-xs font-semibold text-ink/70"
                   title={`${item.streak}${t("common.days")}`}
                 >
-                  <StreakFlame className="h-3.5 w-3.5" />
+                  <StreakFlame className="h-3.5 w-3.5" days={item.streak} />
                   {item.streak}
                 </span>
               )}
