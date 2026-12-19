@@ -2584,3 +2584,15 @@ html[data-theme="dark"] .switch-thumb { background-color: var(--color-ink); }
   .bf-side-l, .bf-side-r, .sm-charge, .sm-old-out, .sm-flash, .sm-ring, .sm-new-in, .sm-evolved, .streak-flame-star { animation: none; }
   .sm-old-out, .sm-flash, .sm-ring { opacity: 0; }
 }
+
+/* realistic big flame (StreakMoment BigFlame): the glow breathes, licks of
+   flame rise off the top and vanish */
+.bf-glow { transform-box: fill-box; transform-origin: 50% 60%; animation: bf-glow 1.3s ease-in-out infinite alternate; }
+@keyframes bf-glow { from { transform: scale(0.94); opacity: 0.85; } to { transform: scale(1.06); opacity: 1; } }
+.bf-lick { transform-box: fill-box; opacity: 0; animation: bf-lick 1.35s ease-out infinite; mix-blend-mode: screen; }
+@keyframes bf-lick {
+  0% { opacity: 0; translate: 0 0; scale: 1; }
+  20% { opacity: 0.85; }
+  100% { opacity: 0; translate: 0 -26px; scale: 0.3; }
+}
+@media (prefers-reduced-motion: reduce) { .bf-glow, .bf-lick { animation: none; } .bf-lick { opacity: 0; } }

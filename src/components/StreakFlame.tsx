@@ -56,16 +56,17 @@ export function StreakFlame({ className = "", burst = false, days = 1 }: { class
       <g className="streak-flame-body">
         {/* side tongues: one from the first week, two from the second */}
         {s >= 1 && (
-          <path d="M9.4 31 C5.6 29.4 3.6 25.6 4.6 21.4 C5.2 19 6.6 17.6 7.6 16.6 C7.8 19 8.6 20.6 9.6 21.4" fill={`url(#sf-body-${s})`} stroke={p.line} strokeWidth={1.5} strokeLinejoin="round" />
+          <path d="M9.4 31 C5.6 29.4 3.6 25.6 4.6 21.4 C5.2 19 6.6 17.6 7.6 16.6 C7.8 19 8.6 20.6 9.6 21.4" fill={`url(#sf-body-${s})`} stroke={p.line} strokeWidth={1.1} strokeOpacity={0.75} strokeLinejoin="round" />
         )}
         {s >= 2 && (
-          <path d="M22.6 31 C26.4 29.4 28.4 25.6 27.4 21.4 C26.8 19 25.4 17.6 24.4 16.6 C24.2 19 23.4 20.6 22.4 21.4" fill={`url(#sf-body-${s})`} stroke={p.line} strokeWidth={1.5} strokeLinejoin="round" />
+          <path d="M22.6 31 C26.4 29.4 28.4 25.6 27.4 21.4 C26.8 19 25.4 17.6 24.4 16.6 C24.2 19 23.4 20.6 22.4 21.4" fill={`url(#sf-body-${s})`} stroke={p.line} strokeWidth={1.1} strokeOpacity={0.75} strokeLinejoin="round" />
         )}
         <path
           d="M16 2.5 C18.5 8 25 11.5 25 21 C25 27.5 21 32.5 16 32.5 C11 32.5 7 27.5 7 21 C7 16.5 9.5 13.5 11.5 11.5 C11.5 15 13 17 14.5 17.5 C13.5 12 15 7 16 2.5 Z"
           fill={`url(#sf-body-${s})`}
           stroke={p.line}
-          strokeWidth={1.7}
+          strokeWidth={1.2}
+          strokeOpacity={0.75}
           strokeLinejoin="round"
         />
         <g className="streak-flame-core">

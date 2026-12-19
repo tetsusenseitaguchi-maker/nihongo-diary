@@ -56,7 +56,7 @@ export function StreakMoment({ from, to, onDone }: { from: number; to: number; o
       aria-modal="true"
       aria-label={evolve ? `${t("complete.streakUp", { n: to })} ${t("flame.evolved")}` : t("complete.streakUp", { n: to })}
       onClick={() => doneRef.current()}
-      className="streak-moment fixed inset-0 z-50 grid cursor-pointer place-items-center bg-ink/40 p-6 backdrop-blur-[2px]"
+      className="streak-moment fixed inset-0 z-50 grid cursor-pointer place-items-center bg-black/55 p-6 backdrop-blur-[2px]"
       style={{ ["--sm-glow" as string]: p.glow, ["--em-a" as string]: p.spark[0], ["--em-b" as string]: p.spark[1] }}
     >
       <div className="streak-moment-card relative flex flex-col items-center">
@@ -106,58 +106,92 @@ export function StreakMoment({ from, to, onDone }: { from: number; to: number; o
 }
 
 /**
- * A flame in three tongues — deep red-orange outside, orange, then a white-hot
- * core — each flickering on its own beat from the base, with a soft glow
- * behind. Same hand as the small StreakFlame, more of it.
+ * A flame drawn to look like fire rather than a sticker (2026-12-19): no
+ * outline; translucent tongues that fade out at their tips; a white-hot core
+ * at the base; a soft glow of light around it; and an SVG turbulence filter
+ * that keeps the edges licking and changing shape. Small licks of flame break
+ * off the top and vanish. Colours come from the stage (lib/flame.ts); side
+ * tongues grow with it. Only shown for a few seconds, so the filter's cost is
+ * fine.
  */
 export function BigFlame({ className = "", stage = 0 }: { className?: string; stage?: FlameStage }) {
   const p = FLAME_STAGES[stage];
   const id = (n: string) => `bf-${n}-${stage}`;
+  const seed = 3 + stage;
   return (
-    <svg viewBox="0 0 80 104" className={className} aria-hidden style={{ overflow: "visible" }}>
+    <svg viewBox="0 0 80 110" className={className} aria-hidden style={{ overflow: "visible" }}>
       <defs>
         <linearGradient id={id("outer")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={p.outer[0]} />
-          <stop offset="0.5" stopColor={p.outer[1]} />
-          <stop offset="1" stopColor={p.outer[2]} />
+          <stop offset="0" stopColor={p.outer[0]} stopOpacity={0} />
+          <stop offset="0.16" stopColor={p.outer[0]} stopOpacity={0.5} />
+          <stop offset="0.45" stopColor={p.outer[1]} stopOpacity={0.92} />
+          <stop offset="1" stopColor={p.outer[2]} stopOpacity={1} />
         </linearGradient>
         <linearGradient id={id("mid")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={p.mid[0]} />
-          <stop offset="1" stopColor={p.mid[1]} />
+          <stop offset="0" stopColor={p.mid[0]} stopOpacity={0} />
+          <stop offset="0.28" stopColor={p.mid[0]} stopOpacity={0.85} />
+          <stop offset="1" stopColor={p.mid[1]} stopOpacity={1} />
         </linearGradient>
-        <radialGradient id={id("core")} cx="0.5" cy="0.8" r="0.7">
+        <radialGradient id={id("core")} cx="0.5" cy="0.72" r="0.6">
           <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="0.35" stopColor={p.core[0]} />
-          <stop offset="1" stopColor={p.core[1]} />
+          <stop offset="0.45" stopColor={p.core[0]} stopOpacity={0.95} />
+          <stop offset="1" stopColor={p.core[1]} stopOpacity={0} />
         </radialGradient>
+        <radialGradient id={id("glow")} cx="0.5" cy="0.62" r="0.5">
+          <stop offset="0" stopColor={p.outer[1]} stopOpacity={0.7} />
+          <stop offset="0.45" stopColor={p.outer[2]} stopOpacity={0.28} />
+          <stop offset="1" stopColor={p.outer[2]} stopOpacity={0} />
+        </radialGradient>
+        {/* the edges lick: moving noise pushes the shapes about */}
+        <filter id={id("lick")} x="-40%" y="-40%" width="180%" height="180%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.022 0.06" numOctaves={2} seed={seed} result="n">
+            <animate attributeName="baseFrequency" dur="1.7s" values="0.022 0.06;0.03 0.08;0.025 0.05;0.022 0.06" repeatCount="indefinite" />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="n" scale={8} xChannelSelector="R" yChannelSelector="G" result="d" />
+          {/* fire has no hard edge */}
+          <feGaussianBlur in="d" stdDeviation={0.7} />
+        </filter>
+        <filter id={id("soft")} x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation={1.6} />
+        </filter>
       </defs>
-      {/* side tongues grow with the stage */}
-      {stage >= 1 && (
-        <g className="bf-tongue bf-side-l">
-          <path d="M24 98 C12 94 4 82 6 68 C7 60 11 55 14 52 C15 60 17 64 20 66" fill={`url(#${id("outer")})`} stroke={p.line} strokeWidth={2} strokeLinejoin="round" />
-        </g>
-      )}
-      {stage >= 2 && (
-        <g className="bf-tongue bf-side-r">
-          <path d="M56 98 C68 94 76 82 74 68 C73 60 69 55 66 52 C65 60 63 64 60 66" fill={`url(#${id("outer")})`} stroke={p.line} strokeWidth={2} strokeLinejoin="round" />
-        </g>
-      )}
-      <g className="bf-tongue bf-outer">
+      {/* light thrown around the fire */}
+      <ellipse cx={40} cy={66} rx={50} ry={52} fill={`url(#${id("glow")})`} className="bf-glow" />
+      <g filter={`url(#${id("lick")})`} style={{ mixBlendMode: "screen" }}>
+        {stage >= 1 && (
+          <path className="bf-tongue bf-side-l" d="M25 99 C13 94 7 81 9 68 C10 61 13 56 16 52 C16 60 18 65 22 68 C21 78 22 90 25 99 Z" fill={`url(#${id("outer")})`} />
+        )}
+        {stage >= 2 && (
+          <path className="bf-tongue bf-side-r" d="M55 99 C67 94 73 81 71 68 C70 61 67 56 64 52 C64 60 62 65 58 68 C59 78 58 90 55 99 Z" fill={`url(#${id("outer")})`} />
+        )}
         <path
-          d="M40 4 C46 20 62 30 66 52 C70 74 58 98 40 100 C22 98 10 76 14 56 C16 44 24 38 26 26 C32 34 33 40 34 44 C36 30 38 18 40 4 Z"
+          className="bf-tongue bf-outer"
+          d="M40 2 C44 18 52 26 56 38 C58 30 57 24 55 18 C64 28 70 42 69 60 C68 80 56 98 40 100 C24 98 12 80 11 60 C10 46 16 36 22 28 C22 36 24 42 27 46 C27 32 33 18 40 2 Z"
           fill={`url(#${id("outer")})`}
-          stroke={p.line}
-          strokeWidth={2}
-          strokeLinejoin="round"
+        />
+        <path
+          className="bf-tongue bf-mid"
+          d="M41 24 C44 37 52 45 54 60 C56 76 49 92 40 93 C31 92 24 78 26 64 C27 56 31 50 34 44 C35 50 36 54 38 56 C37 45 39 35 41 24 Z"
+          fill={`url(#${id("mid")})`}
         />
       </g>
-      <g className="bf-tongue bf-mid">
-        <path d="M41 30 C46 42 56 52 56 68 C56 84 48 94 40 94 C30 94 23 84 24 70 C25 60 31 54 33 46 C36 52 37 56 37 60 C39 50 40 40 41 30 Z" fill={`url(#${id("mid")})`} />
+      {/* licks breaking off the top */}
+      {[0, 1, 2].map((i) => (
+        <path
+          key={i}
+          className="bf-lick"
+          d="M0 -8 C1.6 -3 2.4 0 2.4 3 C2.4 5.2 1.3 6 0 6 C-1.3 6 -2.4 5.2 -2.4 3 C-2.4 0 -1.6 -3 0 -8 Z"
+          transform={`translate(${35 + i * 5} ${26 + (i % 2) * 6})`}
+          fill={p.mid[1]}
+          filter={`url(#${id("soft")})`}
+          style={{ animationDelay: `${i * 0.45}s` }}
+        />
+      ))}
+      {/* white-hot heart at the base */}
+      <g className="bf-tongue bf-core" filter={`url(#${id("soft")})`}>
+        <path d="M40 56 C45 64 49 71 49 80 C49 88 45 93 40 93 C35 93 31 88 31 80 C31 71 35 64 40 56 Z" fill={`url(#${id("core")})`} />
+        <ellipse cx={40} cy={84} rx={6} ry={7} fill="#FFFFFF" opacity={0.9} />
       </g>
-      <g className="bf-tongue bf-core">
-        <path d="M40 54 C44 62 48 68 48 77 C48 86 44 91 40 91 C35 91 32 86 32 79 C32 71 37 64 40 54 Z" fill={`url(#${id("core")})`} />
-      </g>
-      <path d="M27 34 C24 42 22 50 23 58" fill="none" stroke="#FFFFFF" strokeWidth={2.4} strokeLinecap="round" opacity={0.45} />
     </svg>
   );
 }
